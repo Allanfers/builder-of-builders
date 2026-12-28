@@ -1,0 +1,74 @@
+versao_definicoes: "0.7"
+camada: 3
+nome: adicionar-url
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [listener, regra, backend_pool, configuracao_http]
+status: rascunho
+descricao: Publica uma nova URL em um Application Gateway que já existe.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome completo a publicar, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  - nome: ip_backend
+    tipo: texto
+    obrigatoria: true
+    descricao: Endereço IPv4 do servidor de destino
+    fonte: fora_da_fronteira
+    dono_do_dado: a_definir   # time responsável pelo vCenter
+    modo: manual
+    formato: '^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$'
+  - nome: porta_backend
+    tipo: numero
+    obrigatoria: true
+    descricao: Porta do serviço no destino
+    fonte: solicitante
+  - nome: certificado
+    tipo: texto
+    obrigatoria: true
+    descricao: Certificado já instalado no gateway que cobre o host
+    fonte: banco
+
+saidas:
+  - URL publicada
+  - Registro de quem pediu, quem informou o IP e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O host ainda não está publicado nesse gateway.
+  - O certificado cobre o host e está dentro da validade.
+  - Se o banco tiver outro IP para o destino, mostrar os dois e pedir confirmação.
+
+execucao:
+  role: azure_app_gateway_adicionar_url
+  altera:
+    - Um listener, uma regra, um backend pool e uma configuração HTTP novos
+  nao_altera:
+    - Sub-recursos que já existem no gateway
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - A URL responde pelo gateway.
+  - Tudo o que existia antes continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e remover só os itens que esta execução criou. Não reaplicar a cópia inteira, para não apagar mudanças feitas depois.
+  conferir: O host deixou de responder e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Publicar um host e acessar a URL
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um IP fora do formato e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

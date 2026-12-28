@@ -1,0 +1,71 @@
+# Quais arquivos cada camada precisa ter. Lido pelo validador.
+versao_definicoes: "0.7"
+
+camadas:
+  - camada: 1
+    nome: Domínio tecnológico
+    pasta: "1-dominios/<dominio>/"
+    obrigatorios:
+      - { arquivo: domain.yaml, schema: 0-base/schemas/domain.schema.yaml }
+    opcionais:
+      - { arquivo: overrides.yaml, schema: 0-base/schemas/overrides.schema.yaml }
+
+  - camada: 2
+    nome: Tecnologia
+    pasta: "2-tecnologias/<dominio>/<tecnologia>/"
+    obrigatorios:
+      - { arquivo: technology.yaml, schema: 0-base/schemas/technology.schema.yaml }
+    opcionais:
+      - { arquivo: overrides.yaml, schema: 0-base/schemas/overrides.schema.yaml }
+
+  - camada: 3
+    nome: Capacidade
+    pasta: "2-tecnologias/<dominio>/<tecnologia>/capacidades/<capacidade>/"
+    obrigatorios:
+      - { arquivo: contract.yaml, schema: 0-base/schemas/contract.schema.yaml }
+    opcionais:
+      - { arquivo: overrides.yaml, schema: 0-base/schemas/overrides.schema.yaml }
+
+# Regras que envolvem mais de um arquivo. Um schema sozinho não cobre;
+# o validador precisa implementar.
+regras_cruzadas:
+  - id: R01
+    regra: Os campos nome, dominio e tecnologia são iguais aos nomes das pastas.
+  - id: R02
+    regra: O domínio e a tecnologia citados existem.
+  - id: R03
+    regra: Arquivo com status definido não contém nenhum valor a_definir.
+  - id: R04
+    regra: Uma capacidade só fica definida se a tecnologia estiver definida, e a tecnologia só se o domínio estiver.
+  - id: R05
+    regra: A tecnologia não redeclara campo que já está em campos-obrigatorios.yaml.
+  - id: R06
+    regra: Todo campo em drift.comparar existe nos campos_proprios do mesmo recurso ou sub-recurso.
+  - id: R07
+    regra: Tecnologia de domínio do tipo funcao declara a própria plataforma. Em domínio cloud, ela é herdada.
+  - id: R08
+    regra: O que contraria uma camada anterior precisa de registro em overrides.yaml.
+  - id: R09
+    regra: Só existe pasta de tecnologia para o que está em tecnologias no domain.yaml. O que está em de_outro_time nunca vira tecnologia.
+  - id: R10
+    regra: O status no domain.yaml combina com os arquivos. A_confirmar e planejada não têm pasta; em_construcao tem technology.yaml; habilitada tem technology.yaml e ao menos um contract.yaml definidos.
+  - id: R11
+    regra: A fonte de cada campo existe nas fontes do domínio ou em fontes_adicionais.
+  - id: R12
+    regra: O que existe sozinho é tecnologia. O que só existe dentro de outra é sub-recurso dela, nunca item de tecnologias no domain.yaml. Juntar ou separar de outro jeito exige ADR.
+  - id: R13
+    regra: Sub-recurso não tem pasta nem capacidades próprias. As capacidades ficam na tecnologia e citam o sub-recurso em sub_recursos.
+  - id: R14
+    regra: Todo item de sub_recursos no contract.yaml existe em sub_recursos no technology.yaml.
+  - id: R15
+    regra: Domínio definido não tem tecnologia a_confirmar. Ela vai para planejada ou para de_outro_time.
+  - id: R16
+    regra: Só existe pasta de capacidade para o que está em capacidades no technology.yaml, e o status combina. A_confirmar e planejada não têm pasta; em_construcao tem contract.yaml; habilitada tem contract.yaml definido.
+  - id: R17
+    regra: Todo sub-recurso aparece em ao menos uma capacidade. Tudo o que uma capacidade cita em sub_recursos existe no modelo.
+  - id: R18
+    regra: Capacidade em_construcao ou habilitada não tem falta_modelar.
+  - id: R19
+    regra: Todo item de falta_modelar está em sub_recursos_pendentes com decisão modelar.
+  - id: R20
+    regra: Tecnologia definida não tem sub_recursos_pendentes a_confirmar.

@@ -1,0 +1,85 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Domínio tecnológico (camada 1)
+type: object
+additionalProperties: false
+required: [versao_definicoes, camada, nome, tipo, status, dono, descricao, tecnologias, de_outro_time, fontes]
+properties:
+  versao_definicoes: { const: "0.7" }
+  camada: { const: 1 }
+  nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+  tipo:
+    enum: [cloud, funcao]
+    description: Cloud é uma plataforma inteira. Função é CDN, DNS externo, load balancer etc.
+  status: { enum: [rascunho, definido] }
+  dono: { type: string, minLength: 1 }
+  descricao: { type: string, minLength: 1 }
+  tecnologias:
+    type: array
+    minItems: 1
+    description: Tudo o que o time administra neste domínio, mesmo sem automação. É a fronteira de dados e o roadmap.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, status, limite]
+      properties:
+        nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        status:
+          enum: [a_confirmar, planejada, em_construcao, habilitada]
+          description: >-
+            a_confirmar - falta saber se é do time.
+            planejada - é do time, ainda sem definição.
+            em_construcao - já tem technology.yaml em rascunho.
+            habilitada - definida e com ao menos uma capacidade definida.
+        limite:
+          type: string
+          minLength: 1
+          description: Até onde vai a responsabilidade do time nesta tecnologia.
+  de_outro_time:
+    type: array
+    description: O que existe na mesma plataforma, mas não é do time. Só pode ser referenciado.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, dono]
+      properties:
+        nome: { type: string, minLength: 1 }
+        dono: { type: string, minLength: 1 }
+  fontes: { $ref: "#/$defs/fontes" }
+  depende_de:
+    type: array
+    items: { type: string }
+  plataforma: { $ref: "#/$defs/plataforma" }
+allOf:
+  - if: { properties: { tipo: { const: cloud } }, required: [tipo] }
+    then: { required: [plataforma] }
+  - if: { properties: { tipo: { const: funcao } }, required: [tipo] }
+    then: { not: { required: [plataforma] } }
+$defs:
+  fontes:
+    type: array
+    minItems: 1
+    description: Fontes oficiais, na ordem em que devem ser consultadas.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, endereco, usar_para, versao]
+      properties:
+        nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        endereco: { type: string, minLength: 1 }
+        usar_para: { type: string, minLength: 1 }
+        versao: { type: string, minLength: 1, description: "Versão consultada, ou atual quando a fonte não tem versão" }
+  plataforma:
+    type: object
+    additionalProperties: false
+    required: [identidade, hierarquia, naming, tags_obrigatorias, discovery, ferramenta]
+    properties:
+      identidade: { type: string, minLength: 1 }
+      hierarquia: { type: array, minItems: 1, items: { type: string } }
+      naming:
+        type: object
+        minProperties: 1
+        additionalProperties: { type: string, minLength: 1 }
+        description: Uma expressão regular por tipo de recurso.
+      tags_obrigatorias: { type: array, items: { type: string } }
+      discovery: { type: string, minLength: 1 }
+      ferramenta: { type: string, minLength: 1 }

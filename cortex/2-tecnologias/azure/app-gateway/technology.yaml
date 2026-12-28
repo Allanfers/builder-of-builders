@@ -1,0 +1,369 @@
+versao_definicoes: "0.7"
+camada: 2
+nome: app-gateway
+dominio: azure
+status: rascunho
+dono: a_definir
+descricao: Balanceador de aplicação da Azure, com roteamento por host e caminho.
+
+modelo:
+  tabela: azure_app_gateway
+  campos_proprios:
+    - nome: nome
+      tipo: texto
+      obrigatorio: true
+      descricao: Nome do gateway
+      fonte: { nome: api-rest, campo: name }
+    - nome: sku
+      tipo: texto
+      obrigatorio: true
+      descricao: Modelo contratado
+      fonte: { nome: api-rest, campo: properties.sku }
+  drift:
+    comparar: [sku]
+
+# Só existem dentro do gateway. Cada um tem a própria tabela.
+sub_recursos:
+  - nome: listener
+    descricao: "Ponto de entrada: host, porta e protocolo"
+    tabela: azure_app_gateway_listeners
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro do gateway
+        fonte: { nome: api-rest, campo: "properties.httpListeners[].name" }
+      - nome: hosts
+        tipo: lista
+        obrigatorio: false
+        descricao: Nomes atendidos
+        fonte: { nome: api-rest, campo: "properties.httpListeners[].properties.hostNames" }
+      - nome: protocolo
+        tipo: texto
+        obrigatorio: true
+        descricao: Http ou Https
+        fonte: { nome: api-rest, campo: "properties.httpListeners[].properties.protocol" }
+      - nome: porta
+        tipo: referencia
+        obrigatorio: true
+        descricao: Porta de entrada
+        fonte: { nome: api-rest, campo: "properties.httpListeners[].properties.frontendPort" }
+      - nome: certificado
+        tipo: referencia
+        obrigatorio: false
+        descricao: Certificado usado, quando Https
+        fonte: { nome: api-rest, campo: "properties.httpListeners[].properties.sslCertificate" }
+    drift:
+      comparar: [hosts, protocolo, porta, certificado]
+  - nome: regra
+    descricao: "Liga um listener a um destino"
+    tabela: azure_app_gateway_regras
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro do gateway
+        fonte: { nome: api-rest, campo: "properties.requestRoutingRules[].name" }
+      - nome: prioridade
+        tipo: numero
+        obrigatorio: true
+        descricao: Ordem de avaliação
+        fonte: { nome: api-rest, campo: "properties.requestRoutingRules[].properties.priority" }
+      - nome: tipo
+        tipo: texto
+        obrigatorio: true
+        descricao: Básica ou por caminho
+        fonte: { nome: api-rest, campo: "properties.requestRoutingRules[].properties.ruleType" }
+      - nome: listener
+        tipo: referencia
+        obrigatorio: true
+        descricao: Listener de origem
+        fonte: { nome: api-rest, campo: "properties.requestRoutingRules[].properties.httpListener" }
+      - nome: backend_pool
+        tipo: referencia
+        obrigatorio: false
+        descricao: Destino
+        fonte: { nome: api-rest, campo: "properties.requestRoutingRules[].properties.backendAddressPool" }
+      - nome: configuracao_http
+        tipo: referencia
+        obrigatorio: false
+        descricao: Como falar com o destino
+        fonte: { nome: api-rest, campo: "properties.requestRoutingRules[].properties.backendHttpSettings" }
+    drift:
+      comparar: [prioridade, tipo, listener, backend_pool, configuracao_http]
+  - nome: backend_pool
+    descricao: "Grupo de servidores de destino"
+    tabela: azure_app_gateway_backend_pools
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro do gateway
+        fonte: { nome: api-rest, campo: "properties.backendAddressPools[].name" }
+      - nome: enderecos
+        tipo: lista
+        obrigatorio: true
+        descricao: IPs ou nomes de destino
+        fonte: { nome: api-rest, campo: "properties.backendAddressPools[].properties.backendAddresses" }
+    drift:
+      comparar: [enderecos]
+  - nome: configuracao_http
+    descricao: "Porta e protocolo usados com o destino"
+    tabela: azure_app_gateway_configuracoes_http
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro do gateway
+        fonte: { nome: api-rest, campo: "properties.backendHttpSettingsCollection[].name" }
+      - nome: porta
+        tipo: numero
+        obrigatorio: true
+        descricao: Porta do serviço no destino
+        fonte: { nome: api-rest, campo: "properties.backendHttpSettingsCollection[].properties.port" }
+      - nome: protocolo
+        tipo: texto
+        obrigatorio: true
+        descricao: Http ou Https
+        fonte: { nome: api-rest, campo: "properties.backendHttpSettingsCollection[].properties.protocol" }
+      - nome: probe
+        tipo: referencia
+        obrigatorio: false
+        descricao: Checagem de saúde associada
+        fonte: { nome: api-rest, campo: "properties.backendHttpSettingsCollection[].properties.probe" }
+    drift:
+      comparar: [porta, protocolo, probe]
+  - nome: probe
+    descricao: "Checagem de saúde do destino"
+    tabela: azure_app_gateway_probes
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro do gateway
+        fonte: { nome: api-rest, campo: "properties.probes[].name" }
+      - nome: host
+        tipo: texto
+        obrigatorio: false
+        descricao: Host usado na checagem
+        fonte: { nome: api-rest, campo: "properties.probes[].properties.host" }
+      - nome: caminho
+        tipo: texto
+        obrigatorio: true
+        descricao: Caminho testado
+        fonte: { nome: api-rest, campo: "properties.probes[].properties.path" }
+      - nome: intervalo
+        tipo: numero
+        obrigatorio: true
+        descricao: Segundos entre checagens
+        fonte: { nome: api-rest, campo: "properties.probes[].properties.interval" }
+    drift:
+      comparar: [host, caminho, intervalo]
+  - nome: certificado
+    descricao: "Certificado instalado no gateway"
+    tabela: azure_app_gateway_certificados
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro do gateway
+        fonte: { nome: api-rest, campo: "properties.sslCertificates[].name" }
+      - nome: referencia_cofre
+        tipo: texto
+        obrigatorio: false
+        descricao: "Endereço no Key Vault, nunca o conteúdo"
+        fonte: { nome: api-rest, campo: "properties.sslCertificates[].properties.keyVaultSecretId" }
+    drift:
+      comparar: [referencia_cofre]
+
+# Encontrados na especificação da Azure (API 2026-03-01): 24 no total, 6 modelados e 18 aqui.
+sub_recursos_pendentes:
+  - { nome: mapa_de_caminhos, na_api: properties.urlPathMaps, decisao: modelar, motivo: "Exigido pelas rotas por caminho" }
+  - { nome: redirecionamento, na_api: properties.redirectConfigurations, decisao: modelar, motivo: "Exigido por redirecionar-url" }
+  - { nome: conjunto_de_reescrita, na_api: properties.rewriteRuleSets, decisao: modelar, motivo: "Exigido por reescrever-requisicao" }
+  - { nome: porta_de_entrada, na_api: properties.frontendPorts, decisao: modelar, motivo: "O listener aponta para ela" }
+  - { nome: ip_de_entrada, na_api: properties.frontendIPConfigurations, decisao: modelar, motivo: "O listener aponta para ele" }
+  - { nome: ip_do_gateway, na_api: properties.gatewayIPConfigurations, decisao: a_confirmar, motivo: "Liga o gateway à subnet; relevante em criar-gateway" }
+  - { nome: perfil_tls, na_api: properties.sslProfiles, decisao: a_confirmar, motivo: "Pode ser exigido por ajustar-politica-tls" }
+  - { nome: certificado_raiz_confiavel, na_api: properties.trustedRootCertificates, decisao: a_confirmar, motivo: "Depende de haver TLS até o destino" }
+  - { nome: certificado_cliente_confiavel, na_api: properties.trustedClientCertificates, decisao: a_confirmar, motivo: "Depende de haver autenticação por certificado do cliente" }
+  - { nome: certificado_de_autenticacao, na_api: properties.authenticationCertificates, decisao: a_confirmar, motivo: "Verificar se ainda há uso" }
+  - { nome: private_link, na_api: properties.privateLinkConfigurations, decisao: a_confirmar, motivo: "Depende de publicar o gateway por Private Link" }
+  - { nome: politica_de_distribuicao, na_api: properties.loadDistributionPolicies, decisao: a_confirmar, motivo: "Verificar se há uso" }
+  - { nome: configuracao_backend_l4, na_api: properties.backendSettingsCollection, decisao: a_confirmar, motivo: "Depende de haver tráfego TCP ou TLS" }
+  - { nome: listener_l4, na_api: properties.listeners, decisao: a_confirmar, motivo: "Depende de haver tráfego TCP ou TLS" }
+  - { nome: regra_l4, na_api: properties.routingRules, decisao: a_confirmar, motivo: "Depende de haver tráfego TCP ou TLS" }
+  - { nome: condicao_de_roteamento_avancado, na_api: properties.advancedRoutingConditionSets, decisao: a_confirmar, motivo: "Verificar se há uso" }
+  - { nome: mapa_de_roteamento_avancado, na_api: properties.advancedRoutingMaps, decisao: a_confirmar, motivo: "Verificar se há uso" }
+  - { nome: validacao_jwt, na_api: properties.entraJWTValidationConfigs, decisao: a_confirmar, motivo: "Verificar se há uso" }
+
+# Esqueleto montado pela documentação da Microsoft. O time confirma e prioriza.
+capacidades:
+  # URLs
+  - nome: adicionar-url
+    status: em_construcao
+    intencao: "Publicar um novo endereço"
+    tipo: criacao
+    sub_recursos: [listener, regra, backend_pool, configuracao_http]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: listener multi-site" }
+  - nome: remover-url
+    status: planejada
+    intencao: "Tirar um endereço do ar"
+    tipo: remocao
+    sub_recursos: [listener, regra, backend_pool, configuracao_http]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: listener e regra" }
+  - nome: alterar-destino-da-url
+    status: a_confirmar
+    intencao: "Mandar um endereço para outros servidores"
+    tipo: alteracao
+    sub_recursos: [regra, backend_pool]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: regra básica" }
+  - nome: adicionar-rota-por-caminho
+    status: a_confirmar
+    intencao: "Mandar um caminho da URL para outro destino"
+    tipo: criacao
+    sub_recursos: [regra, backend_pool, configuracao_http]
+    falta_modelar: [mapa_de_caminhos]
+    fonte: { nome: microsoft-learn, referencia: "Recursos: roteamento por URL" }
+  - nome: remover-rota-por-caminho
+    status: a_confirmar
+    intencao: "Desfazer o destino especial de um caminho"
+    tipo: remocao
+    sub_recursos: [regra]
+    falta_modelar: [mapa_de_caminhos]
+    fonte: { nome: microsoft-learn, referencia: "Recursos: roteamento por URL" }
+  - nome: redirecionar-url
+    status: a_confirmar
+    intencao: "Levar quem acessa um endereço para outro, como de HTTP para HTTPS"
+    tipo: criacao
+    sub_recursos: [listener, regra]
+    falta_modelar: [redirecionamento]
+    fonte: { nome: microsoft-learn, referencia: "Recursos: redirecionamento" }
+  - nome: reescrever-requisicao
+    status: a_confirmar
+    intencao: "Mudar cabeçalho ou URL no caminho até o servidor"
+    tipo: alteracao
+    sub_recursos: [regra]
+    falta_modelar: [conjunto_de_reescrita]
+    fonte: { nome: microsoft-learn, referencia: "Recursos: reescrita de cabeçalho e URL" }
+  - nome: definir-pagina-de-erro
+    status: a_confirmar
+    intencao: "Mostrar uma página de erro própria"
+    tipo: alteracao
+    sub_recursos: [listener]
+    fonte: { nome: microsoft-learn, referencia: "Recursos: páginas de erro personalizadas" }
+  # Destinos
+  - nome: adicionar-servidor
+    status: a_confirmar
+    intencao: "Incluir um servidor no grupo de destino"
+    tipo: alteracao
+    sub_recursos: [backend_pool]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: backend pool" }
+  - nome: retirar-servidor
+    status: a_confirmar
+    intencao: "Tirar um servidor do grupo sem derrubar quem está usando"
+    tipo: alteracao
+    sub_recursos: [backend_pool, configuracao_http]
+    fonte: { nome: microsoft-learn, referencia: "Recursos: connection draining" }
+  - nome: ajustar-comunicacao-com-destino
+    status: a_confirmar
+    intencao: "Mudar porta, tempo limite ou afinidade de sessão"
+    tipo: alteracao
+    sub_recursos: [configuracao_http]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: configuração HTTP" }
+  - nome: consultar-saude-dos-destinos
+    status: a_confirmar
+    intencao: "Saber se os servidores estão respondendo"
+    tipo: consulta
+    sub_recursos: [backend_pool, configuracao_http]
+    fonte: { nome: api-rest, referencia: "Operação Backend Health" }
+  # Probes
+  - nome: criar-probe
+    status: planejada
+    intencao: "Passar a checar a saúde de um destino de um jeito próprio"
+    tipo: criacao
+    sub_recursos: [probe, configuracao_http]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: probe personalizado" }
+  - nome: ajustar-probe
+    status: a_confirmar
+    intencao: "Mudar como a saúde é checada"
+    tipo: alteracao
+    sub_recursos: [probe]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: probe personalizado" }
+  - nome: remover-probe
+    status: planejada
+    intencao: "Voltar à checagem padrão"
+    tipo: remocao
+    sub_recursos: [probe, configuracao_http]
+    fonte: { nome: microsoft-learn, referencia: "Componentes: probe padrão" }
+  # Certificados e TLS
+  - nome: instalar-certificado
+    status: planejada
+    intencao: "Deixar um certificado do cofre disponível no gateway"
+    tipo: criacao
+    sub_recursos: [certificado]
+    fonte: { nome: microsoft-learn, referencia: "Certificados com Key Vault" }
+  - nome: trocar-certificado-da-url
+    status: planejada
+    intencao: "Usar outro certificado em um endereço"
+    tipo: alteracao
+    sub_recursos: [listener, certificado]
+    fonte: { nome: microsoft-learn, referencia: "Certificados com Key Vault" }
+  - nome: remover-certificado
+    status: planejada
+    intencao: "Tirar do gateway um certificado sem uso"
+    tipo: remocao
+    sub_recursos: [certificado]
+    fonte: { nome: microsoft-learn, referencia: "Certificados com Key Vault" }
+  - nome: ajustar-politica-tls
+    status: a_confirmar
+    intencao: "Definir as versões e cifras aceitas"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operações List Available Ssl Options e Predefined Policies" }
+  # Gateway
+  - nome: associar-politica-de-waf
+    status: a_confirmar
+    intencao: "Proteger o gateway ou um endereço com uma política de WAF"
+    tipo: alteracao
+    sub_recursos: [listener]
+    fonte: { nome: microsoft-learn, referencia: "Recursos: Web Application Firewall" }
+  - nome: ajustar-escala
+    status: a_confirmar
+    intencao: "Mudar a capacidade mínima e máxima"
+    tipo: alteracao
+    fonte: { nome: microsoft-learn, referencia: "Recursos: autoscaling" }
+  - nome: atualizar-tags
+    status: a_confirmar
+    intencao: "Corrigir as tags do gateway"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operação Update Tags" }
+  - nome: criar-gateway
+    status: a_confirmar
+    intencao: "Ter um gateway novo"
+    tipo: criacao
+    fonte: { nome: api-rest, referencia: "Operação Create Or Update" }
+  - nome: remover-gateway
+    status: a_confirmar
+    intencao: "Eliminar um gateway sem uso"
+    tipo: remocao
+    fonte: { nome: api-rest, referencia: "Operação Delete" }
+  - nome: ligar-ou-desligar-gateway
+    status: a_confirmar
+    intencao: "Parar ou retomar um gateway"
+    tipo: operacao
+    fonte: { nome: api-rest, referencia: "Operações Start e Stop" }
+
+fora_da_lista:
+  - { item: "Operações Get, List e List All", motivo: "São do discovery" }
+  - { item: "Operações List Available (cabeçalhos, variáveis, regras de WAF)", motivo: "Apoio às pré-checagens de outras capacidades" }
+  - { item: "Operação Backend Health On Demand", motivo: "Variação de consultar-saude-dos-destinos" }
+  - { item: "Operações de consulta às políticas TLS", motivo: "Apoio à pré-checagem de ajustar-politica-tls" }
+  - { item: "Zonas, IP fixo e tamanho", motivo: "Escolhas de criar-gateway" }
+  - { item: "WebSocket", motivo: "Sempre ativo, sem configuração" }
+  - { item: "HTTP/2", motivo: "Escolha de criar-gateway; vira capacidade se houver pedido" }
+  - { item: "Ingress Controller do AKS", motivo: "Envolve o cluster, que é de outro time (a confirmar)" }
+
+proibido:
+  - Enviar configuração parcial sem antes ler o gateway inteiro.
+  - Remover ou alterar itens que não estão no pedido.
+  - Gravar conteúdo de certificado ou chave no banco ou no repositório.

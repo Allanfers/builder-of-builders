@@ -1,0 +1,130 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Tecnologia (camada 2)
+type: object
+additionalProperties: false
+required: [versao_definicoes, camada, nome, dominio, status, dono, descricao, modelo, sub_recursos, sub_recursos_pendentes, capacidades, fora_da_lista, proibido]
+properties:
+  versao_definicoes: { const: "0.7" }
+  camada: { const: 2 }
+  nome: { $ref: "#/$defs/nome_pasta" }
+  dominio: { $ref: "#/$defs/nome_pasta" }
+  status: { enum: [rascunho, definido] }
+  dono: { type: string, minLength: 1 }
+  descricao: { type: string, minLength: 1 }
+  modelo:
+    type: object
+    description: Dados do recurso principal.
+    additionalProperties: false
+    required: [tabela, campos_proprios, drift]
+    properties:
+      tabela: { $ref: "#/$defs/nome_dado" }
+      campos_proprios: { $ref: "#/$defs/campos" }
+      drift: { $ref: "#/$defs/drift" }
+  sub_recursos:
+    type: array
+    description: >-
+      O que só existe dentro desta tecnologia, como subnet e peering na VNet.
+      Cada um tem a própria tabela. Lista vazia quando não há nenhum.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, descricao, tabela, campos_proprios, drift]
+      properties:
+        nome: { $ref: "#/$defs/nome_dado" }
+        descricao: { type: string, minLength: 1 }
+        tabela: { $ref: "#/$defs/nome_dado" }
+        campos_proprios: { $ref: "#/$defs/campos" }
+        drift: { $ref: "#/$defs/drift" }
+  sub_recursos_pendentes:
+    type: array
+    description: Encontrados na documentação e ainda não modelados. Como achar está em 0-base/mapear-sub-recursos.md.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, na_api, decisao, motivo]
+      properties:
+        nome: { $ref: "#/$defs/nome_dado" }
+        na_api: { type: string, minLength: 1 }
+        decisao: { enum: [modelar, nao_modelar, a_confirmar] }
+        motivo: { type: string, minLength: 1 }
+  capacidades:
+    type: array
+    minItems: 1
+    description: Backlog de capacidades. Como montar está em 0-base/mapear-capacidades.md.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, status, intencao, tipo, fonte]
+      properties:
+        nome: { $ref: "#/$defs/nome_pasta" }
+        status: { enum: [a_confirmar, planejada, em_construcao, habilitada] }
+        intencao: { type: string, minLength: 1, description: "O que a pessoa quer, sem termos da API" }
+        tipo: { enum: [consulta, criacao, alteracao, remocao, operacao] }
+        sub_recursos:
+          type: array
+          minItems: 1
+          items: { $ref: "#/$defs/nome_dado" }
+        falta_modelar:
+          type: array
+          minItems: 1
+          items: { type: string }
+          description: Sub-recursos necessários que ainda não estão em sub_recursos.
+        fonte: { $ref: "#/$defs/referencia_fonte" }
+  fora_da_lista:
+    type: array
+    description: O que a documentação mostra e não vira capacidade.
+    items:
+      type: object
+      additionalProperties: false
+      required: [item, motivo]
+      properties:
+        item: { type: string, minLength: 1 }
+        motivo: { type: string, minLength: 1 }
+  proibido:
+    type: array
+    minItems: 1
+    items: { type: string }
+    description: O que nenhuma capacidade desta tecnologia pode fazer.
+  fontes_adicionais:
+    $ref: "domain.schema.yaml#/$defs/fontes"
+    description: Opcional. As fontes do domínio são herdadas.
+  plataforma:
+    $ref: "domain.schema.yaml#/$defs/plataforma"
+    description: Só para tecnologias de domínios do tipo funcao.
+$defs:
+  nome_pasta: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+  nome_dado: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+  referencia_fonte:
+    type: object
+    additionalProperties: false
+    required: [nome, referencia]
+    properties:
+      nome: { type: string, minLength: 1 }
+      referencia: { type: string, minLength: 1 }
+  drift:
+    type: object
+    additionalProperties: false
+    required: [comparar]
+    properties:
+      comparar: { type: array, minItems: 1, items: { type: string } }
+  campos:
+    type: array
+    minItems: 1
+    description: Só os campos específicos. Os obrigatórios da base são herdados.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, tipo, obrigatorio, descricao, fonte]
+      properties:
+        nome: { $ref: "#/$defs/nome_dado" }
+        tipo: { enum: [texto, numero, booleano, data_hora, lista, objeto, referencia] }
+        obrigatorio: { type: boolean }
+        descricao: { type: string, minLength: 1 }
+        fonte:
+          type: object
+          additionalProperties: false
+          required: [nome, campo]
+          description: De onde saiu o campo. O nome é o de uma fonte do domínio ou de fontes_adicionais.
+          properties:
+            nome: { type: string, minLength: 1 }
+            campo: { type: string, minLength: 1 }
