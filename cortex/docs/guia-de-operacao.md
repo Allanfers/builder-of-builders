@@ -13,6 +13,7 @@ Para entender o repositório antes de operar, leia a trilha em [entendimento do 
 | Arquivos de definição, schemas e regras R01 a R20 | Escritos, em rascunho |
 | Validador no pull request | Não existe. Hoje a conferência é por revisão humana |
 | Skills `criar-tecnologia` e `criar-capacidade` | Escritas, ainda não testadas. Ficam em `.claude/skills/`, na raiz do repositório Git |
+| Skill `criar-role` | Rascunho. Falta preencher `.claude/skills/criar-role/preencher.md`; até lá, só gera código de ensaio, fora do córtex |
 | MCPs (GitHub, Ansible, banco de estado) | No backlog. Até existirem, quem trabalha clona o córtex e o repositório Ansible |
 
 Os passos abaixo marcam o que é regra decidida e o que ainda é sugestão (MO-03, MO-04, MO-05), a confirmar.
@@ -101,7 +102,7 @@ flowchart LR
 4. Declare a fronteira de dados: de onde vem cada dado que está fora da fronteira (input manual, ingestão parceira ou API).
 5. Informe em `execucao.role` o nome do role que vai executar.
 6. Abra o pull request do contrato. **Sugestão (MO-03):** o contrato é aprovado antes do código.
-7. No repositório Ansible, escreva o role no padrão de `0-base/padrao-ansible.yaml`, em outro pull request. **Sugestão (MO-04):** esse repositório confere se as variáveis do role batem com as entradas do contrato.
+7. No repositório Ansible, escreva o role no padrão de `0-base/padrao-ansible.yaml`, em outro pull request. A skill `criar-role` faz isso a partir do contrato. **Sugestão (MO-04):** esse repositório confere se as variáveis do role batem com as entradas do contrato.
 8. Rode os testes do role. **Sugestão (MO-05):** a capacidade só vai para `habilitada` quando o role existe e passou nos testes.
 
 Arquivos que mudam: o `contract.yaml` (e, se for o caso, o `technology.yaml`); no repositório Ansible, o role.

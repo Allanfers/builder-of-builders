@@ -96,4 +96,4 @@ Crie a branch `capacidade-<tecnologia>-<capacidade>`, faça o commit e abra o pu
 - quem confirmou o quê durante a conversa;
 - **para quem vai escrever o role:** nome do role, entradas que viram variáveis, módulo da collection ou operação da API, e a referência a `0-base/padrao-ansible.yaml`.
 
-Não escreva playbook nem role no córtex. Na resposta à pessoa, deixe claro que a automação só executa quando o role existir no repositório Ansible.
+Não escreva playbook nem role no córtex. Na resposta à pessoa, deixe claro que a automação só executa quando o role existir no repositório Ansible, e ofereça a skill `criar-role`.
