@@ -1,0 +1,61 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: remover-probe
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [probe, configuracao_http]
+status: rascunho
+descricao: Remove uma checagem própria; quem a usava volta à checagem padrão.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: probe
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do probe
+    fonte: banco
+
+saidas:
+  - Checagem padrão em uso
+  - Lista das configurações HTTP afetadas
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+
+execucao:
+  role: azure_app_gateway_remover_probe
+  altera:
+    - O probe
+    - O vínculo das configurações HTTP que usavam o probe
+  nao_altera:
+    - Os outros valores das configurações HTTP
+    - Outros probes
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O probe não existe mais e nenhuma configuração aponta para ele.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e recriar, a partir da cópia, só os itens que esta execução removeu, com os mesmos nomes e valores. Depois, religar as configurações HTTP que o usavam.
+  conferir: O probe voltou a ser usado e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Remover um probe e conferir a saúde do destino
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir sem o nome do probe e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

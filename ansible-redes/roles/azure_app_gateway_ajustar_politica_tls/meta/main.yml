@@ -1,0 +1,12 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+galaxy_info:
+  role_name: azure_app_gateway_ajustar_politica_tls
+  author: squad-conectividade-cloud   # INFERIDO INF-DOM-01
+  description: 'Define as versões e cifras aceitas pelo gateway, por uma política predefinida.'
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: GenericLinux
+      versions: [all]
+dependencies: []

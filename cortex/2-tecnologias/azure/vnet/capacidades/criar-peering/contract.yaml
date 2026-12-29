@@ -1,0 +1,71 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: criar-peering
+dominio: azure
+tecnologia: vnet
+sub_recursos: [peering]
+status: rascunho
+descricao: Liga duas VNets, criando os dois lados do peering.
+
+entradas:
+  - nome: vnet
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da VNet, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: vnet_remota
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da outra VNet, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: permite_trafego_encaminhado
+    tipo: booleano
+    obrigatoria: false
+    descricao: Aceitar tráfego que não nasceu na outra VNet. Vazio usa não
+    fonte: solicitante
+  - nome: usa_gateway_remoto
+    tipo: booleano
+    obrigatoria: false
+    descricao: Usar o gateway da outra VNet. Vazio usa não
+    fonte: solicitante
+
+saidas:
+  - Peering nos dois lados, em Connected
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - As duas VNets existem e não têm outra mudança em andamento.
+  - Os endereços das duas VNets não se sobrepõem.
+  - Não há peering entre as duas, ou o que existe é igual ao pedido.
+  - Para usar o gateway remoto, a outra VNet tem gateway e esta não tem.
+
+execucao:
+  role: azure_vnet_criar_peering
+  altera:
+    - Um peering novo em cada VNet
+  nao_altera:
+    - Subnets e endereços das duas VNets
+    - Outros peerings
+  permissoes:
+    - Microsoft.Network/virtualNetworks/read
+    - Microsoft.Network/virtualNetworks/peer/action
+    - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/read
+    - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/write
+    - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/delete
+  aprovacao: humana
+
+conferencia_final:
+  - Os dois lados estão em Connected.
+  - As subnets e os outros peerings das duas VNets continuam iguais.
+
+rollback:
+  guardar_antes: Lista de peerings das duas VNets, com data e hora
+  como: Remover só os peerings que esta execução criou, nos dois lados. Se só um lado foi criado, remover esse lado.
+  conferir: Não há peering entre as duas VNets e o restante continua igual
+
+testes:
+  ambiente: VNets separadas, só para testes, no resource group de teste
+  caminho_feliz: Ligar duas VNets e testar a comunicação
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir peering entre VNets com endereços sobrepostos e confirmar a recusa antes de qualquer mudança
+  rollback: Provocar falha no segundo lado e confirmar que o primeiro foi removido

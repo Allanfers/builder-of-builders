@@ -1,0 +1,65 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: remover-url
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [listener, regra, backend_pool, configuracao_http]
+status: rascunho
+descricao: Tira do ar uma URL publicada em um Application Gateway, sem tocar no que ela compartilha com outras.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome completo já publicado, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+
+saidas:
+  - URL fora do ar
+  - Lista do que foi removido e do que ficou por ser compartilhado
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O host é o único nome do listener; um listener com vários nomes exige outro tratamento.
+  - Nenhum redirecionamento aponta para o listener do host.
+  - Sobra ao menos um listener e uma regra, porque a plataforma recusa gateway sem eles.
+
+execucao:
+  role: azure_app_gateway_remover_url
+  altera:
+    - O listener e a regra do host
+    - O backend pool e a configuração HTTP do host, só quando ninguém mais usa
+  nao_altera:
+    - Itens usados por outra URL
+    - Certificado, probe, porta e IP de entrada
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O host deixou de responder pelo gateway.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e recriar, a partir da cópia, só os itens que esta execução removeu, com os mesmos nomes e valores.
+  conferir: O host volta a responder e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Remover um host e confirmar que ele não responde e que os outros respondem
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir um host fora do formato e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

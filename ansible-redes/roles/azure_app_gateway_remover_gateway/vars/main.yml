@@ -1,0 +1,7 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_remover_gateway_entradas:
+  gateway: "{{ azure_app_gateway_remover_gateway_gateway }}"
+  confirmacao: "{{ azure_app_gateway_remover_gateway_confirmacao }}"
+azure_app_gateway_remover_gateway_formatos:
+  confirmacao: '^[A-Za-z0-9]([A-Za-z0-9._-]{0,78}[A-Za-z0-9_])?$'

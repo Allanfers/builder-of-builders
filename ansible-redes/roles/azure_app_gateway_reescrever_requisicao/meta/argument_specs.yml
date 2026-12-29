@@ -1,0 +1,22 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Define um cabeçalho na requisição que segue até o servidor.'
+    options:
+      azure_app_gateway_reescrever_requisicao_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_reescrever_requisicao_host:
+        type: str
+        required: true
+        description: 'Nome completo já publicado, como app.exemplo.com.br'
+      azure_app_gateway_reescrever_requisicao_cabecalho:
+        type: str
+        required: true
+        description: 'Nome do cabeçalho'
+      azure_app_gateway_reescrever_requisicao_valor:
+        type: str
+        required: true
+        description: 'Valor do cabeçalho. Aceita variáveis do gateway, como {var_host}'

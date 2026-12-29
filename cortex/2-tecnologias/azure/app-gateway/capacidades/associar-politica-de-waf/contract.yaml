@@ -1,0 +1,71 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: associar-politica-de-waf
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [listener]
+status: rascunho
+descricao: Protege o gateway ou um endereço com uma política de WAF que já existe.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: politica_waf
+    tipo: texto
+    obrigatoria: true
+    descricao: Resource ID da política de WAF
+    fonte: fora_da_fronteira
+    dono_do_dado: tribo-seguranca   # INFERIDO INF-CON-02
+    modo: manual
+    formato: '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.Network/ApplicationGatewayWebApplicationFirewallPolicies/[^/]+$'
+  - nome: host
+    tipo: texto
+    obrigatoria: false
+    descricao: Host a proteger. Vazio protege o gateway inteiro
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+
+saidas:
+  - Política de WAF associada
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O gateway é do tipo WAF_v2.
+  - O host, quando informado, está publicado.
+
+execucao:
+  role: azure_app_gateway_associar_politica_de_waf
+  altera:
+    - A política de WAF do gateway ou do listener do host
+  nao_altera:
+    - O conteúdo da política, que é de outro time
+    - A política de outros listeners
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - A política pedida está associada ao alvo.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só os valores que esta execução alterou. Não reaplicar a cópia inteira.
+  conferir: A associação voltou à de antes e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Associar uma política e enviar uma requisição que ela bloqueia
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um ID que não é de política de WAF e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

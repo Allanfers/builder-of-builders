@@ -18,4 +18,4 @@ Herança por padrão evita repetir regra em cada tecnologia. Override obrigatór
 
 ## Consequências
 
-Todo override passa a citar o número de um ADR existente. Hoje o `overrides.schema.yaml` não tem esse campo e o validador não existe (backlog B0-17).
+Todo override passa a citar o número de um ADR existente. O `overrides.schema.yaml` exige o campo e o validador confere (R21).

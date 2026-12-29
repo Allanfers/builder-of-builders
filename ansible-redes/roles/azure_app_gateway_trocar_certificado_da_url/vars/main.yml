@@ -1,0 +1,8 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_trocar_certificado_da_url_entradas:
+  gateway: "{{ azure_app_gateway_trocar_certificado_da_url_gateway }}"
+  host: "{{ azure_app_gateway_trocar_certificado_da_url_host }}"
+  certificado: "{{ azure_app_gateway_trocar_certificado_da_url_certificado }}"
+azure_app_gateway_trocar_certificado_da_url_formatos:
+  host: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'

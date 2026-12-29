@@ -1,0 +1,70 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: instalar-certificado
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [certificado]
+status: rascunho
+descricao: Deixa um certificado do cofre disponível no gateway.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: certificado
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome que o certificado terá no gateway
+    fonte: solicitante
+    formato: '^[A-Za-z0-9]([A-Za-z0-9._-]{0,78}[A-Za-z0-9_])?$'
+  - nome: referencia_cofre
+    tipo: texto
+    obrigatoria: true
+    descricao: Endereço do segredo no Key Vault, sem versão, para a renovação ser automática
+    fonte: fora_da_fronteira
+    dono_do_dado: tribo-seguranca   # INFERIDO INF-CON-02
+    modo: manual
+    formato: '^https://[a-z0-9-]{3,24}\.vault\.azure\.net/secrets/[A-Za-z0-9-]{1,127}/?$'
+
+saidas:
+  - Certificado disponível para uso
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - Não há outro certificado com o mesmo nome e referência diferente.
+  - O gateway tem uma identidade gerenciada, usada para ler o cofre.
+
+execucao:
+  role: azure_app_gateway_instalar_certificado
+  altera:
+    - Um certificado novo, só com a referência ao cofre
+  nao_altera:
+    - Certificados já instalados
+    - Listeners
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O certificado aparece no gateway com a referência pedida.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e remover só os itens que esta execução criou. Não reaplicar a cópia inteira, para não apagar mudanças feitas depois.
+  conferir: O certificado saiu do gateway e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Instalar um certificado de teste do cofre
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar uma referência fora do Key Vault e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

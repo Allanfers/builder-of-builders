@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: adicionar-url
 dominio: azure
@@ -24,7 +24,7 @@ entradas:
     obrigatoria: true
     descricao: Endereço IPv4 do servidor de destino
     fonte: fora_da_fronteira
-    dono_do_dado: a_definir   # time responsável pelo vCenter
+    dono_do_dado: tribo-plataforma-computacao   # INFERIDO INF-CON-01
     modo: manual
     formato: '^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$'
   - nome: porta_backend
@@ -54,6 +54,12 @@ execucao:
     - Um listener, uma regra, um backend pool e uma configuração HTTP novos
   nao_altera:
     - Sub-recursos que já existem no gateway
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
   aprovacao: humana
 
 conferencia_final:

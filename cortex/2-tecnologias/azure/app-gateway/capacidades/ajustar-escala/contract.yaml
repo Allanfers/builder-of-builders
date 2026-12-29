@@ -1,0 +1,65 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: ajustar-escala
+dominio: azure
+tecnologia: app-gateway
+status: rascunho
+descricao: Muda a capacidade mínima e máxima do gateway.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: minimo
+    tipo: numero
+    obrigatoria: true
+    descricao: Capacidade mínima, de 0 a 125
+    fonte: solicitante
+  - nome: maximo
+    tipo: numero
+    obrigatoria: true
+    descricao: Capacidade máxima, de 2 a 125
+    fonte: solicitante
+
+saidas:
+  - Escala ajustada
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O gateway é v2 e usa escala automática.
+  - O mínimo está entre 0 e 125, o máximo entre 2 e 125, e o mínimo não passa do máximo.
+
+execucao:
+  role: azure_app_gateway_ajustar_escala
+  altera:
+    - A capacidade mínima e máxima do gateway
+  nao_altera:
+    - O modelo contratado (SKU)
+    - Todos os sub-recursos
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - Os limites em vigor são os pedidos.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só os valores que esta execução alterou. Não reaplicar a cópia inteira.
+  conferir: Os limites voltaram e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Mudar o mínimo e o máximo
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir mínimo maior que o máximo e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

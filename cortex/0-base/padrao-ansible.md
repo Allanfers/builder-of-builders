@@ -1,6 +1,6 @@
 # Padrão Ansible
 
-Contexto das regras de `0-base/padrao-ansible.yaml`. O YAML diz o que cobrar; este arquivo diz por quê. Está em rascunho: nenhum schema nem validador cobra o YAML ainda.
+Contexto das regras de `0-base/padrao-ansible.yaml`. O YAML diz o que cobrar; este arquivo diz por quê. Está em rascunho: o schema confere o formato, e as regras em si dependem do lint, dos testes e da revisão.
 
 ## Fonte única
 
@@ -22,7 +22,7 @@ As regras ficam aqui, na camada 0. O `AGENTS.md` do repositório Ansible apenas 
 | A02 Filter plugin | Jinja longo é difícil de testar e de revisar. Em Python, a transformação tem teste unitário |
 | A03 Nome do role | Liga o contrato ao código por um nome, e a checagem entre repositórios (MO-04) tem o que conferir |
 | A04 FQCN | Evita ambiguidade quando duas collections têm módulos com o mesmo nome |
-| A09 Perfil do lint | Um perfil só, para todos os domínios, evita discussão de estilo a cada pull request. O perfil ainda não foi escolhido |
+| A09 Perfil do lint | Um perfil só, para todos os domínios, evita discussão de estilo a cada pull request. O `production` é a proposta do piloto |
 | A11 Ordem de integração | Sem collection oficial, a escolha não pode ser improvisada. A ordem dá um critério e o motivo fica registrado |
 | A12 a A14 Segredo e TLS | Segredo em repositório ou log vaza para quem tem acesso de leitura. Certificado sem verificação abre caminho para interceptação |
 | A15 e A16 Privilégio | Menor privilégio limita o dano de um erro ou de um role malicioso (B0-07) |
@@ -31,7 +31,6 @@ As regras ficam aqui, na camada 0. O `AGENTS.md` do repositório Ansible apenas 
 
 ## O que falta
 
-- Escolher o perfil do ansible-lint (A09) e o limite objetivo de Jinja (A02).
+- Confirmar o perfil do ansible-lint (A09) e o limite objetivo de Jinja (A02), preenchidos por inferência no piloto.
 - Decidir quais regras de exemplo entram de verdade. As de segurança foram escritas só para ilustrar.
-- Criar o schema deste arquivo e listá-lo em `estrutura.yaml`, para o validador conferir. Hoje `estrutura.yaml`, `README.md` e `AGENTS.md` não o citam.
 - Registrar a decisão de manter as práticas na camada 0 em um ADR, quando aceita.

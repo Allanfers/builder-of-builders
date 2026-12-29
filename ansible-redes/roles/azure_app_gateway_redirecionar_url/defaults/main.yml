@@ -1,0 +1,4 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_redirecionar_url_url_de_destino:   # opcional
+azure_app_gateway_redirecionar_url_tipo_de_redirecionamento:   # opcional

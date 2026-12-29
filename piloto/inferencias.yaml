@@ -1,0 +1,1972 @@
+# Tudo o que o piloto preencheu sem ninguém ter respondido. Uma entrada por suposição.
+# Preencha valor_real e rode: python piloto/inferencias.py aplicar
+#   valor_real igual ao fictício = confirmado; diferente = troca; vazio = ainda sem resposta.
+# valor_ficticio é o trecho exato que está nas linhas marcadas com INFERIDO e o código.
+# categoria: dado_ficticio (inventado, não use), decisao_simulada (alguém do time precisa decidir),
+#            escolha_tecnica (escolha com fundamento, que o time pode trocar).
+# referencia: de onde tirei. exemplo: como responder. converter: true quando a resposta precisa ser adaptada
+#            pela IA antes de entrar no arquivo, como um padrão de nome que vira expressão regular.
+# A planilha dados-a-preencher.xlsx é gerada deste arquivo.
+# leitura: o valor fictício em linguagem simples, quando o trecho do arquivo é um código.
+inferencias:
+- id: INF-DOM-01
+  categoria: dado_ficticio
+  pergunta: 'Quem é o dono do domínio Azure: squad, tribo ou outro nível?'
+  responde: time de conectividade
+  valor_anterior: a_definir
+  valor_ficticio: squad-conectividade-cloud
+  valor_real: null
+  motivo: Nome genérico de squad; o item 5 de Em aberto em decisoes.md segue sem resposta
+  assunto: Donos e times
+  referencia: Nenhuma. Nome inventado. A pergunta vem do item 5 de Em aberto em cortex/docs/decisoes.md
+  exemplo: squad-redes-cloud
+  converter: false
+- id: INF-TEC-01
+  categoria: dado_ficticio
+  pergunta: A tecnologia app-gateway está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status planejada, limite a_definir
+  valor_ficticio: Gateway inteiro, com listeners, regras, destinos, probes e certificados por referência ao cofre
+  valor_real: null
+  motivo: Limite deduzido do serviço
+  assunto: Limite do time
+  referencia: 'Sub-recursos do Application Gateway: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs'
+  exemplo: Confirme com ok ou descreva até onde vai o time
+  converter: false
+- id: INF-TEC-02
+  categoria: dado_ficticio
+  pergunta: A tecnologia vnet está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status planejada, limite a_definir
+  valor_ficticio: VNet, subnets e peerings. A subnet cedida a um time de aplicação continua sendo criada e alterada só por este time
+  valor_real: null
+  motivo: Limite deduzido do serviço
+  assunto: Limite do time
+  referencia: 'Sub-recursos da VNet: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. A frase sobre a subnet cedida é suposição minha'
+  exemplo: Confirme com ok ou descreva até onde vai o time
+  converter: false
+- id: INF-TEC-03
+  categoria: dado_ficticio
+  pergunta: A tecnologia azure-dns está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status planejada, limite a_definir
+  valor_ficticio: Zonas públicas e seus registros
+  valor_real: null
+  motivo: Limite deduzido do serviço
+  assunto: Limite do time
+  referencia: 'API do Azure DNS, 2018-05-01: https://github.com/Azure/azure-rest-api-specs'
+  exemplo: Confirme com ok ou descreva até onde vai o time
+  converter: false
+- id: INF-TEC-04
+  categoria: decisao_simulada
+  pergunta: A tecnologia nsg está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: NSG e suas regras
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-05
+  categoria: decisao_simulada
+  pergunta: A tecnologia route-table está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Tabelas de rota e rotas estáticas
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-06
+  categoria: decisao_simulada
+  pergunta: A tecnologia application-security-group está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Grupos usados nas regras de NSG
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-07
+  categoria: decisao_simulada
+  pergunta: A tecnologia nat-gateway está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: NAT de saída das subnets
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-08
+  categoria: decisao_simulada
+  pergunta: A tecnologia ip-publico está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: IPs e prefixos públicos
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-09
+  categoria: decisao_simulada
+  pergunta: A tecnologia vpn-gateway está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Gateways, conexões e NAT de VPN
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-10
+  categoria: decisao_simulada
+  pergunta: A tecnologia expressroute está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Circuitos, gateways e peerings do lado Azure
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-11
+  categoria: decisao_simulada
+  pergunta: A tecnologia virtual-wan está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: WAN, hubs e conexões
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-12
+  categoria: decisao_simulada
+  pergunta: A tecnologia dns-zona-privada está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Zonas privadas e vínculos com VNet
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-13
+  categoria: decisao_simulada
+  pergunta: A tecnologia dns-private-resolver está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Endpoints e regras de encaminhamento
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-14
+  categoria: decisao_simulada
+  pergunta: A tecnologia private-endpoint está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Endpoint e grupo de DNS; o serviço de destino é do time dono dele
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-15
+  categoria: decisao_simulada
+  pergunta: A tecnologia private-link-service está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Serviços publicados por Private Link
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-16
+  categoria: decisao_simulada
+  pergunta: A tecnologia load-balancer está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Load Balancer L4 inteiro
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-17
+  categoria: decisao_simulada
+  pergunta: A tecnologia front-door está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Perfil, rotas e origens
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-18
+  categoria: decisao_simulada
+  pergunta: A tecnologia traffic-manager está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Perfis e endpoints
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-TEC-19
+  categoria: decisao_simulada
+  pergunta: A tecnologia bastion está dentro do domínio e o limite é este?
+  responde: time de conectividade
+  valor_anterior: status a_confirmar, limite a_definir
+  valor_ficticio: Bastion host e seu acesso de rede
+  valor_real: null
+  motivo: Limite deduzido do serviço; o status passou de a_confirmar para planejada como se o time tivesse confirmado
+  assunto: Tecnologia do domínio
+  referencia: Tecnologia já listada em cortex/1-dominios/azure/domain.yaml. O limite é suposição minha
+  exemplo: sim, ou outro limite, ou não é nossa
+  converter: true
+- id: INF-DOM-02
+  categoria: decisao_simulada
+  pergunta: Azure Firewall e WAF Policy são do time de segurança?
+  responde: time de conectividade e segurança
+  valor_anterior: a_confirmar em tecnologias
+  valor_ficticio: tribo-seguranca
+  valor_real: null
+  motivo: 'Hipótese: a fronteira com segurança fica com o outro time. No App Gateway a política de WAF só é referenciada'
+  assunto: Limite do time
+  referencia: Nenhuma. Suposição minha
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-DOM-03
+  categoria: dado_ficticio
+  pergunta: Quem é o dono das máquinas virtuais?
+  responde: time de conectividade
+  valor_anterior: a_definir
+  valor_ficticio: tribo-plataforma-computacao
+  valor_real: null
+  motivo: Nome genérico
+  assunto: Donos e times
+  referencia: Nenhuma. Nome inventado
+  exemplo: time-servidores
+  converter: false
+- id: INF-DOM-04
+  categoria: dado_ficticio
+  pergunta: Quem é o dono do storage?
+  responde: time de conectividade
+  valor_anterior: a_definir
+  valor_ficticio: tribo-armazenamento
+  valor_real: null
+  motivo: Nome genérico
+  assunto: Donos e times
+  referencia: Nenhuma. Nome inventado
+  exemplo: time-storage
+  converter: false
+- id: INF-DOM-05
+  categoria: escolha_tecnica
+  pergunta: Qual versão da azure.azcollection o time usa em produção?
+  responde: time de conectividade
+  valor_anterior: a_definir
+  valor_ficticio: 4.4.0
+  valor_real: null
+  motivo: Última versão publicada no GitHub oficial em 29/12/2026
+  assunto: Escolha técnica
+  referencia: https://github.com/ansible-collections/azure, tag v4.4.0
+  exemplo: 4.4.0
+  converter: false
+- id: INF-DOM-06
+  categoria: dado_ficticio
+  pergunta: Qual é a identidade da automação e o escopo dela?
+  responde: time de cloud/IAM
+  valor_anterior: a_definir
+  valor_ficticio: id-cortex-automacao-tst
+  valor_real: null
+  motivo: Managed identity fictícia, restrita ao resource group de teste, como pede o núcleo Azure
+  assunto: Identidades e cofre
+  referencia: 'Escopo restrito: item D1-AZ-04 em cortex/backlog/nucleo-azure.md. O nome é inventado'
+  exemplo: Nome da managed identity, papel e escopo. Nunca a senha
+  converter: true
+- id: INF-DOM-07
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para application_gateway?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: a_definir
+  valor_ficticio: ^agw-[a-z0-9]+-(prd|hml|dev|tst)-(brs|eus2)-[0-9]{3}$
+  valor_real: null
+  motivo: Tipo, sistema, ambiente, região e sequência. A estrutura é suposição minha
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: agw-<sistema>-<ambiente>-<região>-<sequência>, como agw-portal-prd-brs-001
+  converter: true
+- id: INF-DOM-08
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para dns_zone?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: a_definir
+  valor_ficticio: ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$
+  valor_real: null
+  motivo: Só confere se é um nome de domínio válido; não há regra da empresa
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Formato comum de nome de domínio
+  exemplo: empresa.com.br, ou diga a regra das zonas
+  converter: true
+  leitura: Qualquer nome de domínio válido
+- id: INF-DOM-09
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para virtual_network?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: ^vnet-[a-z0-9]+-(prd|hml|dev|tst)-(brs|eus2)-[0-9]{3}$
+  valor_real: null
+  motivo: Mesma estrutura que supus para o Application Gateway
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: vnet-<sistema>-<ambiente>-<região>-<sequência>, como vnet-portal-prd-brs-001
+  converter: true
+- id: INF-DOM-10
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para subnet?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: ^snet-[a-z0-9]+(-[a-z0-9]+)*$
+  valor_real: null
+  motivo: Só o prefixo e a função, porque a subnet já fica dentro da VNet
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: snet-<função>, como snet-app
+  converter: true
+- id: INF-DOM-11
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para agw_listener?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: ^lst-[a-z0-9-]+$
+  valor_real: null
+  motivo: Prefixo que identifica o tipo do item dentro do gateway
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: lst-<nome>, como lst-portal-443
+  converter: true
+- id: INF-DOM-12
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para agw_regra?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: ^rgr-[a-z0-9-]+$
+  valor_real: null
+  motivo: Prefixo que identifica o tipo do item dentro do gateway
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: rgr-<nome>, como rgr-portal
+  converter: true
+- id: INF-DOM-13
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para agw_backend_pool?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: ^pool-[a-z0-9-]+$
+  valor_real: null
+  motivo: Prefixo que identifica o tipo do item dentro do gateway
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: pool-<nome>, como pool-portal
+  converter: true
+- id: INF-DOM-14
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para agw_configuracao_http?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: ^cfg-[a-z0-9-]+$
+  valor_real: null
+  motivo: Prefixo que identifica o tipo do item dentro do gateway
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: cfg-<nome>, como cfg-portal-8080
+  converter: true
+- id: INF-DOM-15
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome para agw_probe?
+  responde: time de conectividade / governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: ^prb-[a-z0-9-]+$
+  valor_real: null
+  motivo: Prefixo que identifica o tipo do item dentro do gateway
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: prb-<nome>, como prb-portal
+  converter: true
+- id: INF-DOM-16
+  categoria: dado_ficticio
+  pergunta: Quais tags são obrigatórias?
+  responde: governança de cloud / FinOps
+  valor_anterior: a_definir
+  valor_ficticio: '[ambiente, sistema, centro_de_custo, dono, criado_por]'
+  valor_real: null
+  motivo: 'Conjunto mínimo comum: ambiente, sistema, custo, dono e origem'
+  assunto: Regiões e tags
+  referencia: Nenhuma. Não consultei a política de tags da empresa
+  exemplo: ambiente, projeto, centro_de_custo, responsavel
+  converter: true
+- id: INF-AGW-01
+  categoria: dado_ficticio
+  pergunta: Quem é o dono do Application Gateway?
+  responde: time de conectividade
+  valor_anterior: a_definir
+  valor_ficticio: squad-conectividade-cloud
+  valor_real: null
+  motivo: Mesmo dono do domínio Azure
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-DOM-01
+  exemplo: O mesmo de INF-DOM-01, se for igual
+  converter: false
+- id: INF-PEN-01
+  categoria: decisao_simulada
+  pergunta: O sub-recurso perfil_tls é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: A política de TLS é única por gateway; nenhum endereço exige perfil próprio
+  valor_real: null
+  motivo: 'Dúvida original: Pode ser exigido por ajustar-politica-tls'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-02
+  categoria: decisao_simulada
+  pergunta: O sub-recurso certificado_raiz_confiavel é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: O tráfego até o destino usa certificado de autoridade conhecida ou HTTP
+  valor_real: null
+  motivo: 'Dúvida original: Depende de haver TLS até o destino'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-03
+  categoria: decisao_simulada
+  pergunta: O sub-recurso certificado_cliente_confiavel é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Não há autenticação por certificado do cliente
+  valor_real: null
+  motivo: 'Dúvida original: Depende de haver autenticação por certificado do cliente'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-04
+  categoria: decisao_simulada
+  pergunta: O sub-recurso certificado_de_autenticacao é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Recurso da geração v1; só há gateways v2
+  valor_real: null
+  motivo: 'Dúvida original: Verificar se ainda há uso'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-05
+  categoria: decisao_simulada
+  pergunta: O sub-recurso private_link é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Nenhum gateway é publicado por Private Link
+  valor_real: null
+  motivo: 'Dúvida original: Depende de publicar o gateway por Private Link'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-06
+  categoria: decisao_simulada
+  pergunta: O sub-recurso politica_de_distribuicao é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Sem uso no ambiente
+  valor_real: null
+  motivo: 'Dúvida original: Verificar se há uso'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-07
+  categoria: decisao_simulada
+  pergunta: O sub-recurso configuracao_backend_l4 é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Não há tráfego TCP ou TLS pelo gateway
+  valor_real: null
+  motivo: 'Dúvida original: Depende de haver tráfego TCP ou TLS'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-08
+  categoria: decisao_simulada
+  pergunta: O sub-recurso listener_l4 é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Não há tráfego TCP ou TLS pelo gateway
+  valor_real: null
+  motivo: 'Dúvida original: Depende de haver tráfego TCP ou TLS'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-09
+  categoria: decisao_simulada
+  pergunta: O sub-recurso regra_l4 é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Não há tráfego TCP ou TLS pelo gateway
+  valor_real: null
+  motivo: 'Dúvida original: Depende de haver tráfego TCP ou TLS'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-10
+  categoria: decisao_simulada
+  pergunta: O sub-recurso condicao_de_roteamento_avancado é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Sem uso no ambiente
+  valor_real: null
+  motivo: 'Dúvida original: Verificar se há uso'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-11
+  categoria: decisao_simulada
+  pergunta: O sub-recurso mapa_de_roteamento_avancado é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: Sem uso no ambiente
+  valor_real: null
+  motivo: 'Dúvida original: Verificar se há uso'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-12
+  categoria: decisao_simulada
+  pergunta: O sub-recurso validacao_jwt é usado no ambiente?
+  responde: time de conectividade
+  valor_anterior: decisao a_confirmar
+  valor_ficticio: A autenticação é feita pela aplicação
+  valor_real: null
+  motivo: 'Dúvida original: Verificar se há uso'
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-PEN-13
+  categoria: decisao_simulada
+  pergunta: Há conexões de private endpoint chegando a algum gateway?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: Nenhum gateway é publicado por Private Link
+  valor_real: null
+  motivo: Único tipo filho na API (/privateEndpointConnections); faltava na contagem original de 24
+  assunto: Uso no ambiente
+  referencia: 'O item existe em: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ele não é usado é suposição minha'
+  exemplo: sim, usamos; ou não usamos
+  converter: true
+- id: INF-CAP-01
+  categoria: decisao_simulada
+  pergunta: O time quer construir alterar-destino-da-url?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-02
+  categoria: decisao_simulada
+  pergunta: O time quer construir adicionar-rota-por-caminho?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-03
+  categoria: decisao_simulada
+  pergunta: O time quer construir remover-rota-por-caminho?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-04
+  categoria: decisao_simulada
+  pergunta: O time quer construir redirecionar-url?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-05
+  categoria: decisao_simulada
+  pergunta: O time quer construir reescrever-requisicao?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-06
+  categoria: decisao_simulada
+  pergunta: O time quer construir definir-pagina-de-erro?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-07
+  categoria: decisao_simulada
+  pergunta: O time quer construir adicionar-servidor?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-08
+  categoria: decisao_simulada
+  pergunta: O time quer construir retirar-servidor?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-09
+  categoria: decisao_simulada
+  pergunta: O time quer construir ajustar-comunicacao-com-destino?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-10
+  categoria: decisao_simulada
+  pergunta: O time quer construir consultar-saude-dos-destinos?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-11
+  categoria: decisao_simulada
+  pergunta: O time quer construir ajustar-probe?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-12
+  categoria: decisao_simulada
+  pergunta: O time quer construir ajustar-politica-tls?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-13
+  categoria: decisao_simulada
+  pergunta: O time quer construir associar-politica-de-waf?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-14
+  categoria: decisao_simulada
+  pergunta: O time quer construir ajustar-escala?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-15
+  categoria: decisao_simulada
+  pergunta: O time quer construir atualizar-tags?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-16
+  categoria: decisao_simulada
+  pergunta: O time quer construir criar-gateway?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-17
+  categoria: decisao_simulada
+  pergunta: O time quer construir remover-gateway?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CAP-18
+  categoria: decisao_simulada
+  pergunta: O time quer construir ligar-ou-desligar-gateway?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Confirmada por inferência, para o piloto percorrer todas as capacidades
+  assunto: Capacidade a construir
+  referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
+  exemplo: sim ou não
+  converter: true
+  leitura: Sim, em construção
+- id: INF-AGW-02
+  categoria: decisao_simulada
+  pergunta: O cluster AKS é de outro time?
+  responde: time de conectividade
+  valor_anterior: (a confirmar)
+  valor_ficticio: Envolve o cluster, que é de outro time
+  valor_real: null
+  motivo: Estava marcado como a confirmar
+  assunto: Limite do time
+  referencia: Já estava a confirmar no technology.yaml
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-AGW-03
+  categoria: decisao_simulada
+  pergunta: Esta proibição nova é aceita?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: Remover ou parar um gateway que ainda publica endereços sem que quem pede confirme o nome dele.
+  valor_real: null
+  motivo: Proteção que o piloto acrescentou para remover-gateway e ligar-ou-desligar-gateway
+  assunto: Regra nova
+  referencia: Nenhuma. Proteção que propus
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-CON-01
+  categoria: dado_ficticio
+  pergunta: Qual time responde pelo IP do servidor de destino (vCenter)?
+  responde: time de conectividade e dono do vCenter
+  valor_anterior: a_definir
+  valor_ficticio: tribo-plataforma-computacao
+  valor_real: null
+  motivo: Mesmo dono das máquinas virtuais
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-DOM-03
+  exemplo: time-virtualizacao
+  converter: false
+- id: INF-CON-02
+  categoria: dado_ficticio
+  pergunta: Qual time responde pelos certificados no cofre e pelas políticas de WAF?
+  responde: time de conectividade e segurança
+  valor_anterior: não existia
+  valor_ficticio: tribo-seguranca
+  valor_real: null
+  motivo: Mesmo dono da fronteira com segurança
+  assunto: Donos e times
+  referencia: Nenhuma. Nome inventado
+  exemplo: time-seguranca-aplicacao
+  converter: false
+- id: INF-CON-03
+  categoria: dado_ficticio
+  pergunta: Qual time responde pelos valores das tags de custo?
+  responde: FinOps
+  valor_anterior: não existia
+  valor_ficticio: tribo-finops
+  valor_real: null
+  motivo: Nome genérico
+  assunto: Donos e times
+  referencia: Nenhuma. Nome inventado
+  exemplo: time-finops
+  converter: false
+- id: INF-CON-04
+  categoria: dado_ficticio
+  pergunta: Em quais regiões da Azure se pode criar recursos?
+  responde: governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: brazilsouth, eastus2
+  valor_real: null
+  motivo: Brasil e uma segunda região nos Estados Unidos. É suposição minha
+  assunto: Regiões e tags
+  referencia: Nenhuma para a escolha. A pergunta vem do item D1-AZ-05 do backlog
+  exemplo: brazilsouth, eastus2
+  converter: false
+- id: INF-VNET-01
+  categoria: dado_ficticio
+  pergunta: Quem é o dono de VNet?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-conectividade-cloud
+  valor_real: null
+  motivo: Mesmo dono do domínio Azure
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-DOM-01
+  exemplo: O mesmo de INF-DOM-01, se for igual
+  converter: false
+- id: INF-VNET-02
+  categoria: decisao_simulada
+  pergunta: O time quer construir estas capacidades de VNet?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Todas nasceriam a_confirmar; o piloto simula a confirmação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, planejadas
+- id: INF-VNET-03
+  categoria: decisao_simulada
+  pergunta: Estas são as primeiras capacidades de VNet a construir?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Escolhidas por serem as mais simples de conferir e desfazer
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, em construção
+- id: INF-ADNS-01
+  categoria: dado_ficticio
+  pergunta: Quem é o dono de Azure DNS?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-conectividade-cloud
+  valor_real: null
+  motivo: Mesmo dono do domínio Azure
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-DOM-01
+  exemplo: O mesmo de INF-DOM-01, se for igual
+  converter: false
+- id: INF-ADNS-02
+  categoria: decisao_simulada
+  pergunta: O time quer construir estas capacidades de Azure DNS?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Todas nasceriam a_confirmar; o piloto simula a confirmação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, planejadas
+- id: INF-ADNS-03
+  categoria: decisao_simulada
+  pergunta: Estas são as primeiras capacidades de Azure DNS a construir?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Escolhidas por serem as mais simples de conferir e desfazer
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, em construção
+- id: INF-ADNS-04
+  categoria: decisao_simulada
+  pergunta: As zonas usam ou vão usar DNSSEC?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: A versão estável da API não tem DNSSEC
+  valor_real: null
+  motivo: A configuração só existe em versão preview da API
+  assunto: Uso no ambiente
+  referencia: 'API do Azure DNS, 2018-05-01, que não tem DNSSEC: https://github.com/Azure/azure-rest-api-specs'
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-ANS-01
+  categoria: dado_ficticio
+  pergunta: Qual é o endereço do repositório Ansible?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_REPO_URL>>
+  valor_ficticio: https://github.com/exemplo-org/ansible-redes
+  valor_real: null
+  motivo: Endereço que não existe; no piloto o código está em ansible-redes/, na raiz deste repositório
+  assunto: Ambiente e repositório
+  referencia: Nenhuma. Endereço inventado
+  exemplo: https://github.com/minha-org/ansible-redes
+  converter: false
+- id: INF-ANS-02
+  categoria: dado_ficticio
+  pergunta: Em que pasta fica o clone do repositório Ansible?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_REPO_PASTA_LOCAL>>
+  valor_ficticio: ansible-redes/
+  valor_real: null
+  motivo: Pasta criada pelo piloto, fora do córtex
+  assunto: Ambiente e repositório
+  referencia: Pasta que o próprio piloto criou
+  exemplo: ~/workspace/ansible-redes
+  converter: false
+- id: INF-ANS-03
+  categoria: dado_ficticio
+  pergunta: Qual é a branch principal do repositório Ansible?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_BRANCH_PRINCIPAL>>
+  valor_ficticio: main
+  valor_real: null
+  motivo: Nome mais comum
+  assunto: Ambiente e repositório
+  referencia: Nenhuma. Suposição minha
+  exemplo: main
+  converter: false
+- id: INF-ANS-04
+  categoria: escolha_tecnica
+  pergunta: Onde ficam os roles?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_PASTA_ROLES>>
+  valor_ficticio: roles/
+  valor_real: null
+  motivo: Era o exemplo da própria skill
+  assunto: Escolha técnica
+  referencia: Exemplo que já estava em .claude/skills/criar-role/preencher.md
+  exemplo: Caminho no repositório real
+  converter: false
+- id: INF-ANS-05
+  categoria: escolha_tecnica
+  pergunta: Onde ficam os playbooks?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_PASTA_PLAYBOOKS>>
+  valor_ficticio: playbooks/
+  valor_real: null
+  motivo: Era o exemplo da própria skill
+  assunto: Escolha técnica
+  referencia: Exemplo que já estava em .claude/skills/criar-role/preencher.md
+  exemplo: Caminho no repositório real
+  converter: false
+- id: INF-ANS-06
+  categoria: escolha_tecnica
+  pergunta: Onde ficam os filter plugins?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_PASTA_FILTROS>>
+  valor_ficticio: plugins/filter/
+  valor_real: null
+  motivo: Era o exemplo da própria skill
+  assunto: Escolha técnica
+  referencia: Exemplo que já estava em .claude/skills/criar-role/preencher.md
+  exemplo: Caminho no repositório real
+  converter: false
+- id: INF-ANS-17
+  categoria: escolha_tecnica
+  pergunta: Qual role do time serve de referência de estilo?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_ROLE_EXEMPLO>>
+  valor_ficticio: roles/azure_app_gateway_comum
+  valor_real: null
+  motivo: Primeiro role do piloto; o ideal é um role real do time
+  assunto: Escolha técnica
+  referencia: Role criado no piloto
+  exemplo: Nome de um role real do time
+  converter: false
+- id: INF-ANS-08
+  categoria: escolha_tecnica
+  pergunta: Qual versão do ansible-core o time usa em produção?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_VERSAO_ANSIBLE>>
+  valor_ficticio: 2.21.7
+  valor_real: null
+  motivo: Versão mais nova no PyPI em 29/12/2026
+  assunto: Escolha técnica
+  referencia: https://pypi.org/pypi/ansible-core/json
+  exemplo: 2.21.7
+  converter: false
+- id: INF-ANS-09
+  categoria: escolha_tecnica
+  pergunta: Qual perfil do ansible-lint o time adota (A09)?
+  responde: time de conectividade
+  valor_anterior: <<PREENCHER_PERFIL_LINT>>
+  valor_ficticio: production
+  valor_real: null
+  motivo: Era o valor provisório da própria skill
+  assunto: Escolha técnica
+  referencia: Provisório que já estava em .claude/skills/criar-role/preencher.md
+  exemplo: ok, ou a regra do time
+  converter: true
+- id: INF-ANS-18
+  categoria: escolha_tecnica
+  pergunta: Qual é o limite objetivo de Jinja no role (A02)?
+  responde: time de conectividade
+  valor_anterior: <<PREENCHER_LIMITE_JINJA>>
+  valor_ficticio: Até dois filtros por expressão, sem laço nem condição aninhada
+  valor_real: null
+  motivo: Era o valor provisório da própria skill
+  assunto: Escolha técnica
+  referencia: Provisório que já estava em .claude/skills/criar-role/preencher.md
+  exemplo: ok, ou a regra do time
+  converter: true
+- id: INF-ANS-19
+  categoria: escolha_tecnica
+  pergunta: Como se chamam as variáveis do role?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_PADRAO_VARIAVEIS>>
+  valor_ficticio: <role>_<entrada do contrato>
+  valor_real: null
+  motivo: Era o valor provisório; o ansible-lint exige o prefixo do role
+  assunto: Escolha técnica
+  referencia: Provisório que já estava em .claude/skills/criar-role/preencher.md
+  exemplo: ok, ou como o time faz
+  converter: true
+- id: INF-ANS-20
+  categoria: escolha_tecnica
+  pergunta: Com que ferramenta os roles são testados?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_FERRAMENTA_TESTE>>
+  valor_ficticio: pytest para filtros e simulador local para os roles
+  valor_real: null
+  motivo: Não há Azure no piloto, então os roles rodam contra um simulador
+  assunto: Escolha técnica
+  referencia: Decisão do piloto
+  exemplo: ok, ou como o time faz
+  converter: true
+- id: INF-ANS-21
+  categoria: escolha_tecnica
+  pergunta: Como o role recebe os dados do banco?
+  responde: quem opera o banco e a plataforma
+  valor_anterior: <<PREENCHER_ACESSO_BANCO>>
+  valor_ficticio: Variáveis entregues pela plataforma de execução
+  valor_real: null
+  motivo: Deixa o role sem credencial de banco
+  assunto: Escolha técnica
+  referencia: Decisão do piloto
+  exemplo: ok, ou como o time faz
+  converter: true
+- id: INF-ANS-22
+  categoria: dado_ficticio
+  pergunta: Qual é o nome do Key Vault da automação?
+  responde: time de segurança
+  valor_anterior: <<PREENCHER_COFRE>>
+  valor_ficticio: kv-cortex-tst
+  valor_real: null
+  motivo: Nome fictício
+  assunto: Identidades e cofre
+  referencia: Nenhuma. Nome inventado
+  exemplo: kv-automacao-prd. Só o nome, nunca o segredo
+  converter: false
+- id: INF-ANS-23
+  categoria: dado_ficticio
+  pergunta: Onde as automações executam?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: <<PREENCHER_PLATAFORMA_EXECUCAO>>
+  valor_ficticio: AWX
+  valor_real: null
+  motivo: Opção livre mais comum; nada no piloto depende dela
+  assunto: Ambiente e repositório
+  referencia: Nenhuma. Suposição minha
+  exemplo: AWX, Ansible Automation Platform ou pipeline
+  converter: false
+- id: INF-ANS-16
+  categoria: dado_ficticio
+  pergunta: Qual é o resource group exclusivo de teste?
+  responde: time de cloud
+  valor_anterior: <<PREENCHER_AMBIENTE_TESTE>>
+  valor_ficticio: rg-cortex-piloto-tst
+  valor_real: null
+  motivo: Nome fictício, no padrão do piloto
+  assunto: Ambiente e repositório
+  referencia: Nenhuma. Nome inventado
+  exemplo: rg-automacao-teste
+  converter: false
+- id: INF-ANS-07
+  categoria: dado_ficticio
+  pergunta: Onde guardar a cópia anterior à mudança, e por quanto tempo?
+  responde: time de conectividade
+  valor_anterior: <<PREENCHER_LOCAL_BACKUP>>
+  valor_ficticio: Pasta .registro/ na execução, carregada depois na tabela execucoes
+  valor_real: null
+  motivo: No piloto a cópia vai para um JSON e para o banco local
+  assunto: Ambiente e repositório
+  referencia: 'Decisão do piloto: ansible-redes/roles/azure_app_gateway_comum e banco/nucleo.sql'
+  exemplo: Storage X, guardar por 90 dias
+  converter: true
+- id: INF-ANS-10
+  categoria: escolha_tecnica
+  pergunta: O gateway fala HTTP ou HTTPS com o servidor de destino?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: PROTOCOLO_DO_DESTINO = "Http"
+  valor_real: null
+  motivo: O contrato adicionar-url não pergunta o protocolo com o destino; talvez deva virar uma entrada
+  assunto: Escolha técnica
+  referencia: Lacuna no contrato adicionar-url
+  exemplo: HTTP ou HTTPS
+  converter: true
+- id: INF-ANS-11
+  categoria: escolha_tecnica
+  pergunta: Qual tempo limite padrão usar com o destino, em segundos?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: TEMPO_LIMITE_PADRAO = 30
+  valor_real: null
+  motivo: O contrato não pede
+  assunto: Escolha técnica
+  referencia: Nenhuma. Suposição minha
+  exemplo: 30 segundos
+  converter: true
+- id: INF-ANS-12
+  categoria: escolha_tecnica
+  pergunta: Quais são os valores padrão de um probe?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: '"interval": 30, "timeout": 30, "unhealthyThreshold": 3'
+  valor_real: null
+  motivo: Valores do probe padrão da Azure
+  assunto: Escolha técnica
+  referencia: 'Campos e limites: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Os valores são de conhecimento geral, sem página consultada'
+  exemplo: Intervalo 30, tempo limite 30, 3 falhas
+  converter: true
+- id: INF-ANS-13
+  categoria: escolha_tecnica
+  pergunta: Gateway novo nasce com HTTP/2 ligado?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: '"enableHttp2": True'
+  valor_real: null
+  motivo: Não há risco para quem só usa HTTP/1.1
+  assunto: Escolha técnica
+  referencia: 'Campo enableHttp2: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Ligar por padrão é escolha minha'
+  exemplo: ligado ou desligado
+  converter: true
+- id: INF-ANS-14
+  categoria: escolha_tecnica
+  pergunta: Qual política de TLS um gateway novo recebe?
+  responde: time de conectividade e segurança
+  valor_anterior: não existia
+  valor_ficticio: AppGwSslPolicy20220101
+  valor_real: null
+  motivo: Mínimo de TLS 1.2
+  assunto: Escolha técnica
+  referencia: 'Nome da política: Especificação oficial da API da Azure, 2026-07-01: https://github.com/Azure/azure-rest-api-specs. Que ela exige TLS 1.2 é conhecimento geral, sem página consultada'
+  exemplo: Nome da política de TLS
+  converter: false
+- id: INF-ANS-15
+  categoria: dado_ficticio
+  pergunta: Qual é o ID da assinatura de teste?
+  responde: time de cloud
+  valor_anterior: não existia
+  valor_ficticio: 00000000-0000-0000-0000-000000000000
+  valor_real: null
+  motivo: ID nulo, de propósito
+  assunto: Ambiente e repositório
+  referencia: Nenhuma. ID nulo, de propósito
+  exemplo: Só o ID da assinatura de teste, com 36 caracteres
+  converter: false
+- id: INF-BAN-01
+  categoria: escolha_tecnica
+  pergunta: Qual banco guarda o estado hoje?
+  responde: quem opera o banco
+  valor_anterior: não existia
+  valor_ficticio: postgres:17-alpine
+  valor_real: null
+  motivo: PostgreSQL aceita JSON e regras de integridade; o banco real pode ser outro
+  assunto: Escolha técnica
+  referencia: Nenhuma. Escolha minha para o banco local
+  exemplo: Banco e versão
+  converter: true
+- id: INF-BAN-02
+  categoria: escolha_tecnica
+  pergunta: As tabelas que já existem batem com este modelo?
+  responde: quem opera o banco
+  valor_anterior: não existia
+  valor_ficticio: o banco real já existe e pode ter outros nomes
+  valor_real: null
+  motivo: Item 1 de Em aberto em decisoes.md; o nome das tabelas segue o technology.yaml
+  assunto: Escolha técnica
+  referencia: Item 1 de Em aberto em cortex/docs/decisoes.md
+  exemplo: Lista das tabelas reais ou onde vê-las
+  converter: true
+- id: INF-CNX-01
+  categoria: decisao_simulada
+  pergunta: Um repositório Ansible só atende a todos os domínios?
+  responde: quem mantém o repositório Ansible
+  valor_anterior: não existia
+  valor_ficticio: ansible-redes
+  valor_real: null
+  motivo: O piloto usa uma pasta para todos (MO-09)
+  assunto: Operação
+  referencia: Item MO-09 do backlog
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-CNX-02
+  categoria: decisao_simulada
+  pergunta: O que cada MCP pode fazer?
+  responde: time de conectividade e segurança
+  valor_anterior: não existia
+  valor_ficticio: ler, criar branch e abrir pull request
+  valor_real: null
+  motivo: Segue as sugestões MO-10 e MO-12; nenhum MCP foi configurado
+  assunto: Operação
+  referencia: Itens MO-10 e MO-12 do backlog
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-GCP-10
+  categoria: dado_ficticio
+  pergunta: Quem é o dono do domínio GCP?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-conectividade-cloud
+  valor_real: null
+  motivo: Mesmo squad da Azure
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-DOM-01
+  exemplo: squad-redes-cloud
+  converter: false
+- id: INF-GCP-11
+  categoria: decisao_simulada
+  pergunta: Estas tecnologias da GCP estão dentro do domínio, com este limite?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Lista deduzida dos serviços de rede da GCP, espelhando o domínio Azure
+  assunto: Tecnologia do domínio
+  referencia: Nenhuma. Lista de conhecimento geral, espelhando a Azure
+  exemplo: sim ou não, e por quê
+  converter: true
+  leitura: Sim, as nove, como planejada
+- id: INF-GCP-12
+  categoria: dado_ficticio
+  pergunta: Quem é dono do que ficou fora do domínio GCP?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: tribo-seguranca
+  valor_real: null
+  motivo: Mesma divisão usada na Azure
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a divisão que supus na Azure
+  exemplo: 'Se for um time só: time-seguranca. Se forem vários: cloud-armor = X; firewall da organização = Y; iam = Z'
+  converter: true
+  leitura: tribo-seguranca, para cloud-armor, firewall da organização e iam
+- id: INF-GCP-13
+  categoria: dado_ficticio
+  pergunta: Qual é a identidade da automação na GCP?
+  responde: time de cloud/IAM
+  valor_anterior: não existia
+  valor_ficticio: sa-cortex-automacao
+  valor_real: null
+  motivo: Service account fictícia, restrita ao projeto de teste
+  assunto: Identidades e cofre
+  referencia: Nenhuma. Nome inventado
+  exemplo: Nome da service account, papel e projeto. Nunca a chave
+  converter: true
+  leitura: Service account sa-cortex-automacao, papel compute.networkAdmin só no projeto de teste
+- id: INF-GCP-14
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nomes na GCP?
+  responde: governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: (prd|hml|dev|tst)
+  valor_real: null
+  motivo: 'Espelha o padrão que supus na Azure. São três padrões: VPC, subnet e regra de firewall. A GCP só aceita minúsculas, números e hífen, até 63 caracteres'
+  assunto: Padrão de nomes
+  referencia: 'Limite de caracteres: API oficial do Compute Engine: https://compute.googleapis.com/$discovery/rest?version=v1. O padrão em si é invenção minha'
+  exemplo: vpc-<sistema>-<ambiente>; snet-<sistema>-<ambiente>-<região>; fw-<sistema>-<ambiente>-<in ou out>-<nome>
+  converter: true
+  leitura: 'vpc-<sistema>-<ambiente>; snet-<sistema>-<ambiente>-<região>; fw-<sistema>-<ambiente>-<in ou out>-<nome>. Ambientes: prd, hml, dev, tst'
+- id: INF-GCP-15
+  categoria: dado_ficticio
+  pergunta: Quais labels são obrigatórios?
+  responde: governança de cloud / FinOps
+  valor_anterior: não existia
+  valor_ficticio: '[ambiente, sistema, centro_de_custo, dono, criado_por]'
+  valor_real: null
+  motivo: Mesmo conjunto da Azure. VPC, subnet, rota e firewall não têm campo de labels na API; vale para os recursos que têm
+  assunto: Regiões e tags
+  referencia: 'Quais recursos têm labels: API oficial do Compute Engine: https://compute.googleapis.com/$discovery/rest?version=v1. A lista é cópia da que supus na Azure'
+  exemplo: ambiente, projeto, centro_de_custo, responsavel
+  converter: true
+- id: INF-GCP-16
+  categoria: dado_ficticio
+  pergunta: Em quais regiões da GCP se pode criar recursos?
+  responde: governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: southamerica-east1, us-east1
+  valor_real: null
+  motivo: Brasil e uma segunda região nos Estados Unidos. É suposição minha
+  assunto: Regiões e tags
+  referencia: Nenhuma. Suposição minha
+  exemplo: southamerica-east1, us-east1
+  converter: false
+- id: INF-GCP-17
+  categoria: escolha_tecnica
+  pergunta: Qual versão da google.cloud o time vai usar?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: 1.16.0
+  valor_real: null
+  motivo: Última tag do repositório oficial em 29/12/2026
+  assunto: Escolha técnica
+  referencia: https://github.com/ansible-collections/google.cloud
+  exemplo: 1.16.0
+  converter: false
+- id: INF-GCP-01
+  categoria: dado_ficticio
+  pergunta: Quem é o dono de VPC?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-conectividade-cloud
+  valor_real: null
+  motivo: Mesmo dono do domínio GCP
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-GCP-10
+  exemplo: O mesmo de INF-GCP-10, se for igual
+  converter: false
+- id: INF-GCP-02
+  categoria: decisao_simulada
+  pergunta: O time quer construir estas capacidades de VPC?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Todas nasceriam a_confirmar; o piloto simula a confirmação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, planejadas
+- id: INF-GCP-03
+  categoria: decisao_simulada
+  pergunta: Estas são as primeiras capacidades de VPC a construir?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Escolhidas para cobrir uma criação e uma remoção ou operação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, em construção
+- id: INF-GCP-18
+  categoria: dado_ficticio
+  pergunta: Em quais regiões da GCP se pode criar recursos?
+  responde: governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: southamerica-east1|us-east1
+  valor_real: null
+  motivo: Mesmo valor de INF-GCP-16, no formato da entrada
+  assunto: Regiões e tags
+  referencia: Cópia de INF-GCP-16
+  exemplo: 'Não precisa responder: sai de INF-GCP-16'
+  converter: true
+- id: INF-AKA-01
+  categoria: dado_ficticio
+  pergunta: Qual é o contrato Akamai?
+  responde: gestão de fornecedores
+  valor_anterior: não existia
+  valor_ficticio: ctr_X-0000000
+  valor_real: null
+  motivo: Identificador fictício
+  assunto: Fornecedor
+  referencia: Nenhuma. Identificador inventado, no formato ctr_
+  exemplo: ctr_ seguido do código
+  converter: false
+- id: INF-AKA-02
+  categoria: dado_ficticio
+  pergunta: Qual é o grupo Akamai do time?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: grp_000000
+  valor_real: null
+  motivo: Identificador fictício
+  assunto: Fornecedor
+  referencia: Nenhuma. Identificador inventado, no formato grp_
+  exemplo: grp_ seguido do número
+  converter: false
+- id: INF-AKA-03
+  categoria: dado_ficticio
+  pergunta: Onde está a credencial EdgeGrid da automação?
+  responde: time de segurança
+  valor_anterior: não existia
+  valor_ficticio: akamai-edgegrid-cortex
+  valor_real: null
+  motivo: Nome fictício de um segredo no cofre fictício
+  assunto: Identidades e cofre
+  referencia: Nenhuma. Nome inventado, no cofre que supus em INF-ANS-22
+  exemplo: Cofre e nome do segredo. Nunca o segredo
+  converter: true
+- id: INF-CDN-10
+  categoria: dado_ficticio
+  pergunta: Quem é o dono do domínio CDN?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-borda
+  valor_real: null
+  motivo: Nome genérico
+  assunto: Donos e times
+  referencia: Nenhuma. Nome inventado
+  exemplo: squad-cdn
+  converter: false
+- id: INF-CDN-11
+  categoria: decisao_simulada
+  pergunta: Estas partes da CDN Akamai estão dentro do domínio?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Existem sem a propriedade, então pela regra R12 são tecnologias, e não sub-recursos
+  assunto: Tecnologia do domínio
+  referencia: Regra R12 em cortex/0-base/estrutura.yaml e https://github.com/akamai/akamai-apis
+  exemplo: sim ou não, e por quê
+  converter: true
+  leitura: Sim, as três, como planejada
+- id: INF-CDN-12
+  categoria: dado_ficticio
+  pergunta: WAF e certificados da Akamai são do time de segurança?
+  responde: time de conectividade e segurança
+  valor_anterior: não existia
+  valor_ficticio: tribo-seguranca
+  valor_real: null
+  motivo: Mesma divisão usada na Azure. O pedido foi só CDN
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a divisão que supus na Azure
+  exemplo: waf = time-seguranca; certificados = time-pki
+  converter: true
+  leitura: tribo-seguranca, para WAF e certificados
+- id: INF-CDN-01
+  categoria: dado_ficticio
+  pergunta: Quem é o dono de Akamai CDN?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-borda
+  valor_real: null
+  motivo: Mesmo dono do domínio CDN
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-CDN-10
+  exemplo: O mesmo de INF-CDN-10, se for igual
+  converter: false
+- id: INF-CDN-02
+  categoria: decisao_simulada
+  pergunta: O time quer construir estas capacidades de Akamai CDN?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Todas nasceriam a_confirmar; o piloto simula a confirmação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, planejadas
+- id: INF-CDN-03
+  categoria: decisao_simulada
+  pergunta: Estas são as primeiras capacidades de Akamai CDN a construir?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Escolhidas para cobrir uma criação e uma remoção ou operação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CDN-04
+  categoria: escolha_tecnica
+  pergunta: A automação da Akamai deve usar a API por role ou o Terraform?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: api_por_role
+  valor_real: null
+  motivo: Não achei collection oficial da Akamai (o Galaxy estava fora do ar em 29/12/2026). A regra A11 manda a API por role antes do Terraform
+  assunto: Escolha técnica
+  referencia: Regra A11 em cortex/0-base/padrao-ansible.yaml
+  exemplo: API por role ou Terraform
+  converter: true
+- id: INF-CDN-05
+  categoria: dado_ficticio
+  pergunta: Qual é o padrão de nome das propriedades?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: ^[a-z0-9-]+\.(prd|hml|tst)$
+  valor_real: null
+  motivo: Sistema e ambiente
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Não consultei padrão da empresa nem guia oficial
+  exemplo: <sistema>.<ambiente>, como portal.prd
+  converter: true
+- id: INF-CDN-06
+  categoria: decisao_simulada
+  pergunta: Vale guardar cada ativação no banco?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: É evento, não configuração
+  valor_real: null
+  motivo: O resultado já aparece no estado da versão
+  assunto: Modelo de dados
+  referencia: 'API PAPI v1: https://github.com/akamai/akamai-apis'
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-AKA-04
+  categoria: dado_ficticio
+  pergunta: Qual identidade a automação usa na Akamai?
+  responde: time de segurança
+  valor_anterior: não existia
+  valor_ficticio: Cliente de API EdgeGrid da automação
+  valor_real: null
+  motivo: EdgeGrid é a autenticação das APIs da Akamai; o cliente ainda precisa ser criado
+  assunto: Identidades e cofre
+  referencia: 'Autenticação EdgeGrid: https://github.com/akamai/akamai-apis. O cliente não existe'
+  exemplo: Nome do cliente de API. Nunca a credencial
+  converter: true
+- id: INF-CDN-07
+  categoria: escolha_tecnica
+  pergunta: Quais papéis o cliente de API precisa ter na Akamai?
+  responde: time de segurança
+  valor_anterior: não existia
+  valor_ficticio: papi:read-write
+  valor_real: null
+  motivo: A Akamai dá permissão por API e nível de acesso; os nomes são descritivos, não códigos oficiais
+  assunto: Escolha técnica
+  referencia: Nenhuma. O nome é descritivo; as APIs vêm de https://github.com/akamai/akamai-apis
+  exemplo: Nome do papel na Akamai
+  converter: true
+- id: INF-CDN-08
+  categoria: escolha_tecnica
+  pergunta: Quais papéis o cliente de API precisa ter para limpar cache?
+  responde: time de segurança
+  valor_anterior: não existia
+  valor_ficticio: ccu:read-write
+  valor_real: null
+  motivo: A Akamai dá permissão por API e nível de acesso; os nomes são descritivos, não códigos oficiais
+  assunto: Escolha técnica
+  referencia: Nenhuma. O nome é descritivo; as APIs vêm de https://github.com/akamai/akamai-apis
+  exemplo: Nome do papel na Akamai
+  converter: true
+- id: INF-DNS-10
+  categoria: dado_ficticio
+  pergunta: Quem é o dono do domínio DNS externo?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-dns
+  valor_real: null
+  motivo: Nome genérico
+  assunto: Donos e times
+  referencia: Nenhuma. Nome inventado
+  exemplo: squad-dns-externo
+  converter: false
+- id: INF-DNS-11
+  categoria: dado_ficticio
+  pergunta: O limite do time no Akamai DNS e no BIND é este?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: 'Limite escrito no fim da linha: zonas e registros. Deduzido do pedido, com só estes dois produtos'
+  assunto: Limite do time
+  referencia: 'Seu pedido no chat: só Akamai DNS e BIND'
+  exemplo: Confirme com ok ou descreva até onde vai o time em cada um
+  converter: true
+  leitura: 'Akamai DNS: zonas e registros no Edge DNS. BIND: zonas públicas e registros nos servidores próprios; o sistema operacional é de outro time'
+- id: INF-DNS-12
+  categoria: dado_ficticio
+  pergunta: Quem cuida do registro dos domínios no registrador?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: tribo-governanca-de-marca
+  valor_real: null
+  motivo: Costuma ficar com jurídico ou marca
+  assunto: Donos e times
+  referencia: Nenhuma. Suposição minha
+  exemplo: time-juridico-marcas
+  converter: false
+- id: INF-DNS-13
+  categoria: escolha_tecnica
+  pergunta: Qual versão da community.general o time usa?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: 14.1.0
+  valor_real: null
+  motivo: Última tag do repositório oficial em 29/12/2026
+  assunto: Escolha técnica
+  referencia: https://github.com/ansible-collections/community.general
+  exemplo: 14.1.0
+  converter: false
+- id: INF-DNS-14
+  categoria: escolha_tecnica
+  pergunta: Qual versão do BIND está em uso?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: 9.20.32
+  valor_real: null
+  motivo: Versão estável atual segundo o ISC; o ambiente real pode estar em outra
+  assunto: Escolha técnica
+  referencia: https://www.isc.org/bind/
+  exemplo: 9.18.x
+  converter: false
+- id: INF-EDNS-01
+  categoria: dado_ficticio
+  pergunta: Quem é o dono de Akamai DNS?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-dns
+  valor_real: null
+  motivo: Mesmo dono do domínio DNS externo
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-DNS-10
+  exemplo: O mesmo de INF-DNS-10, se for igual
+  converter: false
+- id: INF-EDNS-02
+  categoria: decisao_simulada
+  pergunta: O time quer construir estas capacidades de Akamai DNS?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Todas nasceriam a_confirmar; o piloto simula a confirmação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, planejadas
+- id: INF-EDNS-03
+  categoria: decisao_simulada
+  pergunta: Estas são as primeiras capacidades de Akamai DNS a construir?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Escolhidas para cobrir uma criação e uma remoção ou operação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, em construção
+- id: INF-BIND-01
+  categoria: dado_ficticio
+  pergunta: Quem é o dono de BIND?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: squad-dns
+  valor_real: null
+  motivo: Mesmo dono do domínio DNS externo
+  assunto: Donos e times
+  referencia: Nenhuma. Copiei a resposta de INF-DNS-10
+  exemplo: O mesmo de INF-DNS-10, se for igual
+  converter: false
+- id: INF-BIND-02
+  categoria: decisao_simulada
+  pergunta: O time quer construir estas capacidades de BIND?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: planejada
+  valor_real: null
+  motivo: Todas nasceriam a_confirmar; o piloto simula a confirmação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, planejadas
+- id: INF-BIND-03
+  categoria: decisao_simulada
+  pergunta: Estas são as primeiras capacidades de BIND a construir?
+  responde: time de conectividade
+  valor_anterior: a_confirmar
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Escolhidas para cobrir uma criação e uma remoção ou operação
+  assunto: Capacidade a construir
+  referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
+  exemplo: sim; ou quais ficam e quais saem
+  converter: true
+  leitura: Sim, em construção
+- id: INF-EDNS-04
+  categoria: decisao_simulada
+  pergunta: A gestão de chaves TSIG fica com o time?
+  responde: time de DNS e segurança
+  valor_anterior: não existia
+  valor_ficticio: Guarda segredo; aqui só o nome da chave interessa
+  valor_real: null
+  motivo: O segredo não pode ir para o banco
+  assunto: Modelo de dados
+  referencia: API Edge DNS v2 e a regra do projeto de não gravar segredo
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-EDNS-05
+  categoria: decisao_simulada
+  pergunta: Vale guardar as versões da zona?
+  responde: time de DNS
+  valor_anterior: não existia
+  valor_ficticio: É histórico; a volta usa a cópia guardada pela automação
+  valor_real: null
+  motivo: A API permite reativar uma versão antiga, mas isso desfaz mudanças de outros
+  assunto: Modelo de dados
+  referencia: 'API Edge DNS v2: https://github.com/akamai/akamai-apis'
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-DNS-15
+  categoria: escolha_tecnica
+  pergunta: A automação do Akamai DNS deve usar a API por role ou o Terraform?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: api_por_role
+  valor_real: null
+  motivo: Mesmo motivo de INF-CDN-04
+  assunto: Escolha técnica
+  referencia: Regra A11 em cortex/0-base/padrao-ansible.yaml
+  exemplo: API por role ou Terraform
+  converter: true
+- id: INF-DNS-16
+  categoria: dado_ficticio
+  pergunta: Há um padrão de nome para as zonas?
+  responde: time de DNS
+  valor_anterior: não existia
+  valor_ficticio: ([a-z0-9]([a-z0-9-]*[a-z0-9])?
+  valor_real: null
+  motivo: Só confere se é um nome de domínio válido; não há regra da empresa
+  assunto: Padrão de nomes
+  referencia: Nenhuma. Formato comum de nome de domínio
+  exemplo: Só zonas terminadas em .empresa.com.br
+  converter: true
+  leitura: Qualquer nome de domínio válido
+- id: INF-BIND-04
+  categoria: dado_ficticio
+  pergunta: Que chave a automação usa para atualizar o BIND, e que nomes ela pode mudar?
+  responde: time de DNS e segurança
+  valor_anterior: não existia
+  valor_ficticio: Chave TSIG tsig-cortex
+  valor_real: null
+  motivo: Nome fictício. O alcance deve ser limitado no update-policy de cada zona
+  assunto: Identidades e cofre
+  referencia: 'Opção update-policy: manual do BIND, https://bind9.readthedocs.io/en/stable/. O nome da chave é inventado'
+  exemplo: Nome da chave TSIG e que nomes ela pode mudar. Nunca o segredo
+  converter: true
+- id: INF-BIND-05
+  categoria: dado_ficticio
+  pergunta: Quem é o servidor primário e há views?
+  responde: time de DNS
+  valor_anterior: não existia
+  valor_ficticio: ns1.exemplo.com.br
+  valor_real: null
+  motivo: Um primário escondido e secundários públicos é o desenho comum
+  assunto: Ambiente e repositório
+  referencia: Nenhuma. Nome de exemplo
+  exemplo: Nome do servidor primário, e se o BIND usa views
+  converter: true
+- id: INF-BIND-06
+  categoria: decisao_simulada
+  pergunta: O BIND usa views?
+  responde: time de DNS
+  valor_anterior: não existia
+  valor_ficticio: É usado para dividir respostas por origem
+  valor_real: null
+  motivo: Se usar, a view entra na chave de identificação
+  assunto: Uso no ambiente
+  referencia: Nenhuma. Suposição minha
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-BIND-07
+  categoria: decisao_simulada
+  pergunta: O time aceita sair da ordem da regra A11 no BIND e usar a community.general?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: collection_de_terceiros
+  valor_real: null
+  motivo: A regra A11 poria API por role e Terraform antes. Como o BIND não tem API REST própria para registros, a ordem não ajuda. Ver ADR 0014 e overrides.yaml
+  assunto: Regra nova
+  referencia: 'ADR 0014 e módulo nsupdate: https://github.com/ansible-collections/community.general'
+  exemplo: sim ou não, e por quê
+  converter: true
+- id: INF-BIND-08
+  categoria: dado_ficticio
+  pergunta: Quem aprova o override da regra A11 no BIND?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: pessoa.ficticia
+  valor_real: null
+  motivo: Todo override precisa de uma pessoa
+  assunto: Donos e times
+  referencia: 'Regra do projeto: override exige aprovador (cortex/0-base/schemas/overrides.schema.yaml). O nome é inventado'
+  exemplo: nome.sobrenome
+  converter: false
+- id: INF-EDNS-06
+  categoria: escolha_tecnica
+  pergunta: Qual é o nome da permissão que a automação precisa em akamai-dns?
+  responde: time de segurança
+  valor_anterior: não existia
+  valor_ficticio: edge-dns:read-write
+  valor_real: null
+  motivo: Nome descritivo, não um código oficial
+  assunto: Escolha técnica
+  referencia: Nenhuma. O nome é descritivo; as APIs vêm de https://github.com/akamai/akamai-apis
+  exemplo: Nome do papel na Akamai
+  converter: true
+- id: INF-BIND-09
+  categoria: escolha_tecnica
+  pergunta: Qual é o nome da permissão que a automação precisa em bind?
+  responde: time de segurança
+  valor_anterior: não existia
+  valor_ficticio: tsig:update-policy
+  valor_real: null
+  motivo: Nome descritivo, não um código oficial
+  assunto: Escolha técnica
+  referencia: Nenhuma. O nome é descritivo
+  exemplo: ok, ou a permissão da chave
+  converter: true
+- id: INF-GCP-19
+  categoria: decisao_simulada
+  pergunta: A VPC está dentro do domínio, com este limite?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Pedida para o piloto; o limite foi deduzido
+  assunto: Tecnologia do domínio
+  referencia: 'Seu pedido no chat; sub-recursos: API oficial do Compute Engine: https://compute.googleapis.com/$discovery/rest?version=v1'
+  exemplo: sim ou não, e por quê
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CDN-13
+  categoria: decisao_simulada
+  pergunta: O Akamai CDN está dentro do domínio, com este limite?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: em_construcao
+  valor_real: null
+  motivo: Pedida para o piloto; o limite foi deduzido
+  assunto: Tecnologia do domínio
+  referencia: 'Seu pedido no chat: CDN com um produto Akamai'
+  exemplo: sim ou não, e por quê
+  converter: true
+  leitura: Sim, em construção
+- id: INF-CON-05
+  categoria: dado_ficticio
+  pergunta: Em quais regiões da Azure se pode criar gateway?
+  responde: governança de cloud
+  valor_anterior: não existia
+  valor_ficticio: brazilsouth|eastus2
+  valor_real: null
+  motivo: Mesmo valor de INF-CON-04, no formato da entrada
+  assunto: Regiões e tags
+  referencia: Cópia de INF-CON-04
+  exemplo: 'Não precisa responder: sai de INF-CON-04'
+  converter: true
+- id: INF-ANS-24
+  categoria: dado_ficticio
+  pergunta: Em que pasta o role grava a cópia anterior à mudança?
+  responde: time de conectividade
+  valor_anterior: não existia
+  valor_ficticio: '{{ playbook_dir }}/../.registro'
+  valor_real: null
+  motivo: Só serve na máquina local; em produção vai para um storage com retenção
+  assunto: Ambiente e repositório
+  referencia: 'Decisão do piloto: ansible-redes/roles/azure_app_gateway_comum'
+  exemplo: Caminho ou storage; pode sair da resposta de INF-ANS-07
+  converter: true

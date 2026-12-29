@@ -1,0 +1,11 @@
+---
+- name: Acessar o endereço pelo simulador
+  ansible.builtin.uri:
+    url: >-
+      {{ azure_app_gateway_comum_endereco_simulador }}/_trafego?gateway={{ azure_app_gateway_comum_gateway }}&esquema={{
+      azure_app_gateway_comum_trafego.esquema }}&host={{ azure_app_gateway_comum_trafego.host }}&caminho={{ azure_app_gateway_comum_trafego.caminho }}
+    return_content: true
+  register: azure_app_gateway_comum_acesso
+  failed_when: >-
+    azure_app_gateway_comum_acesso.json.resultado != azure_app_gateway_comum_trafego.resultado
+    or azure_app_gateway_comum_acesso.json.servidores | sort != azure_app_gateway_comum_trafego.servidores

@@ -1,0 +1,15 @@
+---
+- name: Enviar a mudança
+  ansible.builtin.include_tasks: "chamar_{{ azure_app_gateway_comum_transporte }}.yml"
+  vars:
+    azure_app_gateway_comum_operacoes:
+      put: { metodo: PUT, corpo: "{{ azure_app_gateway_comum_plano.desejado }}" }
+      criar: { metodo: PUT, corpo: "{{ azure_app_gateway_comum_plano.desejado }}" }
+      patch: { metodo: PATCH, corpo: { tags: "{{ azure_app_gateway_comum_plano.desejado.tags | default({}) }}" } }
+      delete: { metodo: DELETE }
+      estado: { metodo: POST, sufixo: "{{ '/start' if azure_app_gateway_comum_entradas.acao | default('') == 'ligar' else '/stop' }}" }
+    azure_app_gateway_comum_operacao: "{{ azure_app_gateway_comum_operacoes[azure_app_gateway_comum_plano.operacao] }}"
+    azure_app_gateway_comum_metodo: "{{ azure_app_gateway_comum_operacao.metodo }}"
+    azure_app_gateway_comum_corpo: "{{ azure_app_gateway_comum_operacao.corpo | default(omit) }}"
+    azure_app_gateway_comum_sufixo: "{{ azure_app_gateway_comum_operacao.sufixo | default('') }}"
+    azure_app_gateway_comum_aceitos: [200, 201, 202, 204]

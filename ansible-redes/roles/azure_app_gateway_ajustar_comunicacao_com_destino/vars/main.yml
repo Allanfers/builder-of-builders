@@ -1,0 +1,10 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_ajustar_comunicacao_com_destino_entradas:
+  gateway: "{{ azure_app_gateway_ajustar_comunicacao_com_destino_gateway }}"
+  configuracao_http: "{{ azure_app_gateway_ajustar_comunicacao_com_destino_configuracao_http }}"
+  porta: "{{ azure_app_gateway_ajustar_comunicacao_com_destino_porta }}"
+  tempo_limite: "{{ azure_app_gateway_ajustar_comunicacao_com_destino_tempo_limite }}"
+  afinidade: "{{ azure_app_gateway_ajustar_comunicacao_com_destino_afinidade }}"
+  drenagem_segundos: "{{ azure_app_gateway_ajustar_comunicacao_com_destino_drenagem_segundos }}"
+azure_app_gateway_ajustar_comunicacao_com_destino_formatos: {}

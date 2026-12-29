@@ -1,48 +1,48 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 1
 nome: azure
 tipo: cloud
 status: rascunho
-dono: a_definir
+dono: squad-conectividade-cloud   # INFERIDO INF-DOM-01
 descricao: Recursos de conectividade e segurança na Azure.
 
 # As tecnologias que estão dentro do domínio. A lista é o roadmap da camada 2.
 # Só entra o que existe sozinho. Subnet e peering são sub-recursos da VNet e não aparecem aqui.
 tecnologias:
-  - { nome: app-gateway, status: em_construcao, limite: a_definir }
-  - { nome: vnet, status: planejada, limite: a_definir }   # a subnet de um time de aplicação é de quem?
-  - { nome: azure-dns, status: planejada, limite: a_definir }   # zonas públicas
+  - { nome: app-gateway, status: em_construcao, limite: "Gateway inteiro, com listeners, regras, destinos, probes e certificados por referência ao cofre" }   # INFERIDO INF-TEC-01
+  - { nome: vnet, status: em_construcao, limite: "VNet, subnets e peerings. A subnet cedida a um time de aplicação continua sendo criada e alterada só por este time" }   # INFERIDO INF-TEC-02
+  - { nome: azure-dns, status: em_construcao, limite: "Zonas públicas e seus registros" }   # INFERIDO INF-TEC-03
 
-  # HIPÓTESE: tecnologias que provavelmente estão dentro do domínio. O time precisa confirmar.
+  # PILOTO: status respondidos por inferência, como se o time tivesse confirmado.
   # Rede
-  - { nome: nsg, status: a_confirmar, limite: a_definir }
-  - { nome: route-table, status: a_confirmar, limite: a_definir }
-  - { nome: application-security-group, status: a_confirmar, limite: a_definir }
-  - { nome: nat-gateway, status: a_confirmar, limite: a_definir }
-  - { nome: ip-publico, status: a_confirmar, limite: a_definir }
+  - { nome: nsg, status: planejada, limite: "NSG e suas regras" }   # INFERIDO INF-TEC-04
+  - { nome: route-table, status: planejada, limite: "Tabelas de rota e rotas estáticas" }   # INFERIDO INF-TEC-05
+  - { nome: application-security-group, status: planejada, limite: "Grupos usados nas regras de NSG" }   # INFERIDO INF-TEC-06
+  - { nome: nat-gateway, status: planejada, limite: "NAT de saída das subnets" }   # INFERIDO INF-TEC-07
+  - { nome: ip-publico, status: planejada, limite: "IPs e prefixos públicos" }   # INFERIDO INF-TEC-08
   # Conexão híbrida
-  - { nome: vpn-gateway, status: a_confirmar, limite: a_definir }
-  - { nome: expressroute, status: a_confirmar, limite: a_definir }
-  - { nome: virtual-wan, status: a_confirmar, limite: a_definir }
+  - { nome: vpn-gateway, status: planejada, limite: "Gateways, conexões e NAT de VPN" }   # INFERIDO INF-TEC-09
+  - { nome: expressroute, status: planejada, limite: "Circuitos, gateways e peerings do lado Azure" }   # INFERIDO INF-TEC-10
+  - { nome: virtual-wan, status: planejada, limite: "WAN, hubs e conexões" }   # INFERIDO INF-TEC-11
   # DNS
-  - { nome: dns-zona-privada, status: a_confirmar, limite: a_definir }
-  - { nome: dns-private-resolver, status: a_confirmar, limite: a_definir }
+  - { nome: dns-zona-privada, status: planejada, limite: "Zonas privadas e vínculos com VNet" }   # INFERIDO INF-TEC-12
+  - { nome: dns-private-resolver, status: planejada, limite: "Endpoints e regras de encaminhamento" }   # INFERIDO INF-TEC-13
   # Acesso privado
-  - { nome: private-endpoint, status: a_confirmar, limite: a_definir }
-  - { nome: private-link-service, status: a_confirmar, limite: a_definir }
+  - { nome: private-endpoint, status: planejada, limite: "Endpoint e grupo de DNS; o serviço de destino é do time dono dele" }   # INFERIDO INF-TEC-14
+  - { nome: private-link-service, status: planejada, limite: "Serviços publicados por Private Link" }   # INFERIDO INF-TEC-15
   # Balanceamento
-  - { nome: load-balancer, status: a_confirmar, limite: a_definir }
-  - { nome: front-door, status: a_confirmar, limite: a_definir }
-  - { nome: traffic-manager, status: a_confirmar, limite: a_definir }
-  # Fronteira com segurança
-  - { nome: azure-firewall, status: a_confirmar, limite: a_definir }
-  - { nome: waf-policy, status: a_confirmar, limite: a_definir }
-  - { nome: bastion, status: a_confirmar, limite: a_definir }
+  - { nome: load-balancer, status: planejada, limite: "Load Balancer L4 inteiro" }   # INFERIDO INF-TEC-16
+  - { nome: front-door, status: planejada, limite: "Perfil, rotas e origens" }   # INFERIDO INF-TEC-17
+  - { nome: traffic-manager, status: planejada, limite: "Perfis e endpoints" }   # INFERIDO INF-TEC-18
+  # Acesso administrativo
+  - { nome: bastion, status: planejada, limite: "Bastion host e seu acesso de rede" }   # INFERIDO INF-TEC-19
 
 # Só pode ser referenciado, nunca modelado.
 de_outro_time:
-  - { nome: maquinas-virtuais, dono: a_definir }
-  - { nome: storage, dono: a_definir }
+  - { nome: maquinas-virtuais, dono: tribo-plataforma-computacao }   # INFERIDO INF-DOM-03
+  - { nome: storage, dono: tribo-armazenamento }   # INFERIDO INF-DOM-04
+  - { nome: azure-firewall, dono: tribo-seguranca }   # INFERIDO INF-DOM-02
+  - { nome: waf-policy, dono: tribo-seguranca }   # INFERIDO INF-DOM-02
 
 fontes:
   - nome: microsoft-learn
@@ -52,19 +52,27 @@ fontes:
   - nome: api-rest
     endereco: https://github.com/Azure/azure-rest-api-specs
     usar_para: Modelar os dados
-    versao: a_definir
+    versao: "Microsoft.Network 2026-07-01; Microsoft.Network/dnsZones 2018-05-01"
   - nome: azcollection
     endereco: https://docs.ansible.com/ansible/latest/collections/azure/azcollection/
     usar_para: Saber o que a automação consegue alterar
-    versao: a_definir   # a mesma versão fixada pelo time
+    versao: "4.4.0"   # INFERIDO INF-DOM-05
 
 depende_de: [dns-externo, dns-interno]
 plataforma:
-  identidade: a_definir   # restrita ao resource group de teste
+  identidade: "Managed identity id-cortex-automacao-tst, papel Network Contributor só no resource group rg-cortex-piloto-tst"   # INFERIDO INF-DOM-06
   hierarquia: [management_group, subscription, resource_group]
   naming:
-    application_gateway: a_definir
-    dns_zone: a_definir
-  tags_obrigatorias: [a_definir]
+    application_gateway: '^agw-[a-z0-9]+-(prd|hml|dev|tst)-(brs|eus2)-[0-9]{3}$'   # INFERIDO INF-DOM-07
+    dns_zone: '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$'   # INFERIDO INF-DOM-08
+    virtual_network: '^vnet-[a-z0-9]+-(prd|hml|dev|tst)-(brs|eus2)-[0-9]{3}$'   # INFERIDO INF-DOM-09
+    subnet: '^snet-[a-z0-9]+(-[a-z0-9]+)*$'   # INFERIDO INF-DOM-10
+    agw_listener: '^lst-[a-z0-9-]+$'   # INFERIDO INF-DOM-11
+    agw_regra: '^rgr-[a-z0-9-]+$'   # INFERIDO INF-DOM-12
+    agw_backend_pool: '^pool-[a-z0-9-]+$'   # INFERIDO INF-DOM-13
+    agw_configuracao_http: '^cfg-[a-z0-9-]+$'   # INFERIDO INF-DOM-14
+    agw_probe: '^prb-[a-z0-9-]+$'   # INFERIDO INF-DOM-15
+  tags_obrigatorias: [ambiente, sistema, centro_de_custo, dono, criado_por]   # INFERIDO INF-DOM-16
+  regioes_permitidas: [brazilsouth, eastus2]   # INFERIDO INF-CON-04
   discovery: resource_graph
   ferramenta: azure.azcollection

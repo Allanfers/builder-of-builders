@@ -1,0 +1,18 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Passa a usar outro certificado em uma URL publicada.'
+    options:
+      azure_app_gateway_trocar_certificado_da_url_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_trocar_certificado_da_url_host:
+        type: str
+        required: true
+        description: 'Nome completo já publicado, como app.exemplo.com.br'
+      azure_app_gateway_trocar_certificado_da_url_certificado:
+        type: str
+        required: true
+        description: 'Nome do certificado já instalado no gateway'

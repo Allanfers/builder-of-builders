@@ -1,0 +1,6 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_remover_probe_entradas:
+  gateway: "{{ azure_app_gateway_remover_probe_gateway }}"
+  probe: "{{ azure_app_gateway_remover_probe_probe }}"
+azure_app_gateway_remover_probe_formatos: {}

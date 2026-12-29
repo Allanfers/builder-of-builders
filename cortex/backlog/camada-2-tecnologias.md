@@ -18,9 +18,9 @@ Verificar: Todo sub-recurso e toda operação da API estão cobertos ou descarta
 
 ### T2-AGW-03 Application Gateway: sub-recursos que faltam
 
-A detalhar · Prioridade baixa · Tecnologia de referência · Fase: Depois · Origem: Simulação
+Em rascunho · Prioridade baixa · Tecnologia de referência · Fase: Depois · Origem: Simulação
 
-A especificação tem 24 sub-recursos: 6 modelados e 18 pendentes. Modelar os 5 já exigidos (mapa de caminhos, redirecionamento, conjunto de reescrita, porta de entrada e IP de entrada) e decidir os outros 13.
+A especificação tem 25 sub-recursos: 12 modelados e 13 pendentes. Falta o time confirmar que os 13 não são usados.
 
 Verificar: Nenhuma capacidade planejada com falta_modelar
 
@@ -42,7 +42,7 @@ Verificar: Nenhum <<PREENCHER_ restante, e cada item do contrato tem uma tarefa 
 
 ### T2-VNET-01 Teste da fábrica: VNet criada pela IA
 
-A detalhar · Prioridade alta · Teste da fábrica · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Teste da fábrica · Fase: Núcleo Azure · Origem: Conversa
 
 Pedir à IA a VNet e suas dependências, pela skill `criar-tecnologia`. Substitui o T2-DNS-01, que usava o Azure DNS (ADR 0013). Roteiro e resultados em `docs/roteiro-de-teste.md`.
 

@@ -1,0 +1,26 @@
+# Onde está o código de cada domínio e o que a IA pode usar para chegar nele (MO-09).
+# A configuração técnica dos MCPs fica no .mcp.json. Nunca grave credencial aqui.
+versao_definicoes: "0.9"
+status: rascunho
+
+repositorios:
+  - nome: ansible-redes   # INFERIDO INF-CNX-01
+    endereco: https://github.com/exemplo-org/ansible-redes   # INFERIDO INF-ANS-01
+    branch_principal: main   # INFERIDO INF-ANS-03
+    dominios: [azure, gcp, cdn, dns-externo]
+    guarda: Roles, playbooks, filter plugins e testes. No piloto, é a pasta ansible-redes/ na raiz do repositório Git
+
+# Nenhum está configurado. É a proposta do que cada um poderia fazer.
+mcps:
+  - nome: github
+    usar_para: Ler o repositório Ansible e entregar o código do role
+    pode: ["ler, criar branch e abrir pull request"]   # INFERIDO INF-CNX-02
+    nao_pode: [fazer merge, escrever na branch principal]
+  - nome: ansible
+    usar_para: Ver o resultado de uma execução
+    pode: [consultar]
+    nao_pode: [disparar execução]
+  - nome: banco-de-estado
+    usar_para: Consultar recursos, desvios e execuções
+    pode: [consultar]
+    nao_pode: [gravar, apagar]

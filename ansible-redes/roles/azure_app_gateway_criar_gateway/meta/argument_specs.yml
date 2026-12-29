@@ -1,0 +1,43 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Cria um Application Gateway v2 pronto para receber URLs, com um listener inicial que não publica nenhum endereço.'
+    options:
+      azure_app_gateway_criar_gateway_nome:
+        type: str
+        required: true
+        description: 'Nome do gateway, no padrão do domínio'
+      azure_app_gateway_criar_gateway_grupo_de_recursos:
+        type: str
+        required: true
+        description: 'Resource group que já existe'
+      azure_app_gateway_criar_gateway_regiao:
+        type: str
+        required: true
+        description: 'Região da Azure'
+      azure_app_gateway_criar_gateway_subnet:
+        type: str
+        required: true
+        description: 'Resource ID da subnet dedicada ao gateway, da tecnologia vnet'
+      azure_app_gateway_criar_gateway_ip_publico:
+        type: str
+        required: true
+        description: 'Resource ID do IP público, da tecnologia ip-publico'
+      azure_app_gateway_criar_gateway_sku:
+        type: str
+        required: true
+        description: 'Standard_v2 ou WAF_v2'
+      azure_app_gateway_criar_gateway_minimo:
+        type: int
+        required: true
+        description: 'Capacidade mínima, de 0 a 125'
+      azure_app_gateway_criar_gateway_maximo:
+        type: int
+        required: true
+        description: 'Capacidade máxima, de 2 a 125'
+      azure_app_gateway_criar_gateway_tags:
+        type: list
+        required: true
+        elements: str
+        description: 'Itens no formato chave=valor, com as tags obrigatórias'

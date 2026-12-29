@@ -1,0 +1,56 @@
+versao_definicoes: "0.9"
+camada: 1
+nome: gcp
+tipo: cloud
+status: rascunho
+dono: squad-conectividade-cloud   # INFERIDO INF-GCP-10
+descricao: Recursos de rede e conectividade na Google Cloud.
+
+# Só entra o que existe sozinho. Subnet, rota, regra de firewall e peering são sub-recursos da VPC.
+tecnologias:
+  - { nome: vpc, status: em_construcao, limite: "VPC, subnets, rotas estáticas, regras de firewall da VPC e peerings" }   # INFERIDO INF-GCP-19
+  - { nome: cloud-router, status: planejada, limite: "Roteador, sessões BGP e Cloud NAT, que só existe dentro dele" }   # INFERIDO INF-GCP-11
+  - { nome: cloud-vpn, status: planejada, limite: "Gateways e túneis de VPN" }   # INFERIDO INF-GCP-11
+  - { nome: cloud-interconnect, status: planejada, limite: "Interconexões e anexos de VLAN do lado GCP" }   # INFERIDO INF-GCP-11
+  - { nome: network-connectivity-center, status: planejada, limite: "Hubs e spokes" }   # INFERIDO INF-GCP-11
+  - { nome: cloud-dns, status: planejada, limite: "Zonas públicas e privadas e políticas de resolução" }   # INFERIDO INF-GCP-11
+  - { nome: cloud-load-balancing, status: planejada, limite: "Balanceadores L4 e L7, com backends e health checks" }   # INFERIDO INF-GCP-11
+  - { nome: ip-externo, status: planejada, limite: "Endereços IP reservados" }   # INFERIDO INF-GCP-11
+  - { nome: private-service-connect, status: planejada, limite: "Endpoints e serviços publicados; o serviço de destino é do time dono dele" }   # INFERIDO INF-GCP-11
+  - { nome: firewall-policy, status: planejada, limite: "Políticas de rede globais e regionais; as da organização são da segurança" }   # INFERIDO INF-GCP-11
+
+# Só pode ser referenciado, nunca modelado.
+de_outro_time:
+  - { nome: cloud-armor, dono: tribo-seguranca }   # INFERIDO INF-GCP-12
+  - { nome: firewall-policy-da-organizacao, dono: tribo-seguranca }   # INFERIDO INF-GCP-12
+  - { nome: iam, dono: tribo-seguranca }   # INFERIDO INF-GCP-12
+  - { nome: compute-engine, dono: tribo-plataforma-computacao }   # INFERIDO INF-DOM-03
+  - { nome: google-kubernetes-engine, dono: tribo-plataforma-computacao }   # INFERIDO INF-DOM-03
+  - { nome: cloud-storage, dono: tribo-armazenamento }   # INFERIDO INF-DOM-04
+
+fontes:
+  - nome: google-cloud-docs
+    endereco: https://docs.cloud.google.com/vpc/docs
+    usar_para: Entender o serviço, os limites e as recomendações
+    versao: atual
+  - nome: api-rest
+    endereco: https://compute.googleapis.com/$discovery/rest?version=v1
+    usar_para: Modelar os dados
+    versao: "compute v1, revisão 20261210"
+  - nome: google-cloud-collection
+    endereco: https://github.com/ansible-collections/google.cloud
+    usar_para: Saber o que a automação consegue alterar
+    versao: "1.16.0"   # INFERIDO INF-GCP-17
+
+depende_de: [dns-externo, dns-interno]
+plataforma:
+  identidade: "Service account sa-cortex-automacao, papel compute.networkAdmin só no projeto de teste"   # INFERIDO INF-GCP-13
+  hierarquia: [organization, folder, project]
+  naming:
+    vpc: '^vpc-[a-z0-9]+-(prd|hml|dev|tst)$'   # INFERIDO INF-GCP-14
+    subnet: '^snet-[a-z0-9]+-(prd|hml|dev|tst)-(sae1|use1)$'   # INFERIDO INF-GCP-14
+    regra_de_firewall: '^fw-[a-z0-9]+-(prd|hml|dev|tst)-(in|out)-[a-z0-9-]+$'   # INFERIDO INF-GCP-14
+  tags_obrigatorias: [ambiente, sistema, centro_de_custo, dono, criado_por]   # INFERIDO INF-GCP-15
+  regioes_permitidas: [southamerica-east1, us-east1]   # INFERIDO INF-GCP-16
+  discovery: cloud_asset_inventory
+  ferramenta: google.cloud

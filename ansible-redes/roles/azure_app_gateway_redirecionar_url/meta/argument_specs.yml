@@ -1,0 +1,22 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Leva quem acessa um host por HTTP para outro endereço, como o mesmo host em HTTPS.'
+    options:
+      azure_app_gateway_redirecionar_url_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_redirecionar_url_host:
+        type: str
+        required: true
+        description: 'Host que será redirecionado, como app.exemplo.com.br'
+      azure_app_gateway_redirecionar_url_url_de_destino:
+        type: str
+        required: false
+        description: 'Endereço completo de destino. Vazio leva para o mesmo host em HTTPS'
+      azure_app_gateway_redirecionar_url_tipo_de_redirecionamento:
+        type: str
+        required: false
+        description: 'Permanent, Found, SeeOther ou Temporary. Vazio usa Permanent'

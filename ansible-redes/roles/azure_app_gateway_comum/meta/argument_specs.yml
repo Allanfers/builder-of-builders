@@ -1,0 +1,34 @@
+---
+argument_specs:
+  main:
+    short_description: Lê, confere, aplica, verifica, desfaz e registra uma mudança no Application Gateway
+    options:
+      azure_app_gateway_comum_capacidade:
+        type: str
+        required: true
+        description: Nome da capacidade no córtex
+      azure_app_gateway_comum_entradas:
+        type: dict
+        required: true
+        description: Entradas do contract.yaml
+      azure_app_gateway_comum_gateway:
+        type: str
+        required: true
+        description: Nome do gateway
+      azure_app_gateway_comum_assinatura:
+        type: str
+        required: true
+        description: ID da assinatura, vindo do banco ou do inventário
+      azure_app_gateway_comum_grupo_de_recursos:
+        type: str
+        required: true
+        description: Resource group do gateway
+      azure_app_gateway_comum_solicitante:
+        type: str
+        required: true
+        description: Quem pediu a mudança
+      azure_app_gateway_comum_transporte:
+        type: str
+        choices: [azure, simulado]
+        default: azure
+        description: Destino das chamadas. O simulado só serve para teste

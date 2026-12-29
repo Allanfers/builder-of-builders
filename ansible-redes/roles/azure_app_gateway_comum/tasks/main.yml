@@ -1,0 +1,46 @@
+---
+- name: Validar as entradas
+  ansible.builtin.include_tasks: validar.yml
+
+- name: Preparar a execução
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_id: >-
+      /subscriptions/{{ azure_app_gateway_comum_assinatura }}/resourceGroups/{{ azure_app_gateway_comum_grupo_de_recursos
+      }}/providers/Microsoft.Network/applicationGateways/{{ azure_app_gateway_comum_gateway }}
+    azure_app_gateway_comum_execucao: "{{ now(utc=true).strftime('%Y%m%dT%H%M%S%fZ') }}-{{ azure_app_gateway_comum_capacidade }}"
+    azure_app_gateway_comum_inicio: "{{ now(utc=true).isoformat() }}"
+    azure_app_gateway_comum_saude: []
+
+- name: Coletar o estado atual
+  ansible.builtin.include_tasks: coletar.yml
+
+- name: Guardar o estado de antes
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_antes: "{{ azure_app_gateway_comum_lido }}"
+
+- name: Fazer as pré-checagens e calcular a mudança
+  ansible.builtin.include_tasks: pre_checagens.yml
+
+- name: Mostrar a mudança
+  ansible.builtin.debug:
+    msg:
+      motivo: "{{ azure_app_gateway_comum_plano.motivo }}"
+      avisos: "{{ azure_app_gateway_comum_plano.avisos }}"
+      mudancas: "{{ azure_app_gateway_comum_plano.mudancas }}"
+  changed_when: ansible_check_mode and azure_app_gateway_comum_plano.operacao not in ['nenhuma', 'saude']
+
+- name: Consultar a saúde dos destinos
+  ansible.builtin.include_tasks: consultar_saude.yml
+  when: azure_app_gateway_comum_plano.operacao == 'saude'
+
+- name: Aplicar, conferir e desfazer se falhar
+  ansible.builtin.include_tasks: executar.yml
+  when:
+    - azure_app_gateway_comum_plano.operacao not in ['nenhuma', 'saude']
+    - not ansible_check_mode
+
+- name: Registrar o resultado
+  ansible.builtin.include_tasks: registrar.yml
+  vars:
+    azure_app_gateway_comum_resultado: "{{ 'sem_mudanca' if azure_app_gateway_comum_plano.operacao in ['nenhuma', 'saude'] else 'aplicado' }}"
+  when: not ansible_check_mode

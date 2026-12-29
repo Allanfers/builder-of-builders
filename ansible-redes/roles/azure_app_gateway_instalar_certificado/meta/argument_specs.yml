@@ -1,0 +1,18 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Deixa um certificado do cofre disponível no gateway.'
+    options:
+      azure_app_gateway_instalar_certificado_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_instalar_certificado_certificado:
+        type: str
+        required: true
+        description: 'Nome que o certificado terá no gateway'
+      azure_app_gateway_instalar_certificado_referencia_cofre:
+        type: str
+        required: true
+        description: 'Endereço do segredo no Key Vault, sem versão, para a renovação ser automática'

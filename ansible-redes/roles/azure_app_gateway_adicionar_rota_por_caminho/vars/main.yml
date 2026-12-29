@@ -1,0 +1,11 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_adicionar_rota_por_caminho_entradas:
+  gateway: "{{ azure_app_gateway_adicionar_rota_por_caminho_gateway }}"
+  host: "{{ azure_app_gateway_adicionar_rota_por_caminho_host }}"
+  caminho: "{{ azure_app_gateway_adicionar_rota_por_caminho_caminho }}"
+  enderecos_backend: "{{ azure_app_gateway_adicionar_rota_por_caminho_enderecos_backend }}"
+  porta_backend: "{{ azure_app_gateway_adicionar_rota_por_caminho_porta_backend }}"
+azure_app_gateway_adicionar_rota_por_caminho_formatos:
+  host: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  caminho: '^/[A-Za-z0-9/._~%-]*\*?$'

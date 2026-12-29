@@ -1,0 +1,52 @@
+---
+- name: Esperar a plataforma liberar o gateway
+  ansible.builtin.include_tasks: esperar.yml
+  vars:
+    azure_app_gateway_comum_tentativa: 0
+
+- name: Calcular a volta
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_volta: >-
+      {{ azure_app_gateway_comum_lido | agw_desfazer(azure_app_gateway_comum_plano.mudancas)
+      if azure_app_gateway_comum_plano.operacao in ['put', 'patch'] else azure_app_gateway_comum_antes | agw_limpar }}
+
+- name: Decidir se há algo a desfazer
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_desfazer: >-
+      {{ {'put': azure_app_gateway_comum_lido | agw_comparar(azure_app_gateway_comum_volta) | length > 0
+                 or azure_app_gateway_comum_lido.properties.provisioningState | default('') == 'Failed',
+          'patch': azure_app_gateway_comum_lido | agw_comparar(azure_app_gateway_comum_volta) | length > 0,
+          'criar': azure_app_gateway_comum_lido.id is defined and azure_app_gateway_comum_antes.id is not defined,
+          'delete': azure_app_gateway_comum_lido.id is not defined,
+          'estado': azure_app_gateway_comum_lido.properties.operationalState | default('')
+                    != azure_app_gateway_comum_antes.properties.operationalState | default('')
+         }[azure_app_gateway_comum_plano.operacao] }}
+
+- name: Enviar a volta
+  ansible.builtin.include_tasks: "chamar_{{ azure_app_gateway_comum_transporte }}.yml"
+  vars:
+    azure_app_gateway_comum_operacoes:
+      put: { metodo: PUT, corpo: "{{ azure_app_gateway_comum_volta }}" }
+      delete: { metodo: PUT, corpo: "{{ azure_app_gateway_comum_volta }}" }
+      patch: { metodo: PATCH, corpo: { tags: "{{ azure_app_gateway_comum_volta.tags | default({}) }}" } }
+      criar: { metodo: DELETE }
+      estado: { metodo: POST, sufixo: "{{ '/stop' if azure_app_gateway_comum_entradas.acao | default('') == 'ligar' else '/start' }}" }
+    azure_app_gateway_comum_operacao: "{{ azure_app_gateway_comum_operacoes[azure_app_gateway_comum_plano.operacao] }}"
+    azure_app_gateway_comum_metodo: "{{ azure_app_gateway_comum_operacao.metodo }}"
+    azure_app_gateway_comum_corpo: "{{ azure_app_gateway_comum_operacao.corpo | default(omit) }}"
+    azure_app_gateway_comum_sufixo: "{{ azure_app_gateway_comum_operacao.sufixo | default('') }}"
+    azure_app_gateway_comum_aceitos: [200, 201, 202, 204]
+  when: azure_app_gateway_comum_desfazer
+
+- name: Esperar a volta terminar
+  ansible.builtin.include_tasks: esperar.yml
+  vars:
+    azure_app_gateway_comum_tentativa: 0
+
+- name: Conferir que o pedido foi desfeito
+  ansible.builtin.assert:
+    that: azure_app_gateway_comum_antes | agw_comparar(azure_app_gateway_comum_lido) | length == 0
+    fail_msg: >-
+      O gateway não voltou ao estado de antes. Precisa de uma pessoa. A cópia está no registro {{ azure_app_gateway_comum_execucao }}.
+      Diferenças: {{ azure_app_gateway_comum_antes | agw_comparar(azure_app_gateway_comum_lido) }}
+    quiet: true

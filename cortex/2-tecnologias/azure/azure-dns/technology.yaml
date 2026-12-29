@@ -1,0 +1,186 @@
+versao_definicoes: "0.9"
+camada: 2
+nome: azure-dns
+dominio: azure
+status: rascunho
+dono: squad-conectividade-cloud   # INFERIDO INF-ADNS-01
+descricao: Zonas de DNS público hospedadas na Azure. Zona privada é outra tecnologia (dns-zona-privada).
+identificacao: "Resource ID da Azure, em minúsculas. No conjunto de registros, inclui o tipo e o nome"
+integracao:
+  opcao: collection_oficial
+  ferramenta: azure.azcollection, módulos azure_rm_dnszone e azure_rm_dnsrecordset
+  motivo: Há módulo dedicado para a zona e para os registros
+ciclo_de_mudanca: efeito_imediato
+
+modelo:
+  tabela: azure_dns_zonas
+  campos_proprios:
+    - nome: nome
+      tipo: texto
+      obrigatorio: true
+      descricao: Nome da zona, como exemplo.com.br
+      fonte: { nome: api-rest, campo: "name" }
+    - nome: tags
+      tipo: objeto
+      obrigatorio: true
+      descricao: Tags do recurso
+      fonte: { nome: api-rest, campo: "tags" }
+    - nome: tipo_de_zona
+      tipo: texto
+      obrigatorio: true
+      descricao: Public. Private é o formato antigo e não é usado aqui
+      fonte: { nome: api-rest, campo: "properties.zoneType" }
+    - nome: servidores_de_nome
+      tipo: lista
+      obrigatorio: false
+      descricao: Servidores que respondem pela zona. Calculado pela plataforma
+      fonte: { nome: api-rest, campo: "properties.nameServers" }
+    - nome: quantidade_de_conjuntos
+      tipo: numero
+      obrigatorio: false
+      descricao: Conjuntos de registros na zona. Calculado pela plataforma
+      fonte: { nome: api-rest, campo: "properties.numberOfRecordSets" }
+  drift:
+    comparar: [tags, tipo_de_zona]
+
+sub_recursos:
+  - nome: conjunto_de_registros
+    descricao: Registros de mesmo nome e tipo, gravados juntos
+    tabela: azure_dns_conjuntos_de_registros
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome relativo à zona. @ é a própria zona
+        fonte: { nome: api-rest, campo: "RecordSet.name" }
+      - nome: tipo
+        tipo: texto
+        obrigatorio: true
+        descricao: A, AAAA, CAA, CNAME, MX, NS, PTR, SOA, SRV ou TXT
+        fonte: { nome: api-rest, campo: "RecordSet.type" }
+      - nome: ttl
+        tipo: numero
+        obrigatorio: true
+        descricao: Segundos que a resposta fica em cache
+        fonte: { nome: api-rest, campo: "RecordSet.properties.TTL" }
+      - nome: enderecos_ipv4
+        tipo: lista
+        obrigatorio: false
+        descricao: Valores do tipo A
+        fonte: { nome: api-rest, campo: "RecordSet.properties.ARecords" }
+      - nome: enderecos_ipv6
+        tipo: lista
+        obrigatorio: false
+        descricao: Valores do tipo AAAA
+        fonte: { nome: api-rest, campo: "RecordSet.properties.AAAARecords" }
+      - nome: nome_canonico
+        tipo: objeto
+        obrigatorio: false
+        descricao: Valor do tipo CNAME
+        fonte: { nome: api-rest, campo: "RecordSet.properties.CNAMERecord" }
+      - nome: servidores_de_email
+        tipo: lista
+        obrigatorio: false
+        descricao: Valores do tipo MX
+        fonte: { nome: api-rest, campo: "RecordSet.properties.MXRecords" }
+      - nome: delegacoes
+        tipo: lista
+        obrigatorio: false
+        descricao: Valores do tipo NS
+        fonte: { nome: api-rest, campo: "RecordSet.properties.NSRecords" }
+      - nome: textos
+        tipo: lista
+        obrigatorio: false
+        descricao: Valores do tipo TXT
+        fonte: { nome: api-rest, campo: "RecordSet.properties.TXTRecords" }
+      - nome: servicos
+        tipo: lista
+        obrigatorio: false
+        descricao: Valores do tipo SRV
+        fonte: { nome: api-rest, campo: "RecordSet.properties.SRVRecords" }
+      - nome: autoridades_certificadoras
+        tipo: lista
+        obrigatorio: false
+        descricao: Valores do tipo CAA
+        fonte: { nome: api-rest, campo: "RecordSet.properties.caaRecords" }
+      - nome: recurso_alvo
+        tipo: referencia
+        obrigatorio: false
+        descricao: Recurso da Azure que o registro acompanha, como um ip-publico
+        fonte: { nome: api-rest, campo: "RecordSet.properties.targetResource" }
+      - nome: metadados
+        tipo: objeto
+        obrigatorio: false
+        descricao: Pares de chave e valor do conjunto
+        fonte: { nome: api-rest, campo: "RecordSet.properties.metadata" }
+    drift:
+      comparar: [ttl, enderecos_ipv4, enderecos_ipv6, nome_canonico, servidores_de_email, delegacoes, textos, servicos, autoridades_certificadoras, recurso_alvo, metadados]
+
+sub_recursos_pendentes:
+  - { nome: dnssec, na_api: "dnssecConfigs (só na versão 2023-07-01-preview)", decisao: nao_modelar, motivo: "A versão estável da API não tem DNSSEC" }   # INFERIDO INF-ADNS-04
+
+capacidades:
+  - nome: criar-zona
+    status: planejada   # INFERIDO INF-ADNS-02
+    intencao: "Passar a responder por um domínio novo"
+    tipo: criacao
+    fonte: { nome: api-rest, referencia: "Operação Zones_CreateOrUpdate" }
+  - nome: remover-zona
+    status: planejada   # INFERIDO INF-ADNS-02
+    intencao: "Deixar de responder por um domínio"
+    tipo: remocao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: api-rest, referencia: "Operação Zones_Delete" }
+  - nome: atualizar-tags
+    status: planejada   # INFERIDO INF-ADNS-02
+    intencao: "Corrigir as tags da zona"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operação Zones_Update" }
+  - nome: criar-registro
+    status: em_construcao   # INFERIDO INF-ADNS-03
+    intencao: "Fazer um nome novo responder"
+    tipo: criacao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: api-rest, referencia: "Operação RecordSets_CreateOrUpdate" }
+  - nome: alterar-registro
+    status: planejada   # INFERIDO INF-ADNS-02
+    intencao: "Mudar para onde um nome aponta"
+    tipo: alteracao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: api-rest, referencia: "Operação RecordSets_Update" }
+  - nome: remover-registro
+    status: em_construcao   # INFERIDO INF-ADNS-03
+    intencao: "Fazer um nome parar de responder"
+    tipo: remocao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: api-rest, referencia: "Operação RecordSets_Delete" }
+  - nome: apontar-nome-para-recurso
+    status: planejada   # INFERIDO INF-ADNS-02
+    intencao: "Fazer um nome acompanhar um recurso da Azure, mesmo se o IP mudar"
+    tipo: criacao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: api-rest, referencia: "Operação RecordSets_CreateOrUpdate, campo targetResource" }
+  - nome: delegar-subdominio
+    status: planejada   # INFERIDO INF-ADNS-02
+    intencao: "Passar um subdomínio para outros servidores"
+    tipo: criacao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: api-rest, referencia: "Operação RecordSets_CreateOrUpdate, campo NSRecords" }
+  - nome: consultar-nomes-de-um-recurso
+    status: planejada   # INFERIDO INF-ADNS-02
+    intencao: "Saber que nomes apontam para um recurso da Azure"
+    tipo: consulta
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: api-rest, referencia: "Operação DnsResourceReference_GetByTargetResources" }
+
+fora_da_lista:
+  - { item: "Operações Get e List de zona e de registros", motivo: "São do discovery" }
+  - { item: "Registros SOA e NS da raiz da zona", motivo: "Criados pela plataforma com a zona" }
+  - { item: "Zonas do tipo Private e os vínculos registrationVirtualNetworks e resolutionVirtualNetworks", motivo: "Formato antigo; zona privada é a tecnologia dns-zona-privada" }
+  - { item: "Registro do domínio e troca de servidores no registrador", motivo: "Feito fora da Azure" }
+
+proibido:
+  - Gravar um conjunto de registros sem os valores que ele já tem, porque a gravação substitui o conjunto inteiro.
+  - Remover ou alterar os registros SOA e NS da raiz da zona.
+  - Remover zona que ainda tem registros criados por pessoas.
+  - Remover ou alterar itens que não estão no pedido.

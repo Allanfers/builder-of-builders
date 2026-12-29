@@ -1,0 +1,164 @@
+versao_definicoes: "0.9"
+camada: 2
+nome: bind
+dominio: dns-externo
+status: rascunho
+dono: squad-dns   # INFERIDO INF-BIND-01
+descricao: Zonas públicas nos servidores BIND 9 próprios. A mudança entra no servidor primário e os secundários copiam.
+identificacao: bind/<servidor primário>/<zona> em minúsculas. No conjunto de registros, mais /<nome>/<tipo>. Os secundários não geram registro
+integracao:
+  opcao: collection_de_terceiros   # INFERIDO INF-BIND-07
+  ferramenta: community.general, módulo nsupdate; arquivos de configuração com ansible.builtin.template
+  motivo: O ISC não publica collection. O nsupdate fala o protocolo padrão de atualização de DNS (RFC 2136), então API por role ou Terraform não acrescentariam nada aos registros
+ciclo_de_mudanca: sincronizacao
+plataforma:
+  identidade: "Chave TSIG tsig-cortex, no cofre, limitada pelo update-policy de cada zona"   # INFERIDO INF-BIND-04
+  hierarquia: [servidor_primario, zona]
+  naming:
+    zona: '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$'   # INFERIDO INF-DNS-16
+  tags_obrigatorias: []   # o BIND não tem tags
+  discovery: "Cópia da zona (AXFR) a partir do primário, como ns1.exemplo.com.br, autenticada por chave TSIG"   # INFERIDO INF-BIND-05
+  ferramenta: community.general.nsupdate
+
+modelo:
+  tabela: dns_externo_bind_zonas
+  campos_proprios:
+    - nome: nome
+      tipo: texto
+      obrigatorio: true
+      descricao: Nome da zona
+      fonte: { nome: bind-arm, campo: "zone" }
+    - nome: servidor_primario
+      tipo: texto
+      obrigatorio: true
+      descricao: Servidor que recebe a mudança
+      fonte: { nome: community-general, campo: "server" }
+    - nome: tipo
+      tipo: texto
+      obrigatorio: true
+      descricao: primary ou secondary. Só a primary recebe mudança
+      fonte: { nome: bind-arm, campo: "type" }
+    - nome: quem_pode_copiar
+      tipo: lista
+      obrigatorio: false
+      descricao: Endereços ou chaves autorizados a copiar a zona
+      fonte: { nome: bind-arm, campo: "allow-transfer" }
+    - nome: quem_avisar
+      tipo: lista
+      obrigatorio: false
+      descricao: Secundários avisados a cada mudança
+      fonte: { nome: bind-arm, campo: "also-notify" }
+    - nome: politica_de_atualizacao
+      tipo: lista
+      obrigatorio: false
+      descricao: Que chave pode mudar que nomes
+      fonte: { nome: bind-arm, campo: "update-policy" }
+    - nome: politica_dnssec
+      tipo: texto
+      obrigatorio: false
+      descricao: Política de assinatura. Vazio não assina
+      fonte: { nome: bind-arm, campo: "dnssec-policy" }
+  drift:
+    comparar: [tipo, quem_pode_copiar, quem_avisar, politica_de_atualizacao, politica_dnssec]
+
+sub_recursos:
+  - nome: conjunto_de_registros
+    descricao: Registros de mesmo nome e tipo, gravados juntos
+    tabela: dns_externo_bind_conjuntos_de_registros
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome completo
+        fonte: { nome: community-general, campo: "record" }
+      - nome: tipo
+        tipo: texto
+        obrigatorio: true
+        descricao: A, AAAA, CNAME, MX, TXT e outros
+        fonte: { nome: community-general, campo: "type" }
+      - nome: ttl
+        tipo: numero
+        obrigatorio: true
+        descricao: Segundos em cache
+        fonte: { nome: community-general, campo: "ttl" }
+      - nome: valores
+        tipo: lista
+        obrigatorio: true
+        descricao: Valores, no formato do tipo
+        fonte: { nome: community-general, campo: "value" }
+    drift:
+      comparar: [ttl, valores]
+
+sub_recursos_pendentes:
+  - { nome: view, na_api: "view (bloco do named.conf)", decisao: nao_modelar, motivo: "É usado para dividir respostas por origem; o piloto supõe que não há" }   # INFERIDO INF-BIND-06
+
+capacidades:
+  - nome: criar-zona
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Passar a responder por um domínio novo"
+    tipo: criacao
+    fonte: { nome: bind-arm, referencia: "Bloco zone, tipo primary" }
+  - nome: remover-zona
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Deixar de responder por um domínio"
+    tipo: remocao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: bind-arm, referencia: "Bloco zone" }
+  - nome: ajustar-transferencia
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Mudar quem pode copiar a zona e quem é avisado"
+    tipo: alteracao
+    fonte: { nome: bind-arm, referencia: "Opções allow-transfer e also-notify" }
+  - nome: ajustar-quem-pode-atualizar
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Mudar que chave pode alterar que nomes"
+    tipo: alteracao
+    fonte: { nome: bind-arm, referencia: "Opção update-policy" }
+  - nome: ligar-ou-desligar-dnssec
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Assinar as respostas da zona"
+    tipo: alteracao
+    fonte: { nome: bind-arm, referencia: "Opção dnssec-policy" }
+  - nome: criar-registro
+    status: em_construcao   # INFERIDO INF-BIND-03
+    intencao: "Fazer um nome novo responder"
+    tipo: criacao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: community-general, referencia: "Módulo nsupdate, state present" }
+  - nome: alterar-registro
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Mudar para onde um nome aponta"
+    tipo: alteracao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: community-general, referencia: "Módulo nsupdate, state present" }
+  - nome: remover-registro
+    status: em_construcao   # INFERIDO INF-BIND-03
+    intencao: "Fazer um nome parar de responder"
+    tipo: remocao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: community-general, referencia: "Módulo nsupdate, state absent" }
+  - nome: conferir-sincronismo
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Saber se os secundários têm a mesma versão do primário"
+    tipo: consulta
+    fonte: { nome: bind-arm, referencia: "Número de série do registro SOA" }
+  - nome: copiar-zona-agora
+    status: planejada   # INFERIDO INF-BIND-02
+    intencao: "Fazer um secundário buscar a zona sem esperar"
+    tipo: operacao
+    fonte: { nome: bind-arm, referencia: "Comando rndc retransfer" }
+
+fora_da_lista:
+  - { item: "Zonas secondary", motivo: "Só copiam; a configuração delas acompanha a da primária" }
+  - { item: "Zonas internas", motivo: "São do domínio dns-interno (ADR 0004)" }
+  - { item: "Instalar, atualizar e reiniciar o BIND", motivo: "O servidor é de outro time (servidores-e-sistema-operacional)" }
+  - { item: "Opções globais do servidor, como recursão e log", motivo: "Do servidor, não da zona; pedem outro pedido" }
+  - { item: "Editar o arquivo de zona à mão", motivo: "A zona dinâmica guarda mudanças em journal; ver proibido" }
+
+proibido:
+  - Editar o arquivo de uma zona dinâmica sem congelar a zona antes, porque o journal e o arquivo ficam diferentes.
+  - Mudar registro em servidor secundário.
+  - Autorizar atualização só pelo IP de origem, sem chave.
+  - Remover ou alterar os registros SOA e NS da raiz da zona.
+  - Gravar o segredo de uma chave TSIG no banco, no log ou no repositório.
+  - Remover ou alterar itens que não estão no pedido.

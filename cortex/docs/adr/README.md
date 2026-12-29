@@ -7,7 +7,7 @@ Um arquivo por decisão, numerado na ordem em que foi registrada. A pasta é ún
 - Nome: `NNNN-titulo-em-minusculas.md`.
 - Status: proposta, aceita ou substituída. Decisão substituída não é apagada: o status muda e aponta para a nova.
 - Cada ADR tem contexto, decisão, por quê e consequências, em poucas linhas.
-- Todo override em `overrides.yaml` cita o número de um ADR que existe. O campo e a checagem do validador estão no backlog (B0-17).
+- Todo override em `overrides.yaml` cita o número de um ADR que existe. O validador cobra (R21).
 - Decisão nova entra aqui. `docs/decisoes.md` fica só com sugestões, pontos em aberto e próximos passos.
 
 ## Índice
@@ -27,3 +27,4 @@ Um arquivo por decisão, numerado na ordem em que foi registrada. A pasta é ún
 | [0011](0011-compatibilidade-copilot-e-claude-code.md) | Compatível com GitHub Copilot e Claude Code | 0 | aceita |
 | [0012](0012-ansible-roles-e-filter-plugins.md) | Ansible com roles e filter plugins | 3 | aceita |
 | [0013](0013-teste-da-fabrica-com-vnet.md) | Teste da fábrica com VNet e validador depois das skills | todas | aceita |
+| [0014](0014-definicoes-0-9-achados-do-piloto.md) | Definições 0.9, com o que o piloto mostrou que faltava | todas | proposta |

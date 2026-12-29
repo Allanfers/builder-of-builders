@@ -1,0 +1,97 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: criar-regra-de-firewall
+dominio: gcp
+tecnologia: vpc
+sub_recursos: [regra_de_firewall]
+status: rascunho
+descricao: Libera ou bloqueia um acesso em uma VPC.
+
+entradas:
+  - nome: vpc
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da VPC, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: nome
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da regra, no padrão do domínio
+    fonte: solicitante
+    formato: '^fw-[a-z0-9]+-(prd|hml|dev|tst)-(in|out)-[a-z0-9-]+$'   # INFERIDO INF-GCP-14
+  - nome: direcao
+    tipo: texto
+    obrigatoria: true
+    descricao: INGRESS para entrada ou EGRESS para saída
+    fonte: solicitante
+    formato: '^(INGRESS|EGRESS)$'
+  - nome: acao
+    tipo: texto
+    obrigatoria: true
+    descricao: permitir ou bloquear
+    fonte: solicitante
+    formato: '^(permitir|bloquear)$'
+  - nome: blocos
+    tipo: lista
+    obrigatoria: true
+    descricao: "Blocos em CIDR: origens na entrada, destinos na saída"
+    fonte: solicitante
+  - nome: protocolos_e_portas
+    tipo: lista
+    obrigatoria: true
+    descricao: Itens como tcp:443, udp:53 ou icmp
+    fonte: solicitante
+  - nome: tags_alvo
+    tipo: lista
+    obrigatoria: true
+    descricao: Tags de rede das máquinas atingidas
+    fonte: solicitante
+  - nome: prioridade
+    tipo: numero
+    obrigatoria: false
+    descricao: De 0 a 65535. Vazio usa 1000
+    fonte: solicitante
+
+saidas:
+  - Regra em vigor
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - A VPC existe.
+  - Não há regra com o mesmo nome e outro conteúdo.
+  - Cada bloco e cada protocolo e porta é válido.
+  - Nenhuma origem é 0.0.0.0/0 na entrada, salvo com a aprovação da segurança registrada.
+  - A pessoa viu as regras de mesma direção e alvo que já existem e que podem anular esta.
+
+execucao:
+  role: gcp_vpc_criar_regra_de_firewall
+  altera:
+    - Uma regra de firewall nova
+  nao_altera:
+    - Outras regras da VPC
+    - Políticas de firewall da organização
+  permissoes:
+    - compute.networks.get
+    - compute.networks.updatePolicy
+    - compute.networks.getEffectiveFirewalls
+    - compute.firewalls.list
+    - compute.firewalls.get
+    - compute.firewalls.create
+    - compute.firewalls.delete
+  aprovacao: humana
+
+conferencia_final:
+  - A regra existe com o conteúdo pedido e está ligada.
+  - As outras regras continuam iguais.
+
+rollback:
+  guardar_antes: Lista de regras da VPC, com data e hora
+  como: Remover só a regra que esta execução criou.
+  conferir: A regra não existe mais e o restante continua igual
+
+testes:
+  ambiente: VPC separada, só para testes, em um projeto de teste
+  caminho_feliz: Liberar tcp:443 de um bloco para uma tag e testar o acesso
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir a porta tcp:70000 e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar as regras com a cópia anterior

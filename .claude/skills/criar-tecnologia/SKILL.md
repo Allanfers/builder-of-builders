@@ -55,6 +55,8 @@ Pedir "a tecnologia e suas dependências" autoriza criar esta tecnologia, seus s
 
 ## 6. Montar o modelo de dados
 
+- Preencha `identificacao` (como montar a chave única), `integracao` (opção da regra A11, ferramenta e motivo) e `ciclo_de_mudanca`: `efeito_imediato`, `versao_com_ativacao` ou `sincronizacao`. Se a escolha fugir da ordem da A11, registre em `overrides.yaml`, com ADR.
+- Se o fornecedor atende mais de um domínio, cite-o em `fornecedor`, e os dados comuns ficam em `1-dominios/fornecedores/`.
 - Só entra campo que alguma capacidade usa ou cuja mudança interessa como drift. Não copie a API inteira.
 - Cada campo cita `fonte` com o caminho exato na especificação. Sem fonte, `a_definir`.
 - Não repita os campos de `campos-obrigatorios.yaml`.
@@ -79,10 +81,10 @@ Siga `0-base/mapear-capacidades.md`. Além disso:
 
 ## 9. Conferir
 
-O validador ainda não existe, então esta conferência é a única antes da revisão humana. Releia os arquivos gravados e corrija o que falhar:
+Inclua a tecnologia em `ferramentas/fontes.yaml` e rode `ferramentas/validar.py` e `ferramentas/conferir_fontes.py`, até os dois saírem sem erro. Eles cobrem os dois primeiros itens e o último. Os outros dependem da sua leitura:
 
 - [ ] O YAML abre sem erro e segue o schema: campos exigidos, nenhum campo a mais, valores das listas e formato dos nomes.
-- [ ] Regras R01, R02, R05, R06 e R08 a R19 de `estrutura.yaml`, uma a uma.
+- [ ] Regras R01, R02, R05, R06, R08 a R19, R21 e R22 de `estrutura.yaml`, uma a uma.
 - [ ] A conta de sub-recursos fecha.
 - [ ] Toda operação da API está em uma capacidade ou em `fora_da_lista`.
 - [ ] Reabra a especificação e confirme o caminho de cada campo citado. O que não encontrar vira `a_definir`.

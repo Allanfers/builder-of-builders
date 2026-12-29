@@ -1,0 +1,85 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: adicionar-rota-por-caminho
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [regra, mapa_de_caminhos, backend_pool, configuracao_http]
+status: rascunho
+descricao: Manda um caminho de uma URL publicada para outro destino.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome completo já publicado, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  - nome: caminho
+    tipo: texto
+    obrigatoria: true
+    descricao: Caminho começando com barra, como /api/*
+    fonte: solicitante
+    formato: '^/[A-Za-z0-9/._~%-]*\*?$'
+  - nome: enderecos_backend
+    tipo: lista
+    obrigatoria: true
+    descricao: Endereços IPv4 ou nomes dos servidores do caminho
+    fonte: fora_da_fronteira
+    dono_do_dado: tribo-plataforma-computacao   # INFERIDO INF-CON-01
+    modo: manual
+  - nome: porta_backend
+    tipo: numero
+    obrigatoria: true
+    descricao: Porta do serviço no destino
+    fonte: solicitante
+
+saidas:
+  - Caminho atendido pelo novo destino
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O host está publicado e a regra dele não é um redirecionamento.
+  - O caminho ainda não tem rota nesse host.
+  - Cada endereço é um IPv4 ou um nome válido, sem repetição.
+  - A porta está entre 1 e 65535.
+
+execucao:
+  role: azure_app_gateway_adicionar_rota_por_caminho
+  altera:
+    - Um backend pool e uma configuração HTTP novos
+    - O mapa de caminhos do host, criado se ainda não existir, com a rota nova
+    - A regra do host, que passa de básica para por caminho quando é a primeira rota
+  nao_altera:
+    - O destino padrão do host
+    - Outras rotas do mesmo host
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O caminho é atendido pelo novo destino.
+  - Os outros caminhos do host continuam no destino de antes.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual, remover a rota criada e os itens que ela trouxe. Se era a primeira rota, devolver a regra para básica com o destino padrão.
+  conferir: O caminho volta ao destino padrão e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Criar uma rota /api/* e acessar /api/teste e /
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um caminho sem barra inicial e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

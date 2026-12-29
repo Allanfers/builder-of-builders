@@ -1,0 +1,62 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: remover-gateway
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [listener, ip_do_gateway, ip_de_entrada]
+status: rascunho
+descricao: Elimina um Application Gateway que não publica mais nenhum endereço.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: confirmacao
+    tipo: texto
+    obrigatoria: true
+    descricao: O nome do gateway, digitado de novo por quem pede
+    fonte: solicitante
+    formato: '^[A-Za-z0-9]([A-Za-z0-9._-]{0,78}[A-Za-z0-9_])?$'
+
+saidas:
+  - Gateway removido
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway não tem outra mudança em andamento.
+  - A confirmação é igual ao nome do gateway.
+  - Nenhum listener publica um host; antes é preciso remover cada URL.
+  - Todo certificado veio do cofre; os enviados como arquivo não podem ser recriados.
+
+execucao:
+  role: azure_app_gateway_remover_gateway
+  altera:
+    - O gateway, com todos os seus sub-recursos
+  nao_altera:
+    - A subnet, o IP público, a política de WAF e o cofre
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.Network/applicationGateways/delete
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway não existe mais.
+  - A subnet e o IP público continuam existindo.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Recriar o gateway a partir da cópia, com o mesmo nome. Um IP privado dinâmico pode voltar diferente, e o tráfego fica parado até a criação terminar.
+  conferir: O gateway voltou com a mesma configuração da cópia
+
+testes:
+  ambiente: Resource group exclusivo de teste, com um gateway criado para isso
+  caminho_feliz: Remover um gateway sem endereços
+  idempotencia: Repetir o pedido e confirmar que nada muda, porque o gateway já não existe
+  entrada_invalida: Digitar uma confirmação diferente do nome e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

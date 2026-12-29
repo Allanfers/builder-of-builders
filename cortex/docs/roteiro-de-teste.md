@@ -47,7 +47,7 @@ Abra uma conversa nova, para a IA não aproveitar o que foi dito antes.
 - Teste 2: cada item do contrato tem uma tarefa no role?
 - Teste 3: subnet e peering são sub-recursos, e NSG e route table aparecem só como referência?
 
-Sem o validador, a revisão humana é a única barreira.
+Rode antes `python cortex/ferramentas/validar.py`. Ele não sabe se a resposta está certa, só se está completa e coerente: a revisão humana continua obrigatória.
 
 ## Se sair errado
 
@@ -63,8 +63,10 @@ Meça tempo, erros achados na revisão e correções manuais (T2-VNET-01).
 | | 2 - role da remover-url | | | | |
 | | 3 - VNet | | | | |
 
+O piloto de 29/12/2026 fez os três com respostas fictícias, em uma conversa só e fora do fluxo de PR por item. Por isso não conta como resultado destes testes: ver `piloto/README.md`, na raiz do repositório.
+
 ## Depois dos testes
 
 1. Preencher `.claude/skills/criar-role/preencher.md` com os dados do repositório Ansible.
 2. Levar ao time os itens em aberto de [decisoes.md](decisoes.md#em-aberto).
-3. Construir o validador (B0-18).
+3. Tornar o validador obrigatório para o merge (B0-18).

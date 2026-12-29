@@ -7,3 +7,5 @@ Status: A detalhar, Em rascunho, Em revisão, Definido. Origem "Sugestão" ou "S
 - `nucleo-azure.md`: por onde começar.
 - `camada-0-base.md`, `camada-1-dominios.md`, `camada-2-tecnologias.md`, `camada-3-capacidades.md`.
 - `modelo-de-operacao.md`: repositórios, pull requests e MCPs.
+
+Nesta branch, cada item tem uma resposta simulada em `piloto/backlog-respondido.yaml`, na raiz do repositório Git. O que ganhou lugar nos arquivos passou de A detalhar para Em rascunho; nada passou para Definido.

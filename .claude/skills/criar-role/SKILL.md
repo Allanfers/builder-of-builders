@@ -6,6 +6,8 @@ description: RASCUNHO. Escreve o role Ansible que executa uma capacidade do cór
 # Criar role
 
 > **Rascunho.** O que não veio de `0-base/padrao-ansible.yaml` é boa prática genérica de mercado, ainda não aceita pelo time. Onde o repositório Ansible do time fizer diferente, vale o que ele faz.
+>
+> **Nesta branch**, `preencher.md` tem valores fictícios, marcados com `INFERIDO`. Trate campo marcado como vazio, a menos que a pessoa peça para seguir com o piloto.
 
 Resultado: um role que executa exatamente o que o `contract.yaml` diz, em um pull request no repositório Ansible. **Nunca grave role, playbook ou filter plugin no córtex.**
 
@@ -49,6 +51,8 @@ Se nada servir, pare e apresente as opções da A11 com prós e contras.
 ## 4. Escrever o role
 
 O nome é o de `execucao.role`, sem mudar nada.
+
+Se a tecnologia já tem um role `<dominio>_<tecnologia>_comum`, o role da capacidade só chama o comum e passa as entradas, e a lógica nova entra no filter plugin. Se é a segunda capacidade do mesmo recurso, crie o comum.
 
 ```
 <role>/

@@ -1,0 +1,6 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_remover_certificado_entradas:
+  gateway: "{{ azure_app_gateway_remover_certificado_gateway }}"
+  certificado: "{{ azure_app_gateway_remover_certificado_certificado }}"
+azure_app_gateway_remover_certificado_formatos: {}

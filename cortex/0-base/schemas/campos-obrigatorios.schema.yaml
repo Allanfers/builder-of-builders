@@ -1,0 +1,28 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Campos que toda tabela tem (camada 0)
+type: object
+additionalProperties: false
+required: [versao_definicoes, status, campos, campos_de_sub_recurso]
+properties:
+  versao_definicoes: { const: "0.9" }
+  status: { enum: [rascunho, definido] }
+  campos: { $ref: "#/$defs/campos" }
+  campos_de_sub_recurso: { $ref: "#/$defs/campos" }
+$defs:
+  campos:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, tipo, regra]
+      properties:
+        nome: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+        tipo:
+          enum: [texto, data_hora, escolha]
+          description: escolha guarda um dos valores. Nos modelos, lista guarda vários.
+        valores: { type: array, minItems: 2, items: { type: string } }
+        regra: { type: string, minLength: 1 }
+      if: { properties: { tipo: { const: escolha } }, required: [tipo] }
+      then: { required: [valores] }
+      else: { not: { required: [valores] } }

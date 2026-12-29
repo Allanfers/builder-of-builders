@@ -1,0 +1,70 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: remover-rota-por-caminho
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [regra, mapa_de_caminhos, backend_pool, configuracao_http]
+status: rascunho
+descricao: Desfaz o destino especial de um caminho, que volta ao destino padrão da URL.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome completo já publicado, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  - nome: caminho
+    tipo: texto
+    obrigatoria: true
+    descricao: Caminho exatamente como está na rota
+    fonte: solicitante
+    formato: '^/[A-Za-z0-9/._~%-]*\*?$'
+
+saidas:
+  - Caminho atendido pelo destino padrão
+  - Lista do que foi removido e do que ficou por ser compartilhado
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O host está publicado.
+
+execucao:
+  role: azure_app_gateway_remover_rota_por_caminho
+  altera:
+    - A rota do caminho
+    - O backend pool e a configuração HTTP da rota, só quando ninguém mais usa
+    - "A regra e o mapa de caminhos, quando era a última rota: a regra volta a ser básica"
+  nao_altera:
+    - O destino padrão do host
+    - Outras rotas do mesmo host
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O caminho é atendido pelo destino padrão.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e recriar, a partir da cópia, só os itens que esta execução removeu, com os mesmos nomes e valores. Se a regra voltou a ser básica, devolvê-la para o mapa de caminhos.
+  conferir: O caminho volta ao destino especial e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Remover a rota /api/* e acessar /api/teste
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um caminho sem barra inicial e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

@@ -1,0 +1,10 @@
+---
+profile: production   # INFERIDO INF-ANS-09
+offline: true
+exclude_paths:
+  - .collections/
+  - .venv/
+  - tests/
+enable_list:
+  - fqcn
+  - no-log-password

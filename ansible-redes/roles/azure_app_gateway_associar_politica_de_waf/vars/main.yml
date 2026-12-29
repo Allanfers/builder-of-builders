@@ -1,0 +1,9 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_associar_politica_de_waf_entradas:
+  gateway: "{{ azure_app_gateway_associar_politica_de_waf_gateway }}"
+  politica_waf: "{{ azure_app_gateway_associar_politica_de_waf_politica_waf }}"
+  host: "{{ azure_app_gateway_associar_politica_de_waf_host }}"
+azure_app_gateway_associar_politica_de_waf_formatos:
+  politica_waf: '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft\.Network/ApplicationGatewayWebApplicationFirewallPolicies/[^/]+$'
+  host: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'

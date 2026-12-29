@@ -1,0 +1,7 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_ajustar_politica_tls_entradas:
+  gateway: "{{ azure_app_gateway_ajustar_politica_tls_gateway }}"
+  politica: "{{ azure_app_gateway_ajustar_politica_tls_politica }}"
+azure_app_gateway_ajustar_politica_tls_formatos:
+  politica: '^(AppGwSslPolicy20220101|AppGwSslPolicy20220101S)$'

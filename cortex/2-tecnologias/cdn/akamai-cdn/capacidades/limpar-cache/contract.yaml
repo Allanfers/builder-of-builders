@@ -1,0 +1,68 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: limpar-cache
+dominio: cdn
+tecnologia: akamai-cdn
+status: rascunho
+descricao: Faz a CDN buscar de novo na origem um conjunto de endereços ou tags.
+
+entradas:
+  - nome: tipo
+    tipo: texto
+    obrigatoria: true
+    descricao: url ou tag. Limpeza por CP code fica fora, porque atinge o site inteiro
+    fonte: solicitante
+    formato: '^(url|tag)$'
+  - nome: itens
+    tipo: lista
+    obrigatoria: true
+    descricao: Endereços completos ou nomes de tag
+    fonte: solicitante
+  - nome: rede
+    tipo: texto
+    obrigatoria: true
+    descricao: staging ou production
+    fonte: solicitante
+    formato: '^(staging|production)$'
+  - nome: apagar
+    tipo: booleano
+    obrigatoria: false
+    descricao: "Apagar em vez de invalidar. Vazio usa não: invalidar mantém a cópia antiga se a origem falhar"
+    fonte: solicitante
+
+saidas:
+  - Pedido aceito, com o identificador e o tempo estimado
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - Cada item é um endereço completo ou uma tag, sem repetição.
+  - Cada endereço pertence a um hostname de uma propriedade do domínio.
+  - O limite de uso da API comporta a quantidade pedida.
+  - A origem responde, porque vai receber os acessos que o cache segurava.
+
+execucao:
+  role: cdn_akamai_cdn_limpar_cache
+  altera:
+    - As cópias em cache dos itens pedidos
+  nao_altera:
+    - A configuração da propriedade
+    - O cache de outros itens
+  permissoes:
+    - ccu:read-write   # INFERIDO INF-CDN-08
+  aprovacao: humana
+
+conferencia_final:
+  - A API aceitou todos os itens.
+  - Depois do tempo estimado, um acesso a um dos endereços traz conteúdo novo.
+
+rollback:
+  guardar_antes: Lista de itens pedidos, com data e hora. Não há cópia do conteúdo
+  como: "Não há como desfazer: o conteúdo antigo não volta. Se a origem estiver ruim, corrigir a origem."
+  conferir: Não se aplica
+
+testes:
+  ambiente: Propriedade separada, só para testes, com hostname de teste
+  caminho_feliz: Mudar um arquivo na origem, limpar o endereço dele e acessar
+  idempotencia: "Repetir o pedido: a CDN busca de novo na origem e a configuração não muda"
+  entrada_invalida: Pedir um endereço sem hostname do domínio e confirmar a recusa
+  rollback: Confirmar que o registro avisa que a operação não tem volta

@@ -1,0 +1,14 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Define as versões e cifras aceitas pelo gateway, por uma política predefinida.'
+    options:
+      azure_app_gateway_ajustar_politica_tls_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_ajustar_politica_tls_politica:
+        type: str
+        required: true
+        description: 'Nome da política predefinida da Azure. As de 2015 e 2017 aceitam TLS antigo e ficam de fora'

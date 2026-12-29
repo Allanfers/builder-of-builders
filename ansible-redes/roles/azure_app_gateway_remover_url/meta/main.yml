@@ -1,0 +1,12 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+galaxy_info:
+  role_name: azure_app_gateway_remover_url
+  author: squad-conectividade-cloud   # INFERIDO INF-DOM-01
+  description: 'Tira do ar uma URL publicada em um Application Gateway, sem tocar no que ela compartilha com outras.'
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: GenericLinux
+      versions: [all]
+dependencies: []

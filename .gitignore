@@ -1,0 +1,6 @@
+.venv/
+.collections/
+.registro/
+.ansible/
+__pycache__/
+.pytest_cache/

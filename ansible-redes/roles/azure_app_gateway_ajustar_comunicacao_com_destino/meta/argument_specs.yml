@@ -1,0 +1,30 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Muda porta, tempo limite, afinidade de sessão ou drenagem da comunicação com o destino.'
+    options:
+      azure_app_gateway_ajustar_comunicacao_com_destino_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_ajustar_comunicacao_com_destino_configuracao_http:
+        type: str
+        required: true
+        description: 'Nome da configuração HTTP'
+      azure_app_gateway_ajustar_comunicacao_com_destino_porta:
+        type: int
+        required: false
+        description: 'Nova porta do serviço no destino'
+      azure_app_gateway_ajustar_comunicacao_com_destino_tempo_limite:
+        type: int
+        required: false
+        description: 'Segundos de espera pela resposta, de 1 a 86400'
+      azure_app_gateway_ajustar_comunicacao_com_destino_afinidade:
+        type: bool
+        required: false
+        description: 'Manter a sessão no mesmo servidor'
+      azure_app_gateway_ajustar_comunicacao_com_destino_drenagem_segundos:
+        type: int
+        required: false
+        description: 'Segundos de drenagem, de 1 a 3600. Zero desliga'

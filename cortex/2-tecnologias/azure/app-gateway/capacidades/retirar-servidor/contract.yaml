@@ -1,0 +1,67 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: retirar-servidor
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [backend_pool, configuracao_http]
+status: rascunho
+descricao: Tira um servidor do grupo de destino sem derrubar quem está usando.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: backend_pool
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do backend pool
+    fonte: banco
+  - nome: endereco
+    tipo: texto
+    obrigatoria: true
+    descricao: Endereço do servidor, como está no grupo
+    fonte: banco
+
+saidas:
+  - Servidor fora do grupo
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O backend pool existe.
+  - O servidor não é o último do grupo.
+  - Toda configuração HTTP usada com esse grupo tem a drenagem de conexões ligada; se não tiver, usar antes ajustar-comunicacao-com-destino.
+
+execucao:
+  role: azure_app_gateway_retirar_servidor
+  altera:
+    - A lista de endereços do backend pool
+  nao_altera:
+    - Os outros servidores do grupo
+    - A configuração HTTP, que só é lida
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O servidor saiu do grupo e os outros continuam.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver ao grupo só o endereço retirado.
+  conferir: O servidor voltou ao grupo e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Retirar um servidor com uma conexão aberta e confirmar que ela termina
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir a retirada do último servidor e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

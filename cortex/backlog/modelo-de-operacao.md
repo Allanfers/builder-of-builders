@@ -26,7 +26,7 @@ Verificar: Pull request do role aponta para um contrato já aprovado
 
 ### MO-04 Uma checagem em cada repositório
 
-A detalhar · Prioridade alta · Origem: Sugestão
+Em rascunho · Prioridade alta · Origem: Sugestão
 
 O repositório de definições valida os YAML. O repositório Ansible confere se as variáveis do role batem com as entradas do contrato. Complementa o B0-18.
 
@@ -42,7 +42,7 @@ Verificar: Mudança para habilitada sem role testado é recusada
 
 ### MO-06 AGENTS.md no repositório Ansible
 
-A detalhar · Prioridade média · Origem: Sugestão
+Em rascunho · Prioridade média · Origem: Sugestão
 
 Context file próprio, para a IA escrever roles no padrão do time. Como o repositório não é clonado, o arquivo não carrega sozinho: a skill precisa lê-lo por MCP antes de gerar código.
 
@@ -66,7 +66,7 @@ Verificar: Pedido de role novo resulta em pull request no repositório Ansible, 
 
 ### MO-09 Arquivo de definição: conexoes.yaml
 
-A detalhar · Prioridade alta · Origem: Sugestão
+Em rascunho · Prioridade alta · Origem: Sugestão
 
 Fica na camada 0. Lista qual repositório guarda o código de cada domínio, quais MCPs existem (GitHub, Ansible, banco de estado) e o que cada um pode fazer. A configuração técnica fica no .mcp.json. Exige schema próprio e não guarda credencial.
 
@@ -82,7 +82,7 @@ Verificar: Tentativa de merge e de escrita direta na branch principal pela IA é
 
 ### MO-11 Testes do role no GitHub Actions
 
-A detalhar · Prioridade alta · Origem: Sugestão
+Em rascunho · Prioridade alta · Origem: Sugestão
 
 Sem o código na máquina do dev, os testes rodam no Actions do repositório Ansible, em ambiente separado. A IA lê o resultado por MCP e corrige na mesma branch.
 

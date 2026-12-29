@@ -1,8 +1,8 @@
 # Práticas Ansible que valem para todas as tecnologias e capacidades.
 # Lido pela IA ao escrever roles e, no futuro, cobrado pelo validador e pelo ansible-lint.
 # Fonte única: o repositório Ansible só aponta para este arquivo. O motivo de cada regra está em padrao-ansible.md.
-# RASCUNHO: nenhum schema cobra este arquivo ainda (ele não está em estrutura.yaml), e o validador não existe.
-versao_definicoes: "0.8"
+# RASCUNHO: o schema confere o formato. O conteúdo das regras de origem exemplo ainda não foi aceito pelo time.
+versao_definicoes: "0.9"
 status: rascunho
 
 # origem: habito_do_time (já praticado), conversa (combinado no projeto), exemplo (só ilustra a ideia; ninguém decidiu).
@@ -21,12 +21,12 @@ regras:
     regra: "Transformação de dados vai para filter plugin. Jinja no playbook ou no role só para valor simples."
     origem: habito_do_time
     cobranca: { tipo: revisao, como: "Pull request. Limite objetivo para Jinja ainda a definir" }
-    limite_jinja: a_definir
+    limite_jinja: Até dois filtros por expressão, sem laço nem condição aninhada   # INFERIDO INF-ANS-18
     backlog: B0-09
 
   - id: A03
     tema: estrutura
-    regra: "O nome do role cita a tecnologia e a capacidade, e é o mesmo valor de execucao.role no contract.yaml."
+    regra: "O nome do role cita a tecnologia e a capacidade, e é o mesmo valor de execucao.role no contract.yaml. Etapas iguais entre capacidades ficam em um role <dominio>_<tecnologia>_comum."
     origem: conversa
     cobranca: { tipo: validador, como: "O role citado no contrato existe no repositório Ansible" }
     backlog: MO-04
@@ -68,7 +68,7 @@ regras:
     tema: lint
     regra: "Um perfil único do ansible-lint, igual para todos os domínios, rodando no pull request."
     origem: conversa
-    perfil: a_definir
+    perfil: production   # INFERIDO INF-ANS-09
     cobranca: { tipo: pipeline, como: "ansible-lint no pull request com o perfil escolhido" }
     backlog: B0-11
 

@@ -30,10 +30,11 @@ Domínios previstos: Azure, AWS, CDN, DNS externo, DNS interno, load balancer, r
 
 ## Sugestões ainda sem confirmação
 
+- Definições 0.9: campos novos, regras R21 a R23 e override no BIND ([ADR 0014](adr/0014-definicoes-0-9-achados-do-piloto.md), proposta).
 - Contrato aprovado antes do código do role (MO-03).
 - Checagem nos dois repositórios: o Ansible confere se as variáveis do role batem com o contrato (MO-04).
 - Capacidade só fica habilitada com o role testado (MO-05).
-- `conexoes.yaml` na camada 0, com repositórios e MCPs (MO-09).
+- `conexoes.yaml` na camada 0, com repositórios e MCPs (MO-09). O arquivo existe, com dados fictícios.
 
 ## Em aberto
 
@@ -53,4 +54,4 @@ Como testar as skills, passo a passo: [roteiro-de-teste.md](roteiro-de-teste.md)
 
 1. Testar a skill `criar-capacidade` no Application Gateway, começando por `remover-url`.
 2. Teste da fábrica: VNet criada pela skill `criar-tecnologia`, medindo tempo, erros achados na revisão e correções manuais.
-3. Depois: validador no GitHub Actions, com os schemas e as regras R01 a R20 de `0-base/estrutura.yaml`.
+3. Exigir no GitHub a aprovação do validador, que já roda no pull request (`cortex/ferramentas/`).

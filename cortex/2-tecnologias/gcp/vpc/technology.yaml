@@ -1,0 +1,356 @@
+versao_definicoes: "0.9"
+camada: 2
+nome: vpc
+dominio: gcp
+status: rascunho
+dono: squad-conectividade-cloud   # INFERIDO INF-GCP-01
+descricao: Rede virtual da Google Cloud. A rede é global e cada subnet é de uma região.
+identificacao: Caminho do recurso sem o endereço da API, como projects/<projeto>/global/networks/<nome>. No peering, o caminho da VPC mais /peerings/<nome>
+integracao:
+  opcao: collection_oficial
+  ferramenta: google.cloud, módulos gcp_compute_network, gcp_compute_subnetwork, gcp_compute_firewall e gcp_compute_route
+  motivo: Há módulo dedicado para quase tudo. Peering não tem módulo na versão 1.16.0 e vai exigir a API por role
+ciclo_de_mudanca: efeito_imediato
+
+modelo:
+  tabela: gcp_vpc
+  campos_proprios:
+    - nome: nome
+      tipo: texto
+      obrigatorio: true
+      descricao: Nome da rede
+      fonte: { nome: api-rest, campo: "name" }
+    - nome: descricao
+      tipo: texto
+      obrigatorio: false
+      descricao: Texto livre
+      fonte: { nome: api-rest, campo: "description" }
+    - nome: cria_subnets_sozinha
+      tipo: booleano
+      obrigatorio: true
+      descricao: Modo automático, que cria uma subnet por região. O padrão aqui é não
+      fonte: { nome: api-rest, campo: "autoCreateSubnetworks" }
+    - nome: modo_de_roteamento
+      tipo: texto
+      obrigatorio: true
+      descricao: REGIONAL ou GLOBAL
+      fonte: { nome: api-rest, campo: "routingConfig.routingMode" }
+    - nome: mtu
+      tipo: numero
+      obrigatorio: false
+      descricao: Maior tamanho de pacote
+      fonte: { nome: api-rest, campo: "mtu" }
+    - nome: ordem_do_firewall
+      tipo: texto
+      obrigatorio: false
+      descricao: Se a política de rede é avaliada antes ou depois das regras da VPC
+      fonte: { nome: api-rest, campo: "networkFirewallPolicyEnforcementOrder" }
+  drift:
+    comparar: [cria_subnets_sozinha, modo_de_roteamento, mtu, ordem_do_firewall]
+
+sub_recursos:
+  - nome: subnet
+    descricao: Bloco de endereços da VPC em uma região
+    tabela: gcp_vpc_subnets
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome, único na região
+        fonte: { nome: api-rest, campo: "Subnetwork.name" }
+      - nome: regiao
+        tipo: texto
+        obrigatorio: true
+        descricao: Região da subnet
+        fonte: { nome: api-rest, campo: "Subnetwork.region" }
+      - nome: prefixo
+        tipo: texto
+        obrigatorio: true
+        descricao: Bloco principal, em CIDR. Só pode crescer
+        fonte: { nome: api-rest, campo: "Subnetwork.ipCidrRange" }
+      - nome: prefixos_secundarios
+        tipo: lista
+        obrigatorio: false
+        descricao: Blocos com nome, usados por pods e serviços do GKE
+        fonte: { nome: api-rest, campo: "Subnetwork.secondaryIpRanges" }
+      - nome: acesso_privado_google
+        tipo: booleano
+        obrigatorio: false
+        descricao: Alcança as APIs do Google sem IP externo
+        fonte: { nome: api-rest, campo: "Subnetwork.privateIpGoogleAccess" }
+      - nome: finalidade
+        tipo: texto
+        obrigatorio: false
+        descricao: Uso comum ou reservado, como proxy de balanceador
+        fonte: { nome: api-rest, campo: "Subnetwork.purpose" }
+      - nome: log_de_fluxo
+        tipo: objeto
+        obrigatorio: false
+        descricao: Se grava log e com que amostragem
+        fonte: { nome: api-rest, campo: "Subnetwork.logConfig" }
+    drift:
+      comparar: [prefixo, prefixos_secundarios, acesso_privado_google, finalidade, log_de_fluxo]
+  - nome: regra_de_firewall
+    descricao: Regra de acesso da VPC
+    tabela: gcp_vpc_regras_de_firewall
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome, único no projeto
+        fonte: { nome: api-rest, campo: "Firewall.name" }
+      - nome: direcao
+        tipo: texto
+        obrigatorio: true
+        descricao: INGRESS ou EGRESS
+        fonte: { nome: api-rest, campo: "Firewall.direction" }
+      - nome: prioridade
+        tipo: numero
+        obrigatorio: true
+        descricao: De 0 a 65535. O menor número vale primeiro
+        fonte: { nome: api-rest, campo: "Firewall.priority" }
+      - nome: permite
+        tipo: lista
+        obrigatorio: false
+        descricao: Protocolos e portas liberados
+        fonte: { nome: api-rest, campo: "Firewall.allowed" }
+      - nome: bloqueia
+        tipo: lista
+        obrigatorio: false
+        descricao: Protocolos e portas bloqueados
+        fonte: { nome: api-rest, campo: "Firewall.denied" }
+      - nome: origens
+        tipo: lista
+        obrigatorio: false
+        descricao: Blocos de origem, na entrada
+        fonte: { nome: api-rest, campo: "Firewall.sourceRanges" }
+      - nome: destinos
+        tipo: lista
+        obrigatorio: false
+        descricao: Blocos de destino, na saída
+        fonte: { nome: api-rest, campo: "Firewall.destinationRanges" }
+      - nome: tags_alvo
+        tipo: lista
+        obrigatorio: false
+        descricao: Tags de rede das máquinas atingidas. Vazio atinge todas
+        fonte: { nome: api-rest, campo: "Firewall.targetTags" }
+      - nome: contas_alvo
+        tipo: lista
+        obrigatorio: false
+        descricao: Service accounts das máquinas atingidas
+        fonte: { nome: api-rest, campo: "Firewall.targetServiceAccounts" }
+      - nome: desligada
+        tipo: booleano
+        obrigatorio: false
+        descricao: Regra existe e não é aplicada
+        fonte: { nome: api-rest, campo: "Firewall.disabled" }
+      - nome: log
+        tipo: objeto
+        obrigatorio: false
+        descricao: Se grava log dos acessos
+        fonte: { nome: api-rest, campo: "Firewall.logConfig" }
+    drift:
+      comparar: [direcao, prioridade, permite, bloqueia, origens, destinos, tags_alvo, contas_alvo, desligada, log]
+  - nome: rota
+    descricao: Rota estática da VPC. As dinâmicas vêm do Cloud Router
+    tabela: gcp_vpc_rotas
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome, único no projeto
+        fonte: { nome: api-rest, campo: "Route.name" }
+      - nome: destino
+        tipo: texto
+        obrigatorio: true
+        descricao: Bloco de destino, em CIDR
+        fonte: { nome: api-rest, campo: "Route.destRange" }
+      - nome: prioridade
+        tipo: numero
+        obrigatorio: true
+        descricao: O menor número vale primeiro
+        fonte: { nome: api-rest, campo: "Route.priority" }
+      - nome: proximo_ip
+        tipo: texto
+        obrigatorio: false
+        descricao: Próximo salto por IP
+        fonte: { nome: api-rest, campo: "Route.nextHopIp" }
+      - nome: proximo_gateway
+        tipo: texto
+        obrigatorio: false
+        descricao: Próximo salto pelo gateway de internet
+        fonte: { nome: api-rest, campo: "Route.nextHopGateway" }
+      - nome: proximo_tunel
+        tipo: referencia
+        obrigatorio: false
+        descricao: Túnel da tecnologia cloud-vpn
+        fonte: { nome: api-rest, campo: "Route.nextHopVpnTunnel" }
+      - nome: proximo_balanceador
+        tipo: referencia
+        obrigatorio: false
+        descricao: Balanceador interno da tecnologia cloud-load-balancing
+        fonte: { nome: api-rest, campo: "Route.nextHopIlb" }
+      - nome: tags
+        tipo: lista
+        obrigatorio: false
+        descricao: Tags de rede das máquinas que usam a rota
+        fonte: { nome: api-rest, campo: "Route.tags" }
+      - nome: tipo
+        tipo: texto
+        obrigatorio: false
+        descricao: STATIC, BGP, SUBNET ou TRANSIT. Só a STATIC é configurada por pessoas
+        fonte: { nome: api-rest, campo: "Route.routeType" }
+    drift:
+      comparar: [destino, prioridade, proximo_ip, proximo_gateway, proximo_tunel, proximo_balanceador, tags]
+  - nome: peering
+    descricao: Ligação com outra VPC. Cada lado cria o seu
+    tabela: gcp_vpc_peerings
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro da VPC
+        fonte: { nome: api-rest, campo: "NetworkPeering.name" }
+      - nome: vpc_remota
+        tipo: referencia
+        obrigatorio: true
+        descricao: Outra VPC, desta tecnologia ou de outra organização
+        fonte: { nome: api-rest, campo: "NetworkPeering.network" }
+      - nome: exporta_rotas
+        tipo: booleano
+        obrigatorio: false
+        descricao: Envia rotas próprias para o outro lado
+        fonte: { nome: api-rest, campo: "NetworkPeering.exportCustomRoutes" }
+      - nome: importa_rotas
+        tipo: booleano
+        obrigatorio: false
+        descricao: Aceita rotas do outro lado
+        fonte: { nome: api-rest, campo: "NetworkPeering.importCustomRoutes" }
+      - nome: estado
+        tipo: texto
+        obrigatorio: false
+        descricao: ACTIVE quando os dois lados existem. Calculado pela plataforma
+        fonte: { nome: api-rest, campo: "NetworkPeering.state" }
+    drift:
+      comparar: [vpc_remota, exporta_rotas, importa_rotas]
+
+sub_recursos_pendentes: []
+
+capacidades:
+  - nome: criar-vpc
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Ter uma rede nova"
+    tipo: criacao
+    fonte: { nome: api-rest, referencia: "Método networks.insert" }
+  - nome: remover-vpc
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Eliminar uma rede sem uso"
+    tipo: remocao
+    fonte: { nome: api-rest, referencia: "Método networks.delete" }
+  - nome: ajustar-vpc
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Mudar o roteamento, o MTU ou a ordem do firewall"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Método networks.patch" }
+  - nome: passar-vpc-para-modo-manual
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Parar de criar subnets sozinha. Não tem volta"
+    tipo: operacao
+    fonte: { nome: api-rest, referencia: "Método networks.switchToCustomMode" }
+  - nome: criar-subnet
+    status: em_construcao   # INFERIDO INF-GCP-03
+    intencao: "Separar endereços da rede em uma região"
+    tipo: criacao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Método subnetworks.insert" }
+  - nome: ampliar-subnet
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Ter mais endereços na subnet. Não dá para diminuir depois"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Método subnetworks.expandIpCidrRange" }
+  - nome: ajustar-subnet
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Mudar blocos secundários, log de fluxo ou acesso privado"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Métodos subnetworks.patch e setPrivateIpGoogleAccess" }
+  - nome: remover-subnet
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Devolver uma subnet sem uso"
+    tipo: remocao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Método subnetworks.delete" }
+  - nome: criar-regra-de-firewall
+    status: em_construcao   # INFERIDO INF-GCP-03
+    intencao: "Liberar ou bloquear um acesso"
+    tipo: criacao
+    sub_recursos: [regra_de_firewall]
+    fonte: { nome: api-rest, referencia: "Método firewalls.insert" }
+  - nome: ajustar-regra-de-firewall
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Mudar um acesso que já tem regra"
+    tipo: alteracao
+    sub_recursos: [regra_de_firewall]
+    fonte: { nome: api-rest, referencia: "Métodos firewalls.patch e update" }
+  - nome: remover-regra-de-firewall
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Desfazer uma liberação ou um bloqueio"
+    tipo: remocao
+    sub_recursos: [regra_de_firewall]
+    fonte: { nome: api-rest, referencia: "Método firewalls.delete" }
+  - nome: consultar-regras-em-vigor
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Saber que regras valem na rede, somando as da organização"
+    tipo: consulta
+    sub_recursos: [regra_de_firewall]
+    fonte: { nome: api-rest, referencia: "Método networks.getEffectiveFirewalls" }
+  - nome: criar-rota
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Mandar um destino por outro caminho"
+    tipo: criacao
+    sub_recursos: [rota]
+    fonte: { nome: api-rest, referencia: "Método routes.insert" }
+  - nome: remover-rota
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Desfazer um caminho próprio"
+    tipo: remocao
+    sub_recursos: [rota]
+    fonte: { nome: api-rest, referencia: "Método routes.delete" }
+  - nome: criar-peering
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Ligar duas redes"
+    tipo: criacao
+    sub_recursos: [peering]
+    fonte: { nome: api-rest, referencia: "Método networks.addPeering" }
+  - nome: ajustar-peering
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Mudar as rotas trocadas entre duas redes"
+    tipo: alteracao
+    sub_recursos: [peering]
+    fonte: { nome: api-rest, referencia: "Método networks.updatePeering" }
+  - nome: remover-peering
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Desligar duas redes"
+    tipo: remocao
+    sub_recursos: [peering]
+    fonte: { nome: api-rest, referencia: "Métodos networks.removePeering, requestRemovePeering e cancelRequestRemovePeering" }
+  - nome: consultar-rotas-do-peering
+    status: planejada   # INFERIDO INF-GCP-02
+    intencao: "Saber que rotas vêm do outro lado"
+    tipo: consulta
+    sub_recursos: [peering]
+    fonte: { nome: api-rest, referencia: "Método networks.listPeeringRoutes" }
+
+fora_da_lista:
+  - { item: "Métodos get, list, aggregatedList e listUsable", motivo: "São do discovery" }
+  - { item: "Métodos getIamPolicy, setIamPolicy e testIamPermissions", motivo: "Permissões são do time dono de iam" }
+  - { item: "Alterar rota", motivo: "A API não altera rota: é remover e criar" }
+  - { item: "Rotas BGP, SUBNET e TRANSIT", motivo: "Aprendidas ou criadas pela plataforma; entram no banco com origem aprendido" }
+  - { item: "Listas internas de máquinas ligadas à subnet", motivo: "De outro time (compute-engine)" }
+
+proibido:
+  - Criar VPC no modo automático, que ocupa um bloco fixo em cada região.
+  - Criar regra de entrada com origem 0.0.0.0/0 sem que a segurança tenha aprovado.
+  - Criar subnet com endereço que se sobrepõe a outra rede ligada a ela.
+  - Remover ou alterar itens que não estão no pedido.

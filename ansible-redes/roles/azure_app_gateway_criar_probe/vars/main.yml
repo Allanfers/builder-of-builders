@@ -1,0 +1,13 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_criar_probe_entradas:
+  gateway: "{{ azure_app_gateway_criar_probe_gateway }}"
+  configuracao_http: "{{ azure_app_gateway_criar_probe_configuracao_http }}"
+  caminho: "{{ azure_app_gateway_criar_probe_caminho }}"
+  host_da_checagem: "{{ azure_app_gateway_criar_probe_host_da_checagem }}"
+  intervalo: "{{ azure_app_gateway_criar_probe_intervalo }}"
+  tempo_limite: "{{ azure_app_gateway_criar_probe_tempo_limite }}"
+  limite_de_falhas: "{{ azure_app_gateway_criar_probe_limite_de_falhas }}"
+azure_app_gateway_criar_probe_formatos:
+  caminho: '^/[A-Za-z0-9/._~%?=&-]*$'
+  host_da_checagem: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'

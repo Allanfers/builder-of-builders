@@ -1,0 +1,79 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: criar-subnet
+dominio: gcp
+tecnologia: vpc
+sub_recursos: [subnet]
+status: rascunho
+descricao: Cria uma subnet em uma região de uma VPC que já existe.
+
+entradas:
+  - nome: vpc
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da VPC, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: nome
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da subnet, no padrão do domínio
+    fonte: solicitante
+    formato: '^snet-[a-z0-9]+-(prd|hml|dev|tst)-(sae1|use1)$'   # INFERIDO INF-GCP-14
+  - nome: regiao
+    tipo: texto
+    obrigatoria: true
+    descricao: Região da GCP
+    fonte: solicitante
+    formato: '^(southamerica-east1|us-east1)$'   # INFERIDO INF-GCP-18
+  - nome: prefixo
+    tipo: texto
+    obrigatoria: true
+    descricao: Bloco principal em CIDR, como 10.40.0.0/24
+    fonte: solicitante
+    formato: '^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)/([89]|[12]\d)$'
+  - nome: acesso_privado_google
+    tipo: booleano
+    obrigatoria: false
+    descricao: Alcançar as APIs do Google sem IP externo. Vazio usa sim
+    fonte: solicitante
+
+saidas:
+  - Subnet criada, com o caminho do recurso
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - A VPC existe e está no modo manual.
+  - Não há subnet com o mesmo nome na região e outro bloco.
+  - O bloco não se sobrepõe a outra subnet da VPC nem às VPCs ligadas por peering.
+
+execucao:
+  role: gcp_vpc_criar_subnet
+  altera:
+    - Uma subnet nova
+  nao_altera:
+    - A VPC e as outras subnets
+    - Regras de firewall e rotas criadas por pessoas
+  permissoes:
+    - compute.networks.get
+    - compute.networks.updatePolicy
+    - compute.subnetworks.list
+    - compute.subnetworks.get
+    - compute.subnetworks.create
+    - compute.subnetworks.delete
+  aprovacao: humana
+
+conferencia_final:
+  - A subnet existe na região, com o bloco pedido.
+  - As outras subnets continuam iguais.
+
+rollback:
+  guardar_antes: Lista de subnets da VPC, com data e hora
+  como: Remover só a subnet criada, depois de confirmar que nenhum recurso foi ligado a ela.
+  conferir: A subnet não existe mais e o restante continua igual
+
+testes:
+  ambiente: VPC separada, só para testes, em um projeto de teste
+  caminho_feliz: Criar uma subnet /24 em southamerica-east1
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir um bloco já usado e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar a VPC com a cópia anterior

@@ -1,0 +1,18 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Muda a capacidade mínima e máxima do gateway.'
+    options:
+      azure_app_gateway_ajustar_escala_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_ajustar_escala_minimo:
+        type: int
+        required: true
+        description: 'Capacidade mínima, de 0 a 125'
+      azure_app_gateway_ajustar_escala_maximo:
+        type: int
+        required: true
+        description: 'Capacidade máxima, de 2 a 125'

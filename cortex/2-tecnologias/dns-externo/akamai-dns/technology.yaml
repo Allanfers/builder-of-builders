@@ -1,0 +1,187 @@
+versao_definicoes: "0.9"
+camada: 2
+nome: akamai-dns
+dominio: dns-externo
+status: rascunho
+dono: squad-dns   # INFERIDO INF-EDNS-01
+descricao: Zonas de DNS autoritativo no Akamai Edge DNS.
+fornecedor: akamai
+identificacao: Nome da zona em minúsculas, com o prefixo akamai/. No conjunto de registros, akamai/<zona>/<nome>/<tipo>
+integracao:
+  opcao: api_por_role   # INFERIDO INF-DNS-15
+  ferramenta: Edge DNS API v2, com autenticação EdgeGrid
+  motivo: Não achei collection oficial da Akamai. Pela regra A11, a API por role vem antes do Terraform
+ciclo_de_mudanca: efeito_imediato
+plataforma:
+  identidade: "Cliente de API EdgeGrid da automação; ver 1-dominios/fornecedores/akamai.yaml"   # INFERIDO INF-AKA-04
+  hierarquia: [conta, contrato, grupo]
+  naming:
+    zona: '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$'   # INFERIDO INF-DNS-16
+  tags_obrigatorias: []   # a plataforma não tem tags
+  discovery: Edge DNS API, operações get de zonas e registros
+  ferramenta: Edge DNS API v2 por role
+
+modelo:
+  tabela: dns_externo_akamai_zonas
+  campos_proprios:
+    - nome: nome
+      tipo: texto
+      obrigatorio: true
+      descricao: Nome da zona
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > zone" }
+    - nome: tipo
+      tipo: texto
+      obrigatorio: true
+      descricao: PRIMARY, SECONDARY ou ALIAS
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > type" }
+    - nome: servidores_primarios
+      tipo: lista
+      obrigatorio: false
+      descricao: De onde a zona SECONDARY copia. Pode ser um servidor da tecnologia bind
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > masters" }
+    - nome: zona_alvo
+      tipo: texto
+      obrigatorio: false
+      descricao: Zona copiada, quando ALIAS
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > target" }
+    - nome: dnssec
+      tipo: booleano
+      obrigatorio: false
+      descricao: Se a Akamai assina a zona
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > signAndServe" }
+    - nome: algoritmo_dnssec
+      tipo: texto
+      obrigatorio: false
+      descricao: Algoritmo da assinatura
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > signAndServeAlgorithm" }
+    - nome: chave_tsig
+      tipo: texto
+      obrigatorio: false
+      descricao: Nome da chave usada na cópia, nunca o segredo
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > tsigKey.name" }
+    - nome: comentario
+      tipo: texto
+      obrigatorio: false
+      descricao: Texto livre
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > comment" }
+    - nome: estado
+      tipo: texto
+      obrigatorio: true
+      descricao: Situação da zona. Calculado pela plataforma
+      fonte: { nome: edge-dns-api, campo: "GET /zones/{zone} > activationState" }
+  drift:
+    comparar: [tipo, servidores_primarios, zona_alvo, dnssec, algoritmo_dnssec, chave_tsig]
+
+sub_recursos:
+  - nome: conjunto_de_registros
+    descricao: Registros de mesmo nome e tipo, gravados juntos
+    tabela: dns_externo_akamai_conjuntos_de_registros
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome completo
+        fonte: { nome: edge-dns-api, campo: "GET /zones/{zone}/recordsets > recordsets[].name" }
+      - nome: tipo
+        tipo: texto
+        obrigatorio: true
+        descricao: A, AAAA, AKAMAICDN, CNAME, MX, TXT e outros
+        fonte: { nome: edge-dns-api, campo: "GET /zones/{zone}/recordsets > recordsets[].type" }
+      - nome: ttl
+        tipo: numero
+        obrigatorio: true
+        descricao: Segundos em cache
+        fonte: { nome: edge-dns-api, campo: "GET /zones/{zone}/recordsets > recordsets[].ttl" }
+      - nome: valores
+        tipo: lista
+        obrigatorio: true
+        descricao: Valores, no formato do tipo
+        fonte: { nome: edge-dns-api, campo: "GET /zones/{zone}/recordsets > recordsets[].rdata" }
+    drift:
+      comparar: [ttl, valores]
+
+sub_recursos_pendentes:
+  - { nome: chave_tsig, na_api: "/keys e /zones/{zone}/key", decisao: nao_modelar, motivo: "Guarda segredo; aqui só o nome da chave interessa" }   # INFERIDO INF-EDNS-04
+  - { nome: versao_da_zona, na_api: "/zones/{zone}/versions", decisao: nao_modelar, motivo: "É histórico; a volta usa a cópia guardada pela automação" }   # INFERIDO INF-EDNS-05
+
+capacidades:
+  - nome: criar-zona
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Passar a responder por um domínio novo"
+    tipo: criacao
+    fonte: { nome: edge-dns-api, referencia: "Operação post-zone" }
+  - nome: remover-zona
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Deixar de responder por um domínio"
+    tipo: remocao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: edge-dns-api, referencia: "Operação post-zones-delete-requests" }
+  - nome: ajustar-zona
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Mudar o tipo, o servidor primário ou o comentário da zona"
+    tipo: alteracao
+    fonte: { nome: edge-dns-api, referencia: "Operações put-zone e post-zones-convert-requests" }
+  - nome: ligar-ou-desligar-dnssec
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Assinar as respostas da zona"
+    tipo: alteracao
+    fonte: { nome: edge-dns-api, referencia: "Operação put-zone, campo signAndServe" }
+  - nome: trocar-chave-de-transferencia
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Usar outra chave na cópia da zona"
+    tipo: alteracao
+    fonte: { nome: edge-dns-api, referencia: "Operação put-zones-zone-key" }
+  - nome: criar-registro
+    status: em_construcao   # INFERIDO INF-EDNS-03
+    intencao: "Fazer um nome novo responder"
+    tipo: criacao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: edge-dns-api, referencia: "Operação post-zones-zone-names-name-types-type" }
+  - nome: alterar-registro
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Mudar para onde um nome aponta"
+    tipo: alteracao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: edge-dns-api, referencia: "Operação put-zones-zone-names-name-types-type" }
+  - nome: remover-registro
+    status: em_construcao   # INFERIDO INF-EDNS-03
+    intencao: "Fazer um nome parar de responder"
+    tipo: remocao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: edge-dns-api, referencia: "Operação delete-zone-name-type" }
+  - nome: apontar-nome-para-cdn
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Fazer um nome, inclusive a raiz da zona, ir para a CDN"
+    tipo: criacao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: edge-dns-api, referencia: "Tipo de registro AKAMAICDN" }
+  - nome: alterar-varios-registros
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Publicar várias mudanças de uma vez"
+    tipo: alteracao
+    sub_recursos: [conjunto_de_registros]
+    fonte: { nome: edge-dns-api, referencia: "Operações de changelists" }
+  - nome: copiar-zona-agora
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Buscar a zona no servidor primário sem esperar"
+    tipo: operacao
+    fonte: { nome: edge-dns-api, referencia: "Operação put-zones-zone-schedule-immediate-transfer" }
+  - nome: consultar-propagacao
+    status: planejada   # INFERIDO INF-EDNS-02
+    intencao: "Saber se a mudança já chegou a todos os servidores"
+    tipo: consulta
+    fonte: { nome: edge-dns-api, referencia: "Operação post-zones-propagation-status" }
+
+fora_da_lista:
+  - { item: "Operações get de zonas, registros, contratos e grupos", motivo: "São do discovery" }
+  - { item: "Operações de proxies (DNS proxy)", motivo: "Outro serviço: protege um DNS de fora, não hospeda zona" }
+  - { item: "Zone file inteiro (post-zones-zone-zone-file) e troca de todos os registros (put-zones-zone-recordsets)", motivo: "Substituem a zona inteira; ver proibido" }
+  - { item: "Reativar versão antiga da zona", motivo: "Desfaz mudanças de outros; a automação volta só o que mudou" }
+  - { item: "Consultas de apoio (algoritmos, tipos, chaves DNSSEC, DS)", motivo: "Apoio às pré-checagens" }
+
+proibido:
+  - Substituir todos os registros da zona, por arquivo ou pela operação que troca a lista inteira.
+  - Remover ou alterar os registros SOA e NS da raiz da zona.
+  - Mudar registro direto em zona SECONDARY ou ALIAS, porque a origem sobrescreve.
+  - Gravar o segredo de uma chave TSIG no banco, no log ou no repositório.
+  - Remover ou alterar itens que não estão no pedido.

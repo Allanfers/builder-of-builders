@@ -1,0 +1,31 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Práticas Ansible (camada 0)
+type: object
+additionalProperties: false
+required: [versao_definicoes, status, regras]
+properties:
+  versao_definicoes: { const: "0.9" }
+  status: { enum: [rascunho, definido] }
+  regras:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, tema, regra, origem, cobranca]
+      properties:
+        id: { type: string, pattern: "^A[0-9]{2}$" }
+        tema: { enum: [estrutura, escrita, lint, versoes, integracao, seguranca] }
+        regra: { type: string, minLength: 1 }
+        origem: { enum: [habito_do_time, conversa, exemplo] }
+        limite_jinja: { type: string }
+        perfil: { type: string }
+        ordem: { type: array, minItems: 1, items: { type: string } }
+        backlog: { type: string, pattern: "^[A-Z0-9]+(-[A-Z0-9]+)+$" }
+        cobranca:
+          type: object
+          additionalProperties: false
+          required: [tipo, como]
+          properties:
+            tipo: { enum: [validador, revisao, ansible-lint, teste, pipeline] }
+            como: { type: string, minLength: 1 }

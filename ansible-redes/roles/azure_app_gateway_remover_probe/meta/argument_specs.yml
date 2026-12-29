@@ -1,0 +1,14 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Remove uma checagem própria; quem a usava volta à checagem padrão.'
+    options:
+      azure_app_gateway_remover_probe_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_remover_probe_probe:
+        type: str
+        required: true
+        description: 'Nome do probe'

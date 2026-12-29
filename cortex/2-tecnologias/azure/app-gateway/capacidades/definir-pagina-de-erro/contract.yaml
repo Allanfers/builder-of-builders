@@ -1,0 +1,72 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: definir-pagina-de-erro
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [listener]
+status: rascunho
+descricao: Mostra uma página de erro própria em uma URL publicada.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome completo já publicado, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  - nome: codigo_http
+    tipo: numero
+    obrigatoria: true
+    descricao: "Código do erro: 400, 403, 404, 405, 408, 500, 502, 503 ou 504"
+    fonte: solicitante
+  - nome: url_da_pagina
+    tipo: texto
+    obrigatoria: true
+    descricao: Endereço público da página de erro, terminado em .htm ou .html
+    fonte: solicitante
+    formato: '^https://\S+\.html?$'
+
+saidas:
+  - Página de erro ativa
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O host está publicado.
+  - O código HTTP está entre os aceitos pela plataforma.
+
+execucao:
+  role: azure_app_gateway_definir_pagina_de_erro
+  altera:
+    - A página de erro do código pedido, no listener do host
+  nao_altera:
+    - Páginas de erro de outros códigos e de outros hosts
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O listener mostra a página pedida para o código.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só os valores que esta execução alterou. Não reaplicar a cópia inteira.
+  conferir: O código volta à página de antes e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Definir a página do erro 502 e derrubar o destino de teste
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir o código 418 e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior
