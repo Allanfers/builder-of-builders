@@ -50,7 +50,7 @@ Verificar: A skill lê o arquivo por MCP antes de escrever o role
 
 ### MO-07 Córtex: ponto de entrada único
 
-Em rascunho · Prioridade alta · Origem: Conversa
+Em revisão · Prioridade alta · Origem: Conversa
 
 O dev clona só o córtex e começa os prompts por ele. A IA busca os outros repositórios e sistemas por MCP, quando precisa.
 
