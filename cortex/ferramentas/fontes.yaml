@@ -1,0 +1,15 @@
+# De onde baixar a especificação de cada tecnologia, para conferir_fontes.py.
+# O commit fica fixado: a conferência dá o mesmo resultado até alguém atualizar esta lista.
+tecnologias:
+  azure/app-gateway:
+    fonte: api-rest
+    endereco: https://raw.githubusercontent.com/Azure/azure-rest-api-specs/9914254131da41caffcbadbf561dd1d1cf9495a2/specification/network/resource-manager/Microsoft.Network/Network/stable/2026-07-01/applicationGateway.json
+    raiz: ApplicationGateway
+  azure/vnet:
+    fonte: api-rest
+    endereco: https://raw.githubusercontent.com/Azure/azure-rest-api-specs/9914254131da41caffcbadbf561dd1d1cf9495a2/specification/network/resource-manager/Microsoft.Network/Network/stable/2026-07-01/virtualNetwork.json
+    raiz: VirtualNetwork
+  azure/azure-dns:
+    fonte: api-rest
+    endereco: https://raw.githubusercontent.com/Azure/azure-rest-api-specs/9914254131da41caffcbadbf561dd1d1cf9495a2/specification/dns/resource-manager/Microsoft.Network/Dns/stable/2018-05-01/dns.json
+    raiz: Zone
