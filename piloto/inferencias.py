@@ -39,6 +39,8 @@ def marcas(raiz):
         for n, linha in enumerate(texto.splitlines(), 1):
             for m in MARCA.finditer(linha):
                 achadas[m[1]].append((nome, n, linha))
+            if len(re.findall(rf"INFERIDO {CODIGO}", linha)) != len(MARCA.findall(linha)):
+                sys.exit(f"{nome}:{n}: marca fora do formato, e aplicar não a acharia")
     return achadas
 
 
