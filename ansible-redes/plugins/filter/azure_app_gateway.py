@@ -37,9 +37,9 @@ CALCULADOS = {"etag", "provisioningState", "resourceGuid", "operationalState", "
               "privateEndpointConnections"}
 # O redirecionamento lista quem o usa; quem manda é a referência na regra.
 REFERENCIAS_INVERSAS = {"requestRoutingRules", "urlPathMaps", "pathRules"}
-# INFERIDO INF-ANS-10 INF-ANS-11: valores que o contrato não pede e a API precisa.
-PROTOCOLO_DO_DESTINO = "Http"
-TEMPO_LIMITE_PADRAO = 30
+# Valores que o contrato não pede e a API precisa.
+PROTOCOLO_DO_DESTINO = "Http"   # INFERIDO INF-ANS-10
+TEMPO_LIMITE_PADRAO = 30   # INFERIDO INF-ANS-11
 CODIGOS_DE_ERRO = (400, 403, 404, 405, 408, 500, 502, 503, 504)
 MAX_ESCALA = 125
 HOST = re.compile(r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$", re.I)
@@ -607,8 +607,9 @@ def criar_probe(g):
     e = g.e
     g.livre(1)
     cfg = g.acha("configuracao_http", e["configuracao_http"])
-    # INFERIDO INF-ANS-12: valores usados quando a pessoa não informa
-    props = {"protocol": "Http", "host": e["host_da_checagem"], "interval": 30, "timeout": 30, "unhealthyThreshold": 3, **_valores_probe(e)}
+    # Valores usados quando a pessoa não informa
+    padrao = {"interval": 30, "timeout": 30, "unhealthyThreshold": 3}   # INFERIDO INF-ANS-12
+    props = {"protocol": "Http", "host": e["host_da_checagem"], **padrao, **_valores_probe(e)}
     if cfg:
         props["protocol"] = cfg["properties"]["protocol"]
     atual = g.acha("probe", _nome_ref((cfg or {}).get("properties", {}).get("probe")))

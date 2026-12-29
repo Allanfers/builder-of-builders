@@ -28,7 +28,7 @@ create trigger azure_app_gateway_historico after insert or update or delete on a
   for each row execute function gravar_historico();
 comment on table azure_app_gateway is 'Balanceador de aplicação da Azure, com roteamento por host e caminho.';
 comment on column azure_app_gateway.nome is 'Nome do gateway. Fonte: api-rest name';
-comment on column azure_app_gateway.sku is 'Modelo contratado. Fonte: api-rest properties.sku';
+comment on column azure_app_gateway.sku is 'Modelo contratado. Fonte: api-rest properties.sku.name';
 comment on column azure_app_gateway.localizacao is 'Região da Azure. Fonte: api-rest location';
 comment on column azure_app_gateway.zonas is 'Zonas de disponibilidade. Só podem ser escolhidas na criação. Fonte: api-rest zones';
 comment on column azure_app_gateway.tags is 'Tags do recurso. Fonte: api-rest tags';

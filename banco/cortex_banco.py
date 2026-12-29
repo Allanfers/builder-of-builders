@@ -20,7 +20,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 CORTEX = AQUI.parent / "cortex"
 DSN = os.environ.get("CORTEX_DSN", "host=127.0.0.1 port=55432 dbname=cortex user=cortex")
 TIPOS = {"texto": "text", "numero": "bigint", "booleano": "boolean", "data_hora": "timestamptz",
-         "lista": "jsonb", "objeto": "jsonb", "referencia": "text"}
+         "lista": "jsonb", "objeto": "jsonb", "referencia": "text", "escolha": "text"}
 LEITOR = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
@@ -39,8 +39,7 @@ def texto_sql(t):
 
 # DDL ------------------------------------------------------------------------
 def coluna_base(c):
-    # Com `valores`, o campo guarda uma das opções, e não uma lista delas
-    linha = f"  {c['nome']} {'text' if 'valores' in c else TIPOS[c['tipo']]} not null"
+    linha = f"  {c['nome']} {TIPOS[c['tipo']]} not null"
     if c["nome"] == "id_recurso":
         linha += " primary key"
     if "valores" in c:
@@ -119,8 +118,6 @@ def extrair(no, caminho):
 def valor(campo, bruto):
     if campo["tipo"] == "referencia":
         return bruto.get("id") if isinstance(bruto, dict) else bruto
-    if campo["tipo"] == "texto" and isinstance(bruto, dict):
-        return bruto.get("name")   # sku é objeto na API e texto no modelo
     return bruto
 
 

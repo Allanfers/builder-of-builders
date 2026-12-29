@@ -2,7 +2,7 @@
 azure_app_gateway_comum_versao_api: "2026-07-01"
 azure_app_gateway_comum_transporte: azure
 azure_app_gateway_comum_endereco_simulador: ""
-azure_app_gateway_comum_pasta_registro: "{{ playbook_dir }}/../.registro"   # INFERIDO INF-ANS-07
+azure_app_gateway_comum_pasta_registro: "{{ playbook_dir }}/../.registro"   # INFERIDO INF-ANS-24
 azure_app_gateway_comum_espera_tentativas: 60
 azure_app_gateway_comum_espera_segundos: 20
 azure_app_gateway_comum_tags_obrigatorias: []
