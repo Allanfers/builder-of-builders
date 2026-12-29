@@ -2,21 +2,30 @@
 
 A IA percorreu as quatro camadas do córtex e preencheu tudo, como se o time tivesse respondido cada lacuna. **Os dados são fictícios. Esta branch não deve ir para a `main`.**
 
-## Como comparar com os dados reais
+## Como preencher os dados reais
 
-Toda linha preenchida por suposição termina com `INFERIDO` e um código, como `INF-DOM-01`. Cada código tem uma entrada em [inferencias.yaml](inferencias.yaml), com a pergunta, quem responde, o valor anterior, o valor fictício e o campo `valor_real`, vazio.
+Abra [dados-a-preencher.xlsx](dados-a-preencher.xlsx) e comece pela aba **Dados fictícios**. Cada linha traz a pergunta, o que a IA preencheu, onde, o motivo, a referência e a coluna amarela **VALOR REAL**, que é a única a preencher. Escreva `ok` para confirmar.
+
+Depois peça à IA: "distribua as respostas da planilha do piloto".
+
+**O repositório é público.** Torne-o privado antes de enviar ao GitHub a planilha preenchida ou os arquivos já trocados.
+
+### Como a IA distribui
+
+Toda linha preenchida por suposição termina com `INFERIDO` e um código. A troca acha o lugar pelo código, então tanto faz se a linha mudou de número.
 
 ```bash
 P=ansible-redes/.venv/bin/python
-$P piloto/inferencias.py listar --categoria dado_ficticio      # o que foi inventado, com arquivo e linha
-$P piloto/inferencias.py listar --responde "governança"        # só as perguntas de um time
-$P piloto/inferencias.py aplicar                               # mostra o que mudaria
-$P piloto/inferencias.py aplicar --gravar                      # troca e tira a marca
+$P piloto/planilha.py importar              # leva as respostas para inferencias.yaml
+$P piloto/inferencias.py aplicar            # mostra o que mudaria
+$P piloto/inferencias.py aplicar --gravar   # troca e tira a marca
 ```
 
-1. Preencha `valor_real` em `inferencias.yaml`. Repita o valor fictício para confirmar que ele está certo.
-2. Rode `aplicar`, confira e rode com `--gravar`. O que ele não consegue trocar sozinho aparece como "Confira à mão".
-3. Rode `cortex/ferramentas/validar.py`, `ansible-redes/ferramentas/gerar_role.py --cortex cortex` e `banco/cortex_banco.py ddl`, porque roles e tabelas saem das definições.
+1. `importar` lista como "Adaptar antes de aplicar" o que não é troca direta, como um padrão de nome que vira expressão regular. A IA escreve o trecho final em `valor_real`, no `inferencias.yaml`, ou edita o arquivo. Resposta que muda uma decisão, como "não é nossa", é editada à mão.
+2. INF-CON-05 e INF-GCP-18 saem das respostas de INF-CON-04 e INF-GCP-16.
+3. `aplicar` lista como "Confira à mão" o que ele não troca sozinho.
+4. Rode `cortex/ferramentas/validar.py`, `ansible-redes/ferramentas/gerar_role.py --cortex cortex` e `banco/cortex_banco.py ddl`, porque roles e tabelas saem das definições.
+5. Rode `planilha.py gerar` se o registro mudar. As respostas já escritas são mantidas.
 
 | Categoria | Quantas | O que fazer |
 |---|---|---|

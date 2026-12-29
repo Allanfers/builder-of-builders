@@ -7,6 +7,7 @@
 # referencia: de onde tirei. exemplo: como responder. converter: true quando a resposta precisa ser adaptada
 #            pela IA antes de entrar no arquivo, como um padrão de nome que vira expressão regular.
 # A planilha dados-a-preencher.xlsx é gerada deste arquivo.
+# leitura: o valor fictício em linguagem simples, quando o trecho do arquivo é um código.
 inferencias:
 - id: INF-DOM-01
   categoria: dado_ficticio
@@ -332,6 +333,7 @@ inferencias:
   referencia: Nenhuma. Formato comum de nome de domínio
   exemplo: empresa.com.br, ou diga a regra das zonas
   converter: true
+  leitura: Qualquer nome de domínio válido
 - id: INF-DOM-09
   categoria: dado_ficticio
   pergunta: Qual é o padrão de nome para virtual_network?
@@ -608,6 +610,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-02
   categoria: decisao_simulada
   pergunta: O time quer construir adicionar-rota-por-caminho?
@@ -620,6 +623,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-03
   categoria: decisao_simulada
   pergunta: O time quer construir remover-rota-por-caminho?
@@ -632,6 +636,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-04
   categoria: decisao_simulada
   pergunta: O time quer construir redirecionar-url?
@@ -644,6 +649,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-05
   categoria: decisao_simulada
   pergunta: O time quer construir reescrever-requisicao?
@@ -656,6 +662,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-06
   categoria: decisao_simulada
   pergunta: O time quer construir definir-pagina-de-erro?
@@ -668,6 +675,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-07
   categoria: decisao_simulada
   pergunta: O time quer construir adicionar-servidor?
@@ -680,6 +688,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-08
   categoria: decisao_simulada
   pergunta: O time quer construir retirar-servidor?
@@ -692,6 +701,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-09
   categoria: decisao_simulada
   pergunta: O time quer construir ajustar-comunicacao-com-destino?
@@ -704,6 +714,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-10
   categoria: decisao_simulada
   pergunta: O time quer construir consultar-saude-dos-destinos?
@@ -716,6 +727,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-11
   categoria: decisao_simulada
   pergunta: O time quer construir ajustar-probe?
@@ -728,6 +740,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-12
   categoria: decisao_simulada
   pergunta: O time quer construir ajustar-politica-tls?
@@ -740,6 +753,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-13
   categoria: decisao_simulada
   pergunta: O time quer construir associar-politica-de-waf?
@@ -752,6 +766,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-14
   categoria: decisao_simulada
   pergunta: O time quer construir ajustar-escala?
@@ -764,6 +779,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-15
   categoria: decisao_simulada
   pergunta: O time quer construir atualizar-tags?
@@ -776,6 +792,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-16
   categoria: decisao_simulada
   pergunta: O time quer construir criar-gateway?
@@ -788,6 +805,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-17
   categoria: decisao_simulada
   pergunta: O time quer construir remover-gateway?
@@ -800,6 +818,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-CAP-18
   categoria: decisao_simulada
   pergunta: O time quer construir ligar-ou-desligar-gateway?
@@ -812,6 +831,7 @@ inferencias:
   referencia: Lista em cortex/2-tecnologias/azure/app-gateway/technology.yaml. A confirmação é suposição minha
   exemplo: sim ou não
   converter: true
+  leitura: Sim, em construção
 - id: INF-AGW-02
   categoria: decisao_simulada
   pergunta: O cluster AKS é de outro time?
@@ -908,6 +928,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, planejadas
 - id: INF-VNET-03
   categoria: decisao_simulada
   pergunta: Estas são as primeiras capacidades de VNet a construir?
@@ -920,6 +941,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, em construção
 - id: INF-ADNS-01
   categoria: dado_ficticio
   pergunta: Quem é o dono de Azure DNS?
@@ -944,6 +966,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, planejadas
 - id: INF-ADNS-03
   categoria: decisao_simulada
   pergunta: Estas são as primeiras capacidades de Azure DNS a construir?
@@ -956,6 +979,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, em construção
 - id: INF-ADNS-04
   categoria: decisao_simulada
   pergunta: As zonas usam ou vão usar DNSSEC?
@@ -1316,6 +1340,7 @@ inferencias:
   referencia: Nenhuma. Lista de conhecimento geral, espelhando a Azure
   exemplo: sim ou não, e por quê
   converter: true
+  leitura: Sim, as nove, como planejada
 - id: INF-GCP-12
   categoria: dado_ficticio
   pergunta: Quem é dono do que ficou fora do domínio GCP?
@@ -1328,6 +1353,7 @@ inferencias:
   referencia: Nenhuma. Copiei a divisão que supus na Azure
   exemplo: 'Se for um time só: time-seguranca. Se forem vários: cloud-armor = X; firewall da organização = Y; iam = Z'
   converter: true
+  leitura: tribo-seguranca, para cloud-armor, firewall da organização e iam
 - id: INF-GCP-13
   categoria: dado_ficticio
   pergunta: Qual é a identidade da automação na GCP?
@@ -1340,6 +1366,7 @@ inferencias:
   referencia: Nenhuma. Nome inventado
   exemplo: Nome da service account, papel e projeto. Nunca a chave
   converter: true
+  leitura: Service account sa-cortex-automacao, papel compute.networkAdmin só no projeto de teste
 - id: INF-GCP-14
   categoria: dado_ficticio
   pergunta: Qual é o padrão de nomes na GCP?
@@ -1352,6 +1379,7 @@ inferencias:
   referencia: 'Limite de caracteres: API oficial do Compute Engine: https://compute.googleapis.com/$discovery/rest?version=v1. O padrão em si é invenção minha'
   exemplo: vpc-<sistema>-<ambiente>; snet-<sistema>-<ambiente>-<região>; fw-<sistema>-<ambiente>-<in ou out>-<nome>
   converter: true
+  leitura: 'vpc-<sistema>-<ambiente>; snet-<sistema>-<ambiente>-<região>; fw-<sistema>-<ambiente>-<in ou out>-<nome>. Ambientes: prd, hml, dev, tst'
 - id: INF-GCP-15
   categoria: dado_ficticio
   pergunta: Quais labels são obrigatórios?
@@ -1412,6 +1440,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, planejadas
 - id: INF-GCP-03
   categoria: decisao_simulada
   pergunta: Estas são as primeiras capacidades de VPC a construir?
@@ -1424,6 +1453,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, em construção
 - id: INF-GCP-18
   categoria: dado_ficticio
   pergunta: Em quais regiões da GCP se pode criar recursos?
@@ -1496,6 +1526,7 @@ inferencias:
   referencia: Regra R12 em cortex/0-base/estrutura.yaml e https://github.com/akamai/akamai-apis
   exemplo: sim ou não, e por quê
   converter: true
+  leitura: Sim, as três, como planejada
 - id: INF-CDN-12
   categoria: dado_ficticio
   pergunta: WAF e certificados da Akamai são do time de segurança?
@@ -1508,6 +1539,7 @@ inferencias:
   referencia: Nenhuma. Copiei a divisão que supus na Azure
   exemplo: waf = time-seguranca; certificados = time-pki
   converter: true
+  leitura: tribo-seguranca, para WAF e certificados
 - id: INF-CDN-01
   categoria: dado_ficticio
   pergunta: Quem é o dono de Akamai CDN?
@@ -1532,6 +1564,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, planejadas
 - id: INF-CDN-03
   categoria: decisao_simulada
   pergunta: Estas são as primeiras capacidades de Akamai CDN a construir?
@@ -1544,6 +1577,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, em construção
 - id: INF-CDN-04
   categoria: escolha_tecnica
   pergunta: A automação da Akamai deve usar a API por role ou o Terraform?
@@ -1640,6 +1674,7 @@ inferencias:
   referencia: 'Seu pedido no chat: só Akamai DNS e BIND'
   exemplo: Confirme com ok ou descreva até onde vai o time em cada um
   converter: true
+  leitura: 'Akamai DNS: zonas e registros no Edge DNS. BIND: zonas públicas e registros nos servidores próprios; o sistema operacional é de outro time'
 - id: INF-DNS-12
   categoria: dado_ficticio
   pergunta: Quem cuida do registro dos domínios no registrador?
@@ -1700,6 +1735,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, planejadas
 - id: INF-EDNS-03
   categoria: decisao_simulada
   pergunta: Estas são as primeiras capacidades de Akamai DNS a construir?
@@ -1712,6 +1748,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, em construção
 - id: INF-BIND-01
   categoria: dado_ficticio
   pergunta: Quem é o dono de BIND?
@@ -1736,6 +1773,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, planejadas
 - id: INF-BIND-03
   categoria: decisao_simulada
   pergunta: Estas são as primeiras capacidades de BIND a construir?
@@ -1748,6 +1786,7 @@ inferencias:
   referencia: Lista tirada da documentação do fabricante, no technology.yaml. A confirmação é suposição minha
   exemplo: sim; ou quais ficam e quais saem
   converter: true
+  leitura: Sim, em construção
 - id: INF-EDNS-04
   categoria: decisao_simulada
   pergunta: A gestão de chaves TSIG fica com o time?
@@ -1796,6 +1835,7 @@ inferencias:
   referencia: Nenhuma. Formato comum de nome de domínio
   exemplo: Só zonas terminadas em .empresa.com.br
   converter: true
+  leitura: Qualquer nome de domínio válido
 - id: INF-BIND-04
   categoria: dado_ficticio
   pergunta: Que chave a automação usa para atualizar o BIND, e que nomes ela pode mudar?
@@ -1892,6 +1932,7 @@ inferencias:
   referencia: 'Seu pedido no chat; sub-recursos: API oficial do Compute Engine: https://compute.googleapis.com/$discovery/rest?version=v1'
   exemplo: sim ou não, e por quê
   converter: true
+  leitura: Sim, em construção
 - id: INF-CDN-13
   categoria: decisao_simulada
   pergunta: O Akamai CDN está dentro do domínio, com este limite?
@@ -1904,6 +1945,7 @@ inferencias:
   referencia: 'Seu pedido no chat: CDN com um produto Akamai'
   exemplo: sim ou não, e por quê
   converter: true
+  leitura: Sim, em construção
 - id: INF-CON-05
   categoria: dado_ficticio
   pergunta: Em quais regiões da Azure se pode criar gateway?

@@ -38,6 +38,10 @@ def registro():
     return yaml.safe_load(inf.REGISTRO.read_text())["inferencias"]
 
 
+def lido(i):
+    return str(i.get("leitura") or i["valor_ficticio"])
+
+
 def respostas(caminho):
     if not caminho.exists():
         return {}
@@ -78,7 +82,7 @@ def aba_de_perguntas(wb, nome, itens, marcas, antigas):
         derivado = i["exemplo"].startswith("Não precisa")
         vazio = "Automático" if derivado else "Falta responder"
         situacao = f'=IF(TRIM(E{n})="","{vazio}",IF(OR(LOWER(TRIM(E{n}))="ok",E{n}=D{n}),"Confirmado","Trocar"))'
-        valores = [i["id"], i["assunto"], i["pergunta"], str(i["valor_ficticio"]), real or None, i["exemplo"], None, i["motivo"],
+        valores = [i["id"], i["assunto"], i["pergunta"], lido(i), real or None, i["exemplo"], None, i["motivo"],
                    i["referencia"], i["responde"], "\n".join(resumo), obs or None]
         for col, v in enumerate(valores, 1):
             texto(ws.cell(n, col), v)
@@ -146,6 +150,9 @@ def gerar(caminho):
         for col in range(2, 6):
             texto(ini.cell(r, col), None)
             ini.cell(r, col).value = f"=COUNTIF('{aba}'!$G$2:$G${fins[cat]},{letra(col)}${topo})"
+    for ws in (ini, onde):
+        ws.page_setup.orientation, ws.page_setup.fitToHeight = "landscape", 0
+        ws.sheet_properties.pageSetUpPr = openpyxl.worksheet.properties.PageSetupProperties(fitToPage=True)
     wb.save(caminho)
     print(f"{caminho.name}: {len(itens)} perguntas e {n - 1} linhas de arquivo")
 
@@ -159,7 +166,7 @@ def importar(caminho):
         real = dadas.get(i["id"], ("", ""))[0]
         if not real:
             continue
-        if real.lower() in OK or real == str(i["valor_ficticio"]):
+        if real.lower() in OK or real in (lido(i), str(i["valor_ficticio"])):
             i["valor_real"] = str(i["valor_ficticio"])
         elif i["converter"] or "\n" in real:
             if i.get("valor_real") is None:
