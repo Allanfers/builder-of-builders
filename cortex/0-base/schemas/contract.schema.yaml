@@ -5,7 +5,7 @@ additionalProperties: false
 required: [versao_definicoes, camada, nome, dominio, tecnologia, status, descricao, entradas, saidas,
            pre_checagens, execucao, conferencia_final, rollback, testes]
 properties:
-  versao_definicoes: { const: "0.7" }
+  versao_definicoes: { const: "0.8" }
   camada: { const: 3 }
   nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
   dominio: { type: string }

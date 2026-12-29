@@ -8,16 +8,19 @@ Fase atual: validação da tese. Existem os arquivos de definição em rascunho 
 
 ## Antes de começar
 
-1. Leia `docs/decisoes.md`: o que está decidido, o que é sugestão e o que está em aberto.
-2. Veja o item correspondente em `backlog/`.
-3. Para mexer em uma camada, leia `0-base/estrutura.yaml` e o schema dela em `0-base/schemas/`.
+1. Leia `docs/decisoes.md`: o que está decidido, o que é sugestão e o que está em aberto. O motivo de cada decisão está em `docs/adr/`; consulte o ADR nos casos cinzentos.
+2. Para criar domínio, tecnologia ou capacidade, siga o fluxo de `docs/guia-de-operacao.md`. Ele vale enquanto as skills não existem.
+3. Veja o item correspondente em `backlog/`.
+4. Para mexer em uma camada, leia `0-base/estrutura.yaml` e o schema dela em `0-base/schemas/`.
+
+Mapa de leitura do repositório, só se precisar se orientar: `docs/entendimento do projeto.md`.
 
 ## Camadas
 
 | Camada | Nome | Arquivo principal | Responde a |
 |---|---|---|---|
 | 0 | Base do mecanismo | `0-base/` | Que arquivos, campos e regras valem para tudo |
-| 1 | Domínio tecnológico | `1-dominios/<dominio>/domain.yaml` | Quais tecnologias são do time e o que vale para todas |
+| 1 | Domínio tecnológico | `1-dominios/<dominio>/domain.yaml` | Quais tecnologias estão dentro do domínio e o que vale para todas |
 | 2 | Tecnologia | `2-tecnologias/<dominio>/<tecnologia>/technology.yaml` | Que dados guardar, o que gera drift, o que é proibido |
 | 3 | Capacidade | `.../<tecnologia>/capacidades/<capacidade>/contract.yaml` | O que entra, o que muda, como conferir e como desfazer |
 
@@ -42,7 +45,7 @@ Exemplo de referência: Azure, Application Gateway, `adicionar-url`.
 - Não coloque playbook, role nem filter plugin neste repositório.
 - Nunca grave credencial, chave ou conteúdo de certificado. Só a referência ao cofre.
 - Nunca faça merge nem escreva direto na branch principal. Abra pull request para uma pessoa aprovar.
-- Ao concluir um item, atualize o status dele em `backlog/`. Decisão nova vai para `docs/decisoes.md`.
+- Ao concluir um item, atualize o status dele em `backlog/`. Decisão nova vira um ADR em `docs/adr/` e ganha uma linha em `docs/decisoes.md`. Todo override em `overrides.yaml` cita o ADR que o justifica.
 - Não modele o Azure DNS por conta própria: ele está reservado para testar se a IA cria uma tecnologia sozinha.
 
 ## Vocabulário

@@ -4,7 +4,7 @@ type: object
 additionalProperties: false
 required: [versao_definicoes, overrides]
 properties:
-  versao_definicoes: { const: "0.7" }
+  versao_definicoes: { const: "0.8" }
   overrides:
     type: array
     minItems: 1

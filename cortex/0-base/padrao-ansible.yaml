@@ -1,0 +1,136 @@
+# Práticas Ansible que valem para todas as tecnologias e capacidades.
+# Lido pela IA ao escrever roles e, no futuro, cobrado pelo validador e pelo ansible-lint.
+# Fonte única: o repositório Ansible só aponta para este arquivo. O motivo de cada regra está em padrao-ansible.md.
+# RASCUNHO: nenhum schema cobra este arquivo ainda (ele não está em estrutura.yaml), e o validador não existe.
+versao_definicoes: "0.8"
+status: rascunho
+
+# origem: habito_do_time (já praticado), conversa (combinado no projeto), exemplo (só ilustra a ideia; ninguém decidiu).
+# cobranca: como a regra seria verificada. Sem cobrança automática, a regra depende de revisão no pull request.
+regras:
+  # Estrutura
+  - id: A01
+    tema: estrutura
+    regra: "A lógica fica em roles. O playbook só orquestra: chama roles e passa variáveis."
+    origem: habito_do_time
+    cobranca: { tipo: validador, como: "Recusa playbook com tarefas fora de role, exceto pre_tasks e post_tasks de orquestração" }
+    backlog: B0-08
+
+  - id: A02
+    tema: estrutura
+    regra: "Transformação de dados vai para filter plugin. Jinja no playbook ou no role só para valor simples."
+    origem: habito_do_time
+    cobranca: { tipo: revisao, como: "Pull request. Limite objetivo para Jinja ainda a definir" }
+    limite_jinja: a_definir
+    backlog: B0-09
+
+  - id: A03
+    tema: estrutura
+    regra: "O nome do role cita a tecnologia e a capacidade, e é o mesmo valor de execucao.role no contract.yaml."
+    origem: conversa
+    cobranca: { tipo: validador, como: "O role citado no contrato existe no repositório Ansible" }
+    backlog: MO-04
+
+  # Escrita
+  - id: A04
+    tema: escrita
+    regra: "Todo módulo usa o nome completo da collection (FQCN), como ansible.builtin.copy."
+    origem: conversa
+    cobranca: { tipo: ansible-lint, como: "Regra fqcn" }
+    backlog: B0-10
+
+  - id: A05
+    tema: escrita
+    regra: "Toda tarefa tem name, em português, dizendo o que ela faz."
+    origem: exemplo
+    cobranca: { tipo: ansible-lint, como: "Regra name[missing]" }
+
+  - id: A06
+    tema: escrita
+    regra: "Role idempotente. Rodar duas vezes seguidas não muda nada na segunda."
+    origem: exemplo
+    cobranca: { tipo: teste, como: "Executar o role duas vezes e exigir changed=0 na segunda" }
+
+  - id: A07
+    tema: escrita
+    regra: "Role suporta check_mode. Em --check ele mostra o que mudaria sem alterar o ambiente."
+    origem: exemplo
+    cobranca: { tipo: teste, como: "Executar com --check e comparar com o resultado esperado" }
+
+  - id: A08
+    tema: escrita
+    regra: "Módulo dedicado antes de command ou shell. Command e shell só sem alternativa, com changed_when e a justificativa no código."
+    origem: exemplo
+    cobranca: { tipo: ansible-lint, como: "Regras command-instead-of-module e no-changed-when" }
+
+  # Lint e versões
+  - id: A09
+    tema: lint
+    regra: "Um perfil único do ansible-lint, igual para todos os domínios, rodando no pull request."
+    origem: conversa
+    perfil: a_definir
+    cobranca: { tipo: pipeline, como: "ansible-lint no pull request com o perfil escolhido" }
+    backlog: B0-11
+
+  - id: A10
+    tema: versoes
+    regra: "Collections e versão do Ansible fixadas em arquivo de requisitos. Nada de 'última versão'."
+    origem: exemplo
+    cobranca: { tipo: validador, como: "requirements.yml sem versão aberta" }
+
+  # Escolha da integração
+  - id: A11
+    tema: integracao
+    regra: "Ordem de escolha quando não há collection oficial, da primeira para a última opção. A escolha e o motivo ficam registrados no technology.yaml."
+    origem: conversa
+    ordem:
+      - collection oficial
+      - API chamada por role
+      - Terraform
+      - collection de terceiros
+    cobranca: { tipo: validador, como: "technology.yaml declara a integração escolhida e o motivo" }
+    backlog: B0-22
+
+  # Segurança (exemplos para ilustrar o tipo de regra que cabe aqui)
+  - id: A12
+    tema: seguranca
+    regra: "Segredo nunca aparece em variável, inventário, log ou repositório. Role lê o segredo do Key Vault em execução."
+    origem: exemplo
+    cobranca: { tipo: validador, como: "Busca de padrões de segredo no pull request, mais revisão" }
+
+  - id: A13
+    tema: seguranca
+    regra: "Tarefa que manipula credencial, token ou certificado tem no_log true."
+    origem: exemplo
+    cobranca: { tipo: ansible-lint, como: "Regra no-log-password, ampliada para token e certificado" }
+
+  - id: A14
+    tema: seguranca
+    regra: "Verificação de certificado TLS nunca é desligada. Proibido validate_certs false."
+    origem: exemplo
+    cobranca: { tipo: validador, como: "Recusa validate_certs false em qualquer role" }
+
+  - id: A15
+    tema: seguranca
+    regra: "Elevação de privilégio (become) só na tarefa que precisa, nunca no play inteiro."
+    origem: exemplo
+    cobranca: { tipo: revisao, como: "Pull request" }
+
+  - id: A16
+    tema: seguranca
+    regra: "Role usa a identidade da automação, com as permissões declaradas no contrato. Não há credencial pessoal."
+    origem: exemplo
+    cobranca: { tipo: revisao, como: "Permissões do contrato conferidas na aprovação" }
+    backlog: B0-07
+
+  - id: A17
+    tema: seguranca
+    regra: "Nada de endereço IP, nome de tenant ou ID de assinatura escrito no código. Esses valores vêm de variável, vinda do banco ou do inventário."
+    origem: exemplo
+    cobranca: { tipo: validador, como: "Busca de padrões no pull request" }
+
+  - id: A18
+    tema: seguranca
+    regra: "Toda alteração tem passo de verificação depois de aplicar e caminho de desfazer, descritos no contract.yaml."
+    origem: exemplo
+    cobranca: { tipo: validador, como: "Contrato sem verificação ou sem rollback é recusado" }

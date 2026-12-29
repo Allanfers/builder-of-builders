@@ -1,4 +1,4 @@
-versao_definicoes: "0.7"
+versao_definicoes: "0.8"
 camada: 1
 nome: azure
 tipo: cloud
@@ -6,14 +6,14 @@ status: rascunho
 dono: a_definir
 descricao: Recursos de conectividade e segurança na Azure.
 
-# O que o time administra. A lista é o roadmap da camada 2.
+# As tecnologias que estão dentro do domínio. A lista é o roadmap da camada 2.
 # Só entra o que existe sozinho. Subnet e peering são sub-recursos da VNet e não aparecem aqui.
 tecnologias:
   - { nome: app-gateway, status: em_construcao, limite: a_definir }
   - { nome: vnet, status: planejada, limite: a_definir }   # a subnet de um time de aplicação é de quem?
   - { nome: azure-dns, status: planejada, limite: a_definir }   # zonas públicas
 
-  # HIPÓTESE: tecnologias prováveis de um squad de Cloud Network. O time precisa confirmar.
+  # HIPÓTESE: tecnologias que provavelmente estão dentro do domínio. O time precisa confirmar.
   # Rede
   - { nome: nsg, status: a_confirmar, limite: a_definir }
   - { nome: route-table, status: a_confirmar, limite: a_definir }

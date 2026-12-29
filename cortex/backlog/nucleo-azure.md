@@ -15,7 +15,7 @@ Versão mínima de cada item para o primeiro teste, em ordem de etapa.
 | 1 - Definir | B0-38 | Fontes oficiais e citação | Campo de fontes no domain.yaml e fonte por campo no technology.yaml | Aviso quando a documentação mudar |
 | 1 - Definir | D1-AZ-11 | Azure: fontes oficiais | Microsoft Learn, API REST e azure.azcollection, com acesso testado na rede da empresa | Outras fontes, como exemplos da comunidade |
 | 1 - Definir | B0-39 | Lista de tecnologias ao criar um domínio | Lista no domain.yaml com status e limite | Roadmap com datas e responsáveis |
-| 1 - Definir | D1-AZ-12 | Azure: lista de tecnologias do time | Nomes de tudo o que o time administra; limite só das três primeiras | Limite de todas |
+| 1 - Definir | D1-AZ-12 | Azure: lista de tecnologias do domínio | Nomes de todas as tecnologias do domínio; limite só das três primeiras | Limite de todas |
 | 1 - Definir | B0-40 | Tecnologia ou sub-recurso | Regra aplicada ao Application Gateway e à lista de tecnologias da Azure | Validar a regra em domínios fora de cloud |
 | 1 - Definir | B0-43 | Encontrar sub-recursos na documentação | Roteiro testado em Application Gateway, VNet e Load Balancer | Testar com fabricante fora da Azure |
 | 1 - Definir | B0-41 | Mapear capacidades pela documentação | Roteiro de sete passos, testado no Application Gateway | Testar com fabricante de documentação mais fraca |
