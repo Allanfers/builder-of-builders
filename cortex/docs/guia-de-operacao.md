@@ -1,6 +1,6 @@
 # Guia de operação
 
-Como trabalhar no córtex: um fluxo por tarefa. É o roteiro que a IA segue hoje, na falta das skills, e serve a quem escreve à mão. É a versão para humanos do que as skills `criar-tecnologia` e `criar-capacidade` vão seguir quando existirem.
+Como trabalhar no córtex: um fluxo por tarefa. É a versão para humanos das skills `criar-tecnologia` e `criar-capacidade`, e serve a quem escreve à mão. Para criar domínio, ainda sem skill, a IA também segue este guia.
 
 O modelo de operação é guiado por IA: quem trabalha aqui pede em linguagem simples e a IA segue estes fluxos. O resumo e os exemplos de pedido estão no [README](../README.md#como-usar-com-ia).
 
@@ -12,7 +12,7 @@ Para entender o repositório antes de operar, leia a trilha em [entendimento do 
 |---|---|
 | Arquivos de definição, schemas e regras R01 a R20 | Escritos, em rascunho |
 | Validador no pull request | Não existe. Hoje a conferência é por revisão humana |
-| Skills `criar-tecnologia` e `criar-capacidade` | Não existem |
+| Skills `criar-tecnologia` e `criar-capacidade` | Escritas, ainda não testadas. Ficam em `.claude/skills/`, na raiz do repositório Git |
 | MCPs (GitHub, Ansible, banco de estado) | No backlog. Até existirem, quem trabalha clona o córtex e o repositório Ansible |
 
 Os passos abaixo marcam o que é regra decidida e o que ainda é sugestão (MO-03, MO-04, MO-05), a confirmar.
@@ -120,5 +120,5 @@ O validador conferiria: schema do contrato, R14, R16 a R18, e que o role citado 
 ## Ainda em aberto
 
 - Os passos 6 a 8 de criar capacidade dependem de confirmar MO-03, MO-04 e MO-05.
-- Quando as skills e o validador existirem, este guia continua sendo a versão para humanos e as skills o seguem.
+- Mudou um fluxo aqui, mude a skill correspondente, e vice-versa.
 - O fluxo de alterar ou remover uma tecnologia ou capacidade existente ainda não foi desenhado.

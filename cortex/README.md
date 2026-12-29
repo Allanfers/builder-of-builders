@@ -10,14 +10,14 @@ Quem usa IA começa pelo `AGENTS.md`, que o Copilot e o Claude Code carregam. O 
 
 Este repositório foi desenhado para ser operado por IA. Quem trabalha nele não precisa conhecer as regras em detalhe: a IA lê o repositório, segue as regras e abre o pull request. A pessoa pede, confirma o que só ela pode confirmar e revisa.
 
-**Estado hoje:** é uma hipótese em validação. A IA já tem as regras e o guia para seguir, mas as skills que conduzem cada pedido e o validador que barra erros ainda não existem. Por isso a revisão humana do pull request é obrigatória e, no começo, deve ser atenta.
+**Estado hoje:** é uma hipótese em validação. A IA já tem as regras, o guia e as skills que conduzem cada pedido, ainda não testadas. O validador que barra erros ainda não existe. Por isso a revisão humana do pull request é obrigatória e, no começo, deve ser atenta.
 
 ### Passo a passo
 
 1. Clone o córtex. Hoje, para criar uma capacidade com role, clone também o repositório Ansible. O objetivo é que o córtex seja o único clonado, quando os MCPs existirem.
 2. Abra a pasta no VS Code com o GitHub Copilot ou o Claude Code. As duas ferramentas carregam o `AGENTS.md` sozinhas.
 3. Escreva o pedido na conversa com a IA, em linguagem simples.
-4. A IA segue o `AGENTS.md` e o [guia de operação](docs/guia-de-operacao.md), cria os arquivos de definição em `rascunho` e abre o pull request.
+4. A IA segue o `AGENTS.md` e a skill do pedido (`criar-tecnologia` ou `criar-capacidade`), cria os arquivos de definição em `rascunho` e abre o pull request.
 5. Você e o time confirmam o que ela não pode decidir e revisam o pull request. Quem aprova é uma pessoa.
 
 ### O que pedir
@@ -27,7 +27,7 @@ Este repositório foi desenhado para ser operado por IA. Quem trabalha nele não
 | Entender o repositório | "Leia o `AGENTS.md` e me explique como este repositório funciona." |
 | Entender uma decisão | "Por que o DNS externo e o interno são domínios separados?" |
 | Criar um domínio | "Quero começar o domínio DNS externo. Siga o guia de operação." |
-| Criar uma tecnologia | "Crie a tecnologia VNet no domínio Azure. Siga o guia de operação." |
+| Criar uma tecnologia | "Crie a tecnologia VNet e suas dependências no domínio Azure." |
 | Criar uma capacidade | "Crie a capacidade remover-url no Application Gateway." |
 | Saber o que fazer | "Quero criar algo novo. Me diga qual fluxo usar e o que preciso confirmar com o time." |
 
@@ -44,11 +44,11 @@ Este repositório foi desenhado para ser operado por IA. Quem trabalha nele não
 
 ### O que ainda não existe
 
-- **Skills** `criar-tecnologia` e `criar-capacidade`: hoje a IA segue o guia e o `AGENTS.md`.
+- **Skill** `criar-dominio`: hoje a IA segue o guia.
 - **Validador** no pull request: hoje a conferência é por revisão humana.
 - **MCPs**: hoje o dev clona os dois repositórios.
 
-O teste que vai dizer se a hipótese funciona é pedir à IA uma tecnologia nova sem ajuda, como o Azure DNS, e medir o retrabalho.
+O teste que vai dizer se a hipótese funciona é pedir à IA uma tecnologia nova sem ajuda, a VNet, e medir o retrabalho.
 
 Para o fluxo completo de cada tarefa, com os arquivos que mudam e quem aprova, veja [docs/guia-de-operacao.md](docs/guia-de-operacao.md).
 

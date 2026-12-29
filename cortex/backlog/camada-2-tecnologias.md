@@ -26,16 +26,16 @@ Verificar: Nenhuma capacidade planejada com falta_modelar
 
 ### T2-S-01 Skills: criar-tecnologia e criar-capacidade
 
-A detalhar · Prioridade alta · Skills · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Skills · Fase: Núcleo Azure · Origem: Conversa
 
 Passo a passo para a IA preencher os arquivos de definição. Primeiro passo obrigatório: consultar as fontes oficiais do domínio e citar de onde saiu cada campo. Sem fonte, o campo fica a_definir.
 
 Verificar: Pedido de campo que não existe na documentação resulta em a_definir, não em invenção
 
-### T2-DNS-01 Teste da fábrica: Azure DNS criado pela IA
+### T2-VNET-01 Teste da fábrica: VNet criada pela IA
 
 A detalhar · Prioridade alta · Teste da fábrica · Fase: Núcleo Azure · Origem: Conversa
 
-Pedir ao Copilot a segunda tecnologia a partir do exemplo do Application Gateway.
+Pedir à IA a VNet e suas dependências, pela skill `criar-tecnologia`. Substitui o T2-DNS-01, que usava o Azure DNS (ADR 0013).
 
-Verificar: Medir tempo, reprovações do validador e correções manuais
+Verificar: Medir tempo, erros achados na revisão e correções manuais
