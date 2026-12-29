@@ -1,0 +1,16 @@
+---
+- name: Pedir a saúde dos destinos
+  ansible.builtin.include_tasks: "chamar_{{ azure_app_gateway_comum_transporte }}.yml"
+  vars:
+    azure_app_gateway_comum_metodo: POST
+    azure_app_gateway_comum_sufixo: /backendhealth
+    azure_app_gateway_comum_so_leitura: true
+    azure_app_gateway_comum_aceitos: [200, 202]
+
+- name: Resumir a saúde dos destinos
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_saude: "{{ azure_app_gateway_comum_resposta | agw_saude(azure_app_gateway_comum_entradas.backend_pool | default('', true)) }}"
+
+- name: Mostrar a saúde dos destinos
+  ansible.builtin.debug:
+    var: azure_app_gateway_comum_saude

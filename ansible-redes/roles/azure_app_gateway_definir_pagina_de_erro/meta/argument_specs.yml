@@ -1,0 +1,22 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Mostra uma página de erro própria em uma URL publicada.'
+    options:
+      azure_app_gateway_definir_pagina_de_erro_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_definir_pagina_de_erro_host:
+        type: str
+        required: true
+        description: 'Nome completo já publicado, como app.exemplo.com.br'
+      azure_app_gateway_definir_pagina_de_erro_codigo_http:
+        type: int
+        required: true
+        description: 'Código do erro: 400, 403, 404, 405, 408, 500, 502, 503 ou 504'
+      azure_app_gateway_definir_pagina_de_erro_url_da_pagina:
+        type: str
+        required: true
+        description: 'Endereço público da página de erro, terminado em .htm ou .html'

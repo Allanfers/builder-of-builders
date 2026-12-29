@@ -1,0 +1,9 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_instalar_certificado_entradas:
+  gateway: "{{ azure_app_gateway_instalar_certificado_gateway }}"
+  certificado: "{{ azure_app_gateway_instalar_certificado_certificado }}"
+  referencia_cofre: "{{ azure_app_gateway_instalar_certificado_referencia_cofre }}"
+azure_app_gateway_instalar_certificado_formatos:
+  certificado: '^[A-Za-z0-9]([A-Za-z0-9._-]{0,78}[A-Za-z0-9_])?$'
+  referencia_cofre: '^https://[a-z0-9-]{3,24}\.vault\.azure\.net/secrets/[A-Za-z0-9-]{1,127}/?$'

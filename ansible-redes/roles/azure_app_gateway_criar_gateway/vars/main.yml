@@ -1,0 +1,17 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_criar_gateway_entradas:
+  nome: "{{ azure_app_gateway_criar_gateway_nome }}"
+  grupo_de_recursos: "{{ azure_app_gateway_criar_gateway_grupo_de_recursos }}"
+  regiao: "{{ azure_app_gateway_criar_gateway_regiao }}"
+  subnet: "{{ azure_app_gateway_criar_gateway_subnet }}"
+  ip_publico: "{{ azure_app_gateway_criar_gateway_ip_publico }}"
+  sku: "{{ azure_app_gateway_criar_gateway_sku }}"
+  minimo: "{{ azure_app_gateway_criar_gateway_minimo }}"
+  maximo: "{{ azure_app_gateway_criar_gateway_maximo }}"
+  tags: "{{ azure_app_gateway_criar_gateway_tags }}"
+azure_app_gateway_criar_gateway_formatos:
+  nome: '^agw-[a-z0-9]+-(prd|hml|dev|tst)-(brs|eus2)-[0-9]{3}$'
+  grupo_de_recursos: '^[A-Za-z0-9._()-]{1,89}[A-Za-z0-9_()-]$'
+  regiao: '^(brazilsouth|eastus2)$'
+  sku: '^(Standard_v2|WAF_v2)$'

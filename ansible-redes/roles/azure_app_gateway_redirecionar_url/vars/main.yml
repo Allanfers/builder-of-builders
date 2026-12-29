@@ -1,0 +1,11 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_redirecionar_url_entradas:
+  gateway: "{{ azure_app_gateway_redirecionar_url_gateway }}"
+  host: "{{ azure_app_gateway_redirecionar_url_host }}"
+  url_de_destino: "{{ azure_app_gateway_redirecionar_url_url_de_destino }}"
+  tipo_de_redirecionamento: "{{ azure_app_gateway_redirecionar_url_tipo_de_redirecionamento }}"
+azure_app_gateway_redirecionar_url_formatos:
+  host: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  url_de_destino: '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/\S*)?$'
+  tipo_de_redirecionamento: '^(Permanent|Found|SeeOther|Temporary)$'

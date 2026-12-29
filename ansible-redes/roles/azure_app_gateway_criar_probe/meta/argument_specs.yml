@@ -1,0 +1,34 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Passa a checar a saúde de um destino de um jeito próprio.'
+    options:
+      azure_app_gateway_criar_probe_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_criar_probe_configuracao_http:
+        type: str
+        required: true
+        description: 'Nome da configuração HTTP que vai usar a checagem'
+      azure_app_gateway_criar_probe_caminho:
+        type: str
+        required: true
+        description: 'Caminho testado, começando com barra'
+      azure_app_gateway_criar_probe_host_da_checagem:
+        type: str
+        required: true
+        description: 'Host enviado na checagem'
+      azure_app_gateway_criar_probe_intervalo:
+        type: int
+        required: false
+        description: 'Segundos entre checagens, de 1 a 86400. Vazio usa 30'
+      azure_app_gateway_criar_probe_tempo_limite:
+        type: int
+        required: false
+        description: 'Segundos até perder a checagem, de 1 a 86400. Vazio usa 30'
+      azure_app_gateway_criar_probe_limite_de_falhas:
+        type: int
+        required: false
+        description: 'Falhas seguidas até sair do ar, de 1 a 20. Vazio usa 3'

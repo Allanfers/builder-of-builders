@@ -1,0 +1,12 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+galaxy_info:
+  role_name: azure_app_gateway_remover_rota_por_caminho
+  author: squad-conectividade-cloud   # INFERIDO INF-DOM-01
+  description: 'Desfaz o destino especial de um caminho, que volta ao destino padrão da URL.'
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: GenericLinux
+      versions: [all]
+dependencies: []

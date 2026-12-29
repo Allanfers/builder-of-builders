@@ -1,0 +1,18 @@
+---
+- name: Avisar que o acesso não foi testado
+  ansible.builtin.debug:
+    msg: "O acesso a {{ azure_app_gateway_comum_trafego.host }} não foi testado: o DNS ainda não aponta para o gateway."
+  when: not azure_app_gateway_comum_dns_publicado
+
+- name: Acessar o endereço
+  ansible.builtin.uri:
+    url: "{{ azure_app_gateway_comum_trafego.esquema }}://{{ azure_app_gateway_comum_trafego.host }}{{ azure_app_gateway_comum_trafego.caminho }}"
+    follow_redirects: none
+    status_code: "{{ [301, 302, 303, 307] if azure_app_gateway_comum_trafego.resultado == 'redirecionado' else range(200, 500) | list }}"
+  register: azure_app_gateway_comum_acesso
+  until: azure_app_gateway_comum_acesso is succeeded
+  retries: 5
+  delay: 10
+  when:
+    - azure_app_gateway_comum_dns_publicado
+    - azure_app_gateway_comum_trafego.resultado != 'sem_rota'

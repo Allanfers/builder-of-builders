@@ -1,0 +1,6 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_ajustar_comunicacao_com_destino_porta:   # opcional
+azure_app_gateway_ajustar_comunicacao_com_destino_tempo_limite:   # opcional
+azure_app_gateway_ajustar_comunicacao_com_destino_afinidade:   # opcional
+azure_app_gateway_ajustar_comunicacao_com_destino_drenagem_segundos:   # opcional

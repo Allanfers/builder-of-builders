@@ -1,0 +1,19 @@
+---
+# azure_rm_resource, e não azure_rm_appgateway: o PUT substitui o recurso inteiro, então é preciso
+# devolver todos os campos lidos, inclusive os que o módulo dedicado não conhece (regra A11, opção 1).
+- name: Chamar a API da Azure
+  azure.azcollection.azure_rm_resource:
+    url: "{{ azure_app_gateway_comum_id }}{{ azure_app_gateway_comum_sufixo | default('') }}"
+    api_version: "{{ azure_app_gateway_comum_versao_api }}"
+    method: "{{ azure_app_gateway_comum_metodo }}"
+    body: "{{ azure_app_gateway_comum_corpo | default(omit) }}"
+    status_code: "{{ azure_app_gateway_comum_aceitos }}"
+    polling_timeout: "{{ 0 if azure_app_gateway_comum_metodo == 'GET' else 1800 }}"
+    polling_interval: 15
+  register: azure_app_gateway_comum_chamada
+  changed_when: azure_app_gateway_comum_metodo != 'GET' and not (azure_app_gateway_comum_so_leitura | default(false))
+  check_mode: false   # só leituras chegam aqui em --check; ver main.yml
+
+- name: Guardar a resposta da Azure
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_resposta: "{{ azure_app_gateway_comum_chamada.response or {} }}"

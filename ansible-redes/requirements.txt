@@ -1,0 +1,9 @@
+# INFERIDO INF-ANS-08: versão do ansible-core
+ansible-core==2.21.7
+ansible-lint==26.11.1
+yamllint==1.38.0
+pytest==9.2.0
+jsonschema==4.26.0
+PyYAML==6.0.5
+psycopg2-binary==2.9.13
+cryptography==51.0.1

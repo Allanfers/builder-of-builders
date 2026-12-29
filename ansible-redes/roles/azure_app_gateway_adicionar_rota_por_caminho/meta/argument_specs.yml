@@ -1,0 +1,27 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Manda um caminho de uma URL publicada para outro destino.'
+    options:
+      azure_app_gateway_adicionar_rota_por_caminho_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_adicionar_rota_por_caminho_host:
+        type: str
+        required: true
+        description: 'Nome completo já publicado, como app.exemplo.com.br'
+      azure_app_gateway_adicionar_rota_por_caminho_caminho:
+        type: str
+        required: true
+        description: 'Caminho começando com barra, como /api/*'
+      azure_app_gateway_adicionar_rota_por_caminho_enderecos_backend:
+        type: list
+        required: true
+        elements: str
+        description: 'Endereços IPv4 ou nomes dos servidores do caminho'
+      azure_app_gateway_adicionar_rota_por_caminho_porta_backend:
+        type: int
+        required: true
+        description: 'Porta do serviço no destino'

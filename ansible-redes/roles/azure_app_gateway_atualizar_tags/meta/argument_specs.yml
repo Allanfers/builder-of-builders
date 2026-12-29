@@ -1,0 +1,15 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Inclui ou corrige tags do gateway, sem apagar as outras.'
+    options:
+      azure_app_gateway_atualizar_tags_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_atualizar_tags_tags:
+        type: list
+        required: true
+        elements: str
+        description: 'Itens no formato chave=valor'

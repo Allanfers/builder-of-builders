@@ -1,0 +1,18 @@
+---
+- name: Conferir o formato de cada entrada
+  ansible.builtin.assert:
+    that: azure_app_gateway_comum_valor is none or (azure_app_gateway_comum_valor is regex(item.value) and '\n' not in azure_app_gateway_comum_valor)
+    fail_msg: "O valor de {{ item.key }} está fora do formato esperado."
+    quiet: true
+  vars:
+    azure_app_gateway_comum_valor: "{{ azure_app_gateway_comum_entradas[item.key] }}"
+  loop: "{{ azure_app_gateway_comum_formatos | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Exigir quem informou o dado de outro time
+  ansible.builtin.assert:
+    that: azure_app_gateway_comum_informado_por | length > 0
+    fail_msg: Esta capacidade usa dado de outro time. Informe azure_app_gateway_comum_informado_por.
+    quiet: true
+  when: azure_app_gateway_comum_dado_de_fora

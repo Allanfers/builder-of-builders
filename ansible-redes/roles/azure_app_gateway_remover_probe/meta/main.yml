@@ -1,0 +1,12 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+galaxy_info:
+  role_name: azure_app_gateway_remover_probe
+  author: squad-conectividade-cloud   # INFERIDO INF-DOM-01
+  description: 'Remove uma checagem própria; quem a usava volta à checagem padrão.'
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: GenericLinux
+      versions: [all]
+dependencies: []

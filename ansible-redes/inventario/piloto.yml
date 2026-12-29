@@ -1,0 +1,11 @@
+---
+# Dados fictícios do piloto. Em produção estes valores vêm do banco de estado ou da plataforma de execução.
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  vars:
+    azure_app_gateway_comum_assinatura: 00000000-0000-0000-0000-000000000000   # INFERIDO INF-ANS-15
+    azure_app_gateway_comum_grupo_de_recursos: rg-cortex-piloto-tst   # INFERIDO INF-ANS-16
+    azure_app_gateway_comum_tags_obrigatorias: [ambiente, sistema, centro_de_custo, dono, criado_por]   # INFERIDO INF-DOM-16

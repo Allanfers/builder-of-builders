@@ -1,0 +1,23 @@
+---
+- name: Recusar simulador fora desta máquina
+  ansible.builtin.assert:
+    that: azure_app_gateway_comum_endereco_simulador is regex('^http://127\.0\.0\.1:[0-9]+$')
+    fail_msg: O transporte simulado só aceita endereço em 127.0.0.1.
+    quiet: true
+
+- name: Chamar o simulador da API
+  ansible.builtin.uri:
+    url: >-
+      {{ azure_app_gateway_comum_endereco_simulador }}{{ azure_app_gateway_comum_id }}{{ azure_app_gateway_comum_sufixo
+      | default('') }}?api-version={{ azure_app_gateway_comum_versao_api }}
+    method: "{{ azure_app_gateway_comum_metodo }}"
+    body: "{{ azure_app_gateway_comum_corpo | default(omit) }}"
+    body_format: json
+    status_code: "{{ azure_app_gateway_comum_aceitos }}"
+  register: azure_app_gateway_comum_chamada
+  changed_when: azure_app_gateway_comum_metodo != 'GET' and not (azure_app_gateway_comum_so_leitura | default(false))
+  check_mode: false   # só leituras chegam aqui em --check; ver main.yml
+
+- name: Guardar a resposta do simulador
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_resposta: "{{ azure_app_gateway_comum_chamada.json | default({}, true) }}"

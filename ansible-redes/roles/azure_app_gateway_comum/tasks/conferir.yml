@@ -1,0 +1,45 @@
+---
+- name: Esperar o gateway terminar
+  ansible.builtin.include_tasks: esperar.yml
+  vars:
+    azure_app_gateway_comum_tentativa: 0
+
+- name: Conferir que o gateway não existe mais
+  ansible.builtin.assert:
+    that: azure_app_gateway_comum_lido.id is not defined
+    fail_msg: O gateway ainda existe depois da remoção.
+    quiet: true
+  when: azure_app_gateway_comum_plano.operacao == 'delete'
+
+- name: Conferir o estado do gateway
+  when: azure_app_gateway_comum_plano.operacao != 'delete'
+  block:
+    - name: Conferir que a atualização terminou sem erro
+      ansible.builtin.assert:
+        that: azure_app_gateway_comum_lido.properties.provisioningState | default('') == 'Succeeded'
+        fail_msg: "O gateway terminou em {{ azure_app_gateway_comum_lido.properties.provisioningState | default('estado desconhecido') }}."
+        quiet: true
+
+    - name: Conferir o pedido e o que não podia mudar
+      ansible.builtin.assert:
+        that: azure_app_gateway_comum_problemas | length == 0
+        fail_msg: "{{ azure_app_gateway_comum_problemas | join('; ') }}"
+        quiet: true
+      vars:
+        azure_app_gateway_comum_problemas: >-
+          {{ azure_app_gateway_comum_lido | agw_conferir(azure_app_gateway_comum_antes, azure_app_gateway_comum_plano.mudancas) }}
+
+    - name: Conferir se está ligado ou desligado
+      ansible.builtin.assert:
+        that: azure_app_gateway_comum_lido.properties.operationalState == azure_app_gateway_comum_estado_esperado
+        fail_msg: "O gateway está {{ azure_app_gateway_comum_lido.properties.operationalState }}, e não {{ azure_app_gateway_comum_estado_esperado }}."
+        quiet: true
+      vars:
+        azure_app_gateway_comum_estado_esperado: "{{ 'Stopped' if azure_app_gateway_comum_entradas.acao | default('ligar') == 'desligar' else 'Running' }}"
+      when: azure_app_gateway_comum_plano.operacao in ['estado', 'criar']
+
+    - name: Conferir o acesso ao endereço
+      ansible.builtin.include_tasks: "trafego_{{ azure_app_gateway_comum_transporte }}.yml"
+      vars:
+        azure_app_gateway_comum_trafego: "{{ azure_app_gateway_comum_entradas | agw_trafego(azure_app_gateway_comum_capacidade) }}"
+      when: azure_app_gateway_comum_trafego | length > 0

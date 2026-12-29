@@ -1,0 +1,11 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_ajustar_probe_entradas:
+  gateway: "{{ azure_app_gateway_ajustar_probe_gateway }}"
+  probe: "{{ azure_app_gateway_ajustar_probe_probe }}"
+  caminho: "{{ azure_app_gateway_ajustar_probe_caminho }}"
+  intervalo: "{{ azure_app_gateway_ajustar_probe_intervalo }}"
+  tempo_limite: "{{ azure_app_gateway_ajustar_probe_tempo_limite }}"
+  limite_de_falhas: "{{ azure_app_gateway_ajustar_probe_limite_de_falhas }}"
+azure_app_gateway_ajustar_probe_formatos:
+  caminho: '^/[A-Za-z0-9/._~%?=&-]*$'

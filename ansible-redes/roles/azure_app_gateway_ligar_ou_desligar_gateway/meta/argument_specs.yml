@@ -1,0 +1,18 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Para ou retoma um gateway. Parado, ele não atende nenhum endereço.'
+    options:
+      azure_app_gateway_ligar_ou_desligar_gateway_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_ligar_ou_desligar_gateway_acao:
+        type: str
+        required: true
+        description: 'ligar ou desligar'
+      azure_app_gateway_ligar_ou_desligar_gateway_confirmacao:
+        type: str
+        required: true
+        description: 'O nome do gateway, digitado de novo por quem pede'

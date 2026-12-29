@@ -1,0 +1,18 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Tira um servidor do grupo de destino sem derrubar quem está usando.'
+    options:
+      azure_app_gateway_retirar_servidor_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_retirar_servidor_backend_pool:
+        type: str
+        required: true
+        description: 'Nome do backend pool'
+      azure_app_gateway_retirar_servidor_endereco:
+        type: str
+        required: true
+        description: 'Endereço do servidor, como está no grupo'

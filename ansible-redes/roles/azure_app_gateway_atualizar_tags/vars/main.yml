@@ -1,0 +1,6 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_atualizar_tags_entradas:
+  gateway: "{{ azure_app_gateway_atualizar_tags_gateway }}"
+  tags: "{{ azure_app_gateway_atualizar_tags_tags }}"
+azure_app_gateway_atualizar_tags_formatos: {}

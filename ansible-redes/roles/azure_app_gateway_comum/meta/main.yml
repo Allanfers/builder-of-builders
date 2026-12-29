@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: azure_app_gateway_comum
+  author: squad-conectividade-cloud   # INFERIDO INF-DOM-01
+  description: Etapas comuns a todas as capacidades do Application Gateway
+  license: proprietary
+  min_ansible_version: "2.16"
+  platforms:
+    - name: GenericLinux
+      versions: [all]
+dependencies: []

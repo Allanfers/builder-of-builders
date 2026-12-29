@@ -1,0 +1,26 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Publica uma nova URL em um Application Gateway que já existe.'
+    options:
+      azure_app_gateway_adicionar_url_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_adicionar_url_host:
+        type: str
+        required: true
+        description: 'Nome completo a publicar, como app.exemplo.com.br'
+      azure_app_gateway_adicionar_url_ip_backend:
+        type: str
+        required: true
+        description: 'Endereço IPv4 do servidor de destino'
+      azure_app_gateway_adicionar_url_porta_backend:
+        type: int
+        required: true
+        description: 'Porta do serviço no destino'
+      azure_app_gateway_adicionar_url_certificado:
+        type: str
+        required: true
+        description: 'Certificado já instalado no gateway que cobre o host'

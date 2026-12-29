@@ -1,0 +1,24 @@
+---
+# Repete a leitura até a plataforma terminar. include_tasks não aceita until, por isso a chamada a si mesmo.
+- name: Ler o andamento
+  ansible.builtin.include_tasks: coletar.yml
+
+- name: Esperar e ler de novo
+  when: azure_app_gateway_comum_lido.properties.provisioningState | default('') in ['Creating', 'Updating', 'Deleting']
+  block:
+    - name: Parar se passou do tempo
+      ansible.builtin.assert:
+        that: azure_app_gateway_comum_tentativa | int < azure_app_gateway_comum_espera_tentativas | int
+        fail_msg: O gateway não terminou a atualização no tempo esperado.
+        quiet: true
+
+    - name: Aguardar
+      ansible.builtin.pause:
+        seconds: "{{ azure_app_gateway_comum_espera_segundos }}"
+      when: azure_app_gateway_comum_espera_segundos | int > 0
+
+    - name: Tentar outra vez
+      ansible.builtin.include_tasks: esperar.yml
+      vars:
+        azure_app_gateway_comum_tentativa: "{{ azure_app_gateway_comum_proxima }}"
+        azure_app_gateway_comum_proxima: "{{ azure_app_gateway_comum_tentativa | int + 1 }}"

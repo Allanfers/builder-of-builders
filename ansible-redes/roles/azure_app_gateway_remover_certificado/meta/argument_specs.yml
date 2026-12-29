@@ -1,0 +1,14 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Tira do gateway um certificado sem uso. O segredo continua no cofre.'
+    options:
+      azure_app_gateway_remover_certificado_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_remover_certificado_certificado:
+        type: str
+        required: true
+        description: 'Nome do certificado no gateway'

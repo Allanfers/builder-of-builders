@@ -1,0 +1,39 @@
+---
+- name: Ler de novo antes de aplicar
+  ansible.builtin.include_tasks: coletar.yml
+
+# O módulo não envia If-Match, então a comparação é feita aqui. Sobra uma janela curta entre ler e gravar.
+- name: Parar se alguém mudou o gateway no meio
+  ansible.builtin.assert:
+    that: (azure_app_gateway_comum_lido.etag | default('')) == (azure_app_gateway_comum_antes.etag | default(''))
+    fail_msg: O gateway mudou depois da leitura. Nada foi aplicado; peça de novo.
+    quiet: true
+
+- name: Guardar a cópia de antes em disco
+  ansible.builtin.include_tasks: registrar.yml
+  vars:
+    azure_app_gateway_comum_resultado: em_andamento
+
+- name: Aplicar com caminho de volta
+  block:
+    - name: Aplicar a mudança
+      ansible.builtin.include_tasks: aplicar.yml
+
+    - name: Conferir o resultado
+      ansible.builtin.include_tasks: conferir.yml
+  rescue:
+    - name: Guardar o motivo da falha
+      ansible.builtin.set_fact:
+        azure_app_gateway_comum_falha: "{{ ansible_failed_result.msg | default('falha sem mensagem') }}"
+
+    - name: Desfazer só o que esta execução mudou
+      ansible.builtin.include_tasks: rollback.yml
+
+    - name: Registrar a execução desfeita
+      ansible.builtin.include_tasks: registrar.yml
+      vars:
+        azure_app_gateway_comum_resultado: desfeito
+
+    - name: Avisar que a mudança foi desfeita
+      ansible.builtin.fail:
+        msg: "A mudança falhou e foi desfeita. Motivo: {{ azure_app_gateway_comum_falha }}"

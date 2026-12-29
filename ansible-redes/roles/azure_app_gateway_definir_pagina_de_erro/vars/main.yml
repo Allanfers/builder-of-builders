@@ -1,0 +1,10 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_definir_pagina_de_erro_entradas:
+  gateway: "{{ azure_app_gateway_definir_pagina_de_erro_gateway }}"
+  host: "{{ azure_app_gateway_definir_pagina_de_erro_host }}"
+  codigo_http: "{{ azure_app_gateway_definir_pagina_de_erro_codigo_http }}"
+  url_da_pagina: "{{ azure_app_gateway_definir_pagina_de_erro_url_da_pagina }}"
+azure_app_gateway_definir_pagina_de_erro_formatos:
+  host: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  url_da_pagina: '^https://\S+\.html?$'

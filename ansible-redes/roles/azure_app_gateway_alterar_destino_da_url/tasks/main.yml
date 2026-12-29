@@ -1,0 +1,11 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+- name: Validar, coletar, conferir, aplicar, verificar e registrar
+  ansible.builtin.include_role:
+    name: azure_app_gateway_comum
+  vars:
+    azure_app_gateway_comum_capacidade: alterar-destino-da-url
+    azure_app_gateway_comum_gateway: "{{ azure_app_gateway_alterar_destino_da_url_gateway }}"
+    azure_app_gateway_comum_entradas: "{{ azure_app_gateway_alterar_destino_da_url_entradas }}"
+    azure_app_gateway_comum_formatos: "{{ azure_app_gateway_alterar_destino_da_url_formatos }}"
+    azure_app_gateway_comum_dado_de_fora: true

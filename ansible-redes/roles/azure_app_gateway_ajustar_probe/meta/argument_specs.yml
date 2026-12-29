@@ -1,0 +1,30 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Muda como a saúde de um destino é checada.'
+    options:
+      azure_app_gateway_ajustar_probe_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_ajustar_probe_probe:
+        type: str
+        required: true
+        description: 'Nome do probe'
+      azure_app_gateway_ajustar_probe_caminho:
+        type: str
+        required: false
+        description: 'Novo caminho testado'
+      azure_app_gateway_ajustar_probe_intervalo:
+        type: int
+        required: false
+        description: 'Segundos entre checagens, de 1 a 86400'
+      azure_app_gateway_ajustar_probe_tempo_limite:
+        type: int
+        required: false
+        description: 'Segundos até perder a checagem, de 1 a 86400'
+      azure_app_gateway_ajustar_probe_limite_de_falhas:
+        type: int
+        required: false
+        description: 'Falhas seguidas até sair do ar, de 1 a 20'

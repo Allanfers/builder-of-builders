@@ -1,0 +1,5 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_criar_probe_intervalo:   # opcional
+azure_app_gateway_criar_probe_tempo_limite:   # opcional
+azure_app_gateway_criar_probe_limite_de_falhas:   # opcional
