@@ -1,0 +1,64 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: alterar-destino-da-url
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [regra, backend_pool]
+status: rascunho
+descricao: Manda uma URL já publicada para outros servidores.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome completo já publicado, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  - nome: enderecos_backend
+    tipo: lista
+    obrigatoria: true
+    descricao: Endereços IPv4 ou nomes dos novos servidores
+    fonte: fora_da_fronteira
+    dono_do_dado: tribo-plataforma-computacao   # INFERIDO INF-CON-01
+    modo: manual
+
+saidas:
+  - URL atendida pelos novos servidores
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O host está publicado em uma regra básica; rota por caminho e redirecionamento têm capacidade própria.
+  - Cada endereço é um IPv4 ou um nome válido, sem repetição.
+
+execucao:
+  role: azure_app_gateway_alterar_destino_da_url
+  altera:
+    - Os endereços do backend pool da URL, quando só ela o usa
+    - Um backend pool novo e o destino da regra, quando o pool atual é compartilhado
+  nao_altera:
+    - O backend pool que outras URLs usam
+    - Listener e configuração HTTP
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - A URL é atendida pelos novos servidores.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só os valores que esta execução alterou. Não reaplicar a cópia inteira. Se um pool foi criado, apontar a regra de volta e removê-lo.
+  conferir: A URL volta aos servidores anteriores e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Trocar os servidores de uma URL e acessá-la
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um endereço inválido e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

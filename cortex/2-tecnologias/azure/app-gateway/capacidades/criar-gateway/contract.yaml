@@ -1,0 +1,96 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: criar-gateway
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [ip_do_gateway, ip_de_entrada, porta_de_entrada, listener, regra, backend_pool, configuracao_http]
+status: rascunho
+descricao: Cria um Application Gateway v2 pronto para receber URLs, com um listener inicial que não publica nenhum endereço.
+
+entradas:
+  - nome: nome
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, no padrão do domínio
+    fonte: solicitante
+    formato: '^agw-[a-z0-9]+-(prd|hml|dev|tst)-(brs|eus2)-[0-9]{3}$'   # INFERIDO INF-DOM-07
+  - nome: grupo_de_recursos
+    tipo: texto
+    obrigatoria: true
+    descricao: Resource group que já existe
+    fonte: solicitante
+    formato: '^[A-Za-z0-9._()-]{1,89}[A-Za-z0-9_()-]$'
+  - nome: regiao
+    tipo: texto
+    obrigatoria: true
+    descricao: Região da Azure
+    fonte: solicitante
+    formato: '^(brazilsouth|eastus2)$'   # INFERIDO INF-CON-04
+  - nome: subnet
+    tipo: texto
+    obrigatoria: true
+    descricao: Resource ID da subnet dedicada ao gateway, da tecnologia vnet
+    fonte: banco
+  - nome: ip_publico
+    tipo: texto
+    obrigatoria: true
+    descricao: Resource ID do IP público, da tecnologia ip-publico
+    fonte: banco
+  - nome: sku
+    tipo: texto
+    obrigatoria: true
+    descricao: Standard_v2 ou WAF_v2
+    fonte: solicitante
+    formato: '^(Standard_v2|WAF_v2)$'
+  - nome: minimo
+    tipo: numero
+    obrigatoria: true
+    descricao: Capacidade mínima, de 0 a 125
+    fonte: solicitante
+  - nome: maximo
+    tipo: numero
+    obrigatoria: true
+    descricao: Capacidade máxima, de 2 a 125
+    fonte: solicitante
+  - nome: tags
+    tipo: lista
+    obrigatoria: true
+    descricao: Itens no formato chave=valor, com as tags obrigatórias
+    fonte: fora_da_fronteira
+    dono_do_dado: tribo-finops   # INFERIDO INF-CON-03
+    modo: manual
+
+saidas:
+  - Gateway criado, com o Resource ID
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - Não existe gateway com esse nome no resource group.
+  - O mínimo está entre 0 e 125, o máximo entre 2 e 125, e o mínimo não passa do máximo.
+  - Todas as tags obrigatórias do domínio têm valor.
+  - A subnet e o IP público têm Resource ID válido.
+
+execucao:
+  role: azure_app_gateway_criar_gateway
+  altera:
+    - Um gateway novo, com IP de entrada, portas 80 e 443, listener inicial, regra, backend pool vazio e configuração HTTP
+  nao_altera:
+    - A VNet, a subnet e o IP público, que só são referenciados
+    - Outros gateways
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a criação sem erro.
+  - O gateway está ligado e com a escala e as tags pedidas.
+
+rollback:
+  guardar_antes: Registro de que o gateway não existia, com data e hora
+  como: Remover só o gateway que esta execução criou, depois de confirmar que ninguém publicou nada nele.
+  conferir: O gateway não existe mais; subnet e IP público continuam
+
+testes:
+  ambiente: Resource group exclusivo de teste, com subnet e IP público próprios
+  caminho_feliz: Criar um gateway e depois publicar uma URL nele
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir um nome fora do padrão e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e confirmar que o gateway não existe e que subnet e IP público continuam

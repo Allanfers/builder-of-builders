@@ -1,0 +1,52 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: ajustar-politica-tls
+dominio: azure
+tecnologia: app-gateway
+status: rascunho
+descricao: Define as versões e cifras aceitas pelo gateway, por uma política predefinida.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: politica
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da política predefinida da Azure. As de 2015 e 2017 aceitam TLS antigo e ficam de fora
+    fonte: solicitante
+    formato: '^(AppGwSslPolicy20220101|AppGwSslPolicy20220101S)$'
+
+saidas:
+  - Política em vigor
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+
+execucao:
+  role: azure_app_gateway_ajustar_politica_tls
+  altera:
+    - A política de TLS do gateway
+  nao_altera:
+    - Listeners e certificados
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - A política em vigor é a pedida.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só os valores que esta execução alterou. Não reaplicar a cópia inteira.
+  conferir: A política voltou à de antes e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Aplicar a política e testar um acesso com TLS 1.2
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir a política AppGwSslPolicy20150501 e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

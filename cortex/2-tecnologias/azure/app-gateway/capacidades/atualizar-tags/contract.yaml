@@ -1,0 +1,56 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: atualizar-tags
+dominio: azure
+tecnologia: app-gateway
+status: rascunho
+descricao: Inclui ou corrige tags do gateway, sem apagar as outras.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: tags
+    tipo: lista
+    obrigatoria: true
+    descricao: Itens no formato chave=valor
+    fonte: fora_da_fronteira
+    dono_do_dado: tribo-finops   # INFERIDO INF-CON-03
+    modo: manual
+
+saidas:
+  - Tags atualizadas
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - Cada item está no formato chave=valor, sem chave repetida.
+  - Depois da mudança, todas as tags obrigatórias do domínio têm valor.
+
+execucao:
+  role: azure_app_gateway_atualizar_tags
+  altera:
+    - As tags informadas
+  nao_altera:
+    - As tags não informadas
+    - Toda a configuração do gateway
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - As tags pedidas estão no gateway.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Devolver o valor anterior das tags alteradas e remover só as que esta execução criou.
+  conferir: As tags voltaram e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Corrigir a tag dono
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um item sem sinal de igual e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

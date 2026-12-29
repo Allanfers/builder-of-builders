@@ -1,0 +1,69 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: redirecionar-url
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [listener, regra, redirecionamento, porta_de_entrada]
+status: rascunho
+descricao: Leva quem acessa um host por HTTP para outro endereço, como o mesmo host em HTTPS.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Host que será redirecionado, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  - nome: url_de_destino
+    tipo: texto
+    obrigatoria: false
+    descricao: Endereço completo de destino. Vazio leva para o mesmo host em HTTPS
+    fonte: solicitante
+    formato: '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/\S*)?$'
+  - nome: tipo_de_redirecionamento
+    tipo: texto
+    obrigatoria: false
+    descricao: Permanent, Found, SeeOther ou Temporary. Vazio usa Permanent
+    fonte: solicitante
+    formato: '^(Permanent|Found|SeeOther|Temporary)$'
+
+saidas:
+  - Host redirecionado
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O gateway tem uma porta de entrada 80.
+  - O host ainda não tem listener HTTP na porta 80.
+  - Sem url_de_destino, o host já está publicado em HTTPS nesse gateway.
+
+execucao:
+  role: azure_app_gateway_redirecionar_url
+  altera:
+    - Um listener HTTP, uma regra e um redirecionamento novos
+  nao_altera:
+    - O listener HTTPS do host
+    - A porta e o IP de entrada, que só são usados
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O acesso ao host por HTTP recebe o redirecionamento pedido.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e remover só os itens que esta execução criou. Não reaplicar a cópia inteira, para não apagar mudanças feitas depois.
+  conferir: O host deixa de redirecionar e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Redirecionar um host e acessar por HTTP
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um destino sem https e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

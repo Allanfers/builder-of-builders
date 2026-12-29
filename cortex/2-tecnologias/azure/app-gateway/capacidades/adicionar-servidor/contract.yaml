@@ -1,0 +1,62 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: adicionar-servidor
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [backend_pool]
+status: rascunho
+descricao: Inclui um servidor em um grupo de destino.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: backend_pool
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do backend pool
+    fonte: banco
+  - nome: endereco
+    tipo: texto
+    obrigatoria: true
+    descricao: Endereço IPv4 ou nome do servidor
+    fonte: fora_da_fronteira
+    dono_do_dado: tribo-plataforma-computacao   # INFERIDO INF-CON-01
+    modo: manual
+    formato: '^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$'
+
+saidas:
+  - Servidor recebendo tráfego
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O backend pool existe.
+  - O endereço é um IPv4 ou um nome válido.
+
+execucao:
+  role: azure_app_gateway_adicionar_servidor
+  altera:
+    - A lista de endereços do backend pool
+  nao_altera:
+    - Os servidores que já estão no grupo
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O servidor está no grupo e os que já existiam continuam.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e retirar do grupo só o endereço incluído.
+  conferir: O servidor saiu do grupo e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Incluir um servidor e conferir a saúde dele
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um endereço inválido e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

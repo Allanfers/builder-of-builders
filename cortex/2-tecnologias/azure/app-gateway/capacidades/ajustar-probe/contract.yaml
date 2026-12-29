@@ -1,0 +1,78 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: ajustar-probe
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [probe]
+status: rascunho
+descricao: Muda como a saúde de um destino é checada.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: probe
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do probe
+    fonte: banco
+  - nome: caminho
+    tipo: texto
+    obrigatoria: false
+    descricao: Novo caminho testado
+    fonte: solicitante
+    formato: '^/[A-Za-z0-9/._~%?=&-]*$'
+  - nome: intervalo
+    tipo: numero
+    obrigatoria: false
+    descricao: Segundos entre checagens, de 1 a 86400
+    fonte: solicitante
+  - nome: tempo_limite
+    tipo: numero
+    obrigatoria: false
+    descricao: Segundos até perder a checagem, de 1 a 86400
+    fonte: solicitante
+  - nome: limite_de_falhas
+    tipo: numero
+    obrigatoria: false
+    descricao: Falhas seguidas até sair do ar, de 1 a 20
+    fonte: solicitante
+
+saidas:
+  - Checagem ajustada
+  - Lista das configurações HTTP afetadas
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O probe existe.
+  - Ao menos um dos valores opcionais foi informado.
+  - Os valores informados estão nos limites da plataforma.
+
+execucao:
+  role: azure_app_gateway_ajustar_probe
+  altera:
+    - Só os valores informados, no probe pedido
+  nao_altera:
+    - Os valores não informados
+    - Outros probes
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - Os valores pedidos estão em vigor.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só os valores que esta execução alterou. Não reaplicar a cópia inteira.
+  conferir: Os valores voltaram e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Mudar o intervalo e conferir a saúde do destino
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar intervalo zero e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

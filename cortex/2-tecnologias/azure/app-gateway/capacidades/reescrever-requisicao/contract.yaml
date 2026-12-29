@@ -1,0 +1,69 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: reescrever-requisicao
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [regra, conjunto_de_reescrita]
+status: rascunho
+descricao: Define um cabeçalho na requisição que segue até o servidor.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: host
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome completo já publicado, como app.exemplo.com.br
+    fonte: solicitante
+    formato: '^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$'
+  - nome: cabecalho
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do cabeçalho
+    fonte: solicitante
+    formato: '^[A-Za-z0-9-]{1,64}$'
+  - nome: valor
+    tipo: texto
+    obrigatoria: true
+    descricao: Valor do cabeçalho. Aceita variáveis do gateway, como {var_host}
+    fonte: solicitante
+    formato: '^[\x20-\x7E]{1,1024}$'
+
+saidas:
+  - Cabeçalho entregue ao servidor
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - O host está publicado em uma regra básica; reescrita em rota por caminho fica para depois.
+  - O conjunto de reescrita da regra, se existir, é usado só por ela.
+
+execucao:
+  role: azure_app_gateway_reescrever_requisicao
+  altera:
+    - O conjunto de reescrita do host, criado se ainda não existir
+    - O vínculo da regra com o conjunto
+  nao_altera:
+    - Reescritas de outros cabeçalhos
+    - Conjuntos de reescrita de outras URLs
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O conjunto de reescrita contém o cabeçalho com o valor pedido e está ligado à regra.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só os valores que esta execução alterou. Não reaplicar a cópia inteira. Se o conjunto foi criado, desligá-lo da regra e removê-lo.
+  conferir: O cabeçalho volta ao que era e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Definir um cabeçalho e conferir no servidor de destino
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Enviar um cabeçalho com espaço e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

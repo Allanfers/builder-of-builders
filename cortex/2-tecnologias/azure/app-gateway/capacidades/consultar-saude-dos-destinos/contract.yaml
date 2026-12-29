@@ -1,0 +1,51 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: consultar-saude-dos-destinos
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [backend_pool, configuracao_http]
+status: rascunho
+descricao: Mostra se os servidores de destino estão respondendo.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: backend_pool
+    tipo: texto
+    obrigatoria: false
+    descricao: Limita a consulta a um grupo. Vazio consulta todos
+    fonte: banco
+
+saidas:
+  - "Saúde de cada servidor: Up, Down, Partial, Draining ou Unknown"
+
+pre_checagens:
+  - O gateway existe e está ligado.
+  - O backend pool informado existe.
+
+execucao:
+  role: azure_app_gateway_consultar_saude_dos_destinos
+  altera:
+    - Nada. É só leitura
+  nao_altera:
+    - Todo o gateway
+  aprovacao: humana
+
+conferencia_final:
+  - A resposta traz todos os servidores dos grupos consultados.
+  - O gateway continua igual.
+
+rollback:
+  guardar_antes: Nada. A capacidade só lê
+  como: "Nada a desfazer: a capacidade não altera o gateway."
+  conferir: "Não se aplica: nada muda"
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Consultar um grupo com um servidor ligado e outro desligado
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir um grupo que não existe e confirmar a recusa
+  rollback: Confirmar que o gateway é o mesmo antes e depois

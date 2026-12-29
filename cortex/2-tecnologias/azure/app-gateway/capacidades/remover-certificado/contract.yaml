@@ -1,0 +1,55 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: remover-certificado
+dominio: azure
+tecnologia: app-gateway
+sub_recursos: [certificado]
+status: rascunho
+descricao: Tira do gateway um certificado sem uso. O segredo continua no cofre.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: certificado
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do certificado no gateway
+    fonte: banco
+
+saidas:
+  - Certificado fora do gateway
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - Nenhum listener usa o certificado.
+  - O certificado veio do cofre; se foi enviado como arquivo, não há como recriá-lo e a remoção é recusada.
+
+execucao:
+  role: azure_app_gateway_remover_certificado
+  altera:
+    - O certificado pedido, no gateway
+  nao_altera:
+    - O segredo no Key Vault
+    - Outros certificados
+  aprovacao: humana
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O certificado não aparece mais no gateway.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e recriar, a partir da cópia, só os itens que esta execução removeu, com os mesmos nomes e valores. A recriação usa a referência do cofre.
+  conferir: O certificado voltou ao gateway e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Remover um certificado sem uso
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir um certificado em uso e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

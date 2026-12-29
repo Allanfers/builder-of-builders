@@ -1,0 +1,59 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: ligar-ou-desligar-gateway
+dominio: azure
+tecnologia: app-gateway
+status: rascunho
+descricao: Para ou retoma um gateway. Parado, ele não atende nenhum endereço.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: acao
+    tipo: texto
+    obrigatoria: true
+    descricao: ligar ou desligar
+    fonte: solicitante
+    formato: '^(ligar|desligar)$'
+  - nome: confirmacao
+    tipo: texto
+    obrigatoria: true
+    descricao: O nome do gateway, digitado de novo por quem pede
+    fonte: solicitante
+    formato: '^[A-Za-z0-9]([A-Za-z0-9._-]{0,78}[A-Za-z0-9_])?$'
+
+saidas:
+  - Gateway ligado ou desligado
+  - Lista dos endereços afetados
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+  - A confirmação é igual ao nome do gateway.
+
+execucao:
+  role: azure_app_gateway_ligar_ou_desligar_gateway
+  altera:
+    - O estado operacional do gateway
+  nao_altera:
+    - Toda a configuração do gateway
+  aprovacao: humana
+
+conferencia_final:
+  - O estado operacional é o pedido.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Estado operacional e configuração do gateway, com data e hora
+  como: Fazer a operação inversa.
+  conferir: O estado operacional voltou ao de antes
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Desligar e ligar um gateway de teste
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir uma ação diferente de ligar ou desligar e confirmar a recusa
+  rollback: Desfazer e comparar o gateway com a cópia anterior
