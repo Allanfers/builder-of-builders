@@ -4,12 +4,12 @@ Este repositório é o ponto de entrada de uma fábrica de automações de rede 
 
 Objetivo: com um pedido curto, a IA cria uma tecnologia ou uma capacidade nova dentro dos padrões, de forma rastreável e com aprovação humana.
 
-Fase atual: validação da tese. Existem os arquivos de definição em rascunho e o backlog. Skills, agents, validador e MCPs ainda não existem.
+Fase atual: validação da tese. Existem os arquivos de definição em rascunho, o backlog e as skills `criar-tecnologia` e `criar-capacidade`, ainda não testadas. A skill `criar-role` é um rascunho, com campos do repositório Ansible a preencher. Agents, validador e MCPs ainda não existem.
 
 ## Antes de começar
 
 1. Leia `docs/decisoes.md`: o que está decidido, o que é sugestão e o que está em aberto. O motivo de cada decisão está em `docs/adr/`; consulte o ADR nos casos cinzentos.
-2. Para criar domínio, tecnologia ou capacidade, siga o fluxo de `docs/guia-de-operacao.md`. Ele vale enquanto as skills não existem.
+2. Para criar tecnologia ou capacidade, use as skills `criar-tecnologia` e `criar-capacidade`, em `.claude/skills/` na raiz do repositório Git. Para criar domínio, siga `docs/guia-de-operacao.md`.
 3. Veja o item correspondente em `backlog/`.
 4. Para mexer em uma camada, leia `0-base/estrutura.yaml` e o schema dela em `0-base/schemas/`.
 
@@ -42,11 +42,11 @@ Exemplo de referência: Azure, Application Gateway, `adicionar-url`.
 - Só o time tira um item de `a_confirmar`. Só uma pessoa muda `rascunho` para `definido`.
 - Pedido para tecnologia fora da lista do `domain.yaml`: pare e pergunte.
 - Tecnologia nova, nesta ordem: fontes oficiais, sub-recursos (`0-base/mapear-sub-recursos.md`), modelo de dados, capacidades (`0-base/mapear-capacidades.md`), confirmação do time.
-- Não coloque playbook, role nem filter plugin neste repositório.
+- Não coloque playbook, role nem filter plugin neste repositório. Para escrevê-los no repositório Ansible, use a skill `criar-role`.
 - Nunca grave credencial, chave ou conteúdo de certificado. Só a referência ao cofre.
 - Nunca faça merge nem escreva direto na branch principal. Abra pull request para uma pessoa aprovar.
 - Ao concluir um item, atualize o status dele em `backlog/`. Decisão nova vira um ADR em `docs/adr/` e ganha uma linha em `docs/decisoes.md`. Todo override em `overrides.yaml` cita o ADR que o justifica.
-- Não modele o Azure DNS por conta própria: ele está reservado para testar se a IA cria uma tecnologia sozinha.
+- A VNet está reservada para testar se a IA cria uma tecnologia sozinha. Só a modele quando alguém pedir, e sempre pela skill `criar-tecnologia`.
 
 ## Vocabulário
 

@@ -26,16 +26,24 @@ Verificar: Nenhuma capacidade planejada com falta_modelar
 
 ### T2-S-01 Skills: criar-tecnologia e criar-capacidade
 
-A detalhar · Prioridade alta · Skills · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Skills · Fase: Núcleo Azure · Origem: Conversa
 
 Passo a passo para a IA preencher os arquivos de definição. Primeiro passo obrigatório: consultar as fontes oficiais do domínio e citar de onde saiu cada campo. Sem fonte, o campo fica a_definir.
 
 Verificar: Pedido de campo que não existe na documentação resulta em a_definir, não em invenção
 
-### T2-DNS-01 Teste da fábrica: Azure DNS criado pela IA
+### T2-S-02 Skill: criar-role
+
+Em rascunho · Prioridade alta · Skills · Fase: Núcleo Azure · Origem: Conversa
+
+Escreve o role Ansible a partir do contract.yaml, em pull request no repositório Ansible. Falta preencher os dados do repositório em `.claude/skills/criar-role/preencher.md` e trocar as boas práticas genéricas pelo padrão do time.
+
+Verificar: Nenhum <<PREENCHER_ restante, e cada item do contrato tem uma tarefa no role
+
+### T2-VNET-01 Teste da fábrica: VNet criada pela IA
 
 A detalhar · Prioridade alta · Teste da fábrica · Fase: Núcleo Azure · Origem: Conversa
 
-Pedir ao Copilot a segunda tecnologia a partir do exemplo do Application Gateway.
+Pedir à IA a VNet e suas dependências, pela skill `criar-tecnologia`. Substitui o T2-DNS-01, que usava o Azure DNS (ADR 0013). Roteiro e resultados em `docs/roteiro-de-teste.md`.
 
-Verificar: Medir tempo, reprovações do validador e correções manuais
+Verificar: Medir tempo, erros achados na revisão e correções manuais

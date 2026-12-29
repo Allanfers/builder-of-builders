@@ -1,6 +1,6 @@
 # Decisões
 
-Registro até 28/12/2026. Cada decisão tem um ADR em [`adr/`](adr/README.md). A tabela abaixo é o índice: o motivo e as consequências estão no ADR. Decisão nova entra primeiro como ADR.
+Registro até 29/12/2026. Cada decisão tem um ADR em [`adr/`](adr/README.md). A tabela abaixo é o índice: o motivo e as consequências estão no ADR. Decisão nova entra primeiro como ADR.
 
 ## Decidido
 
@@ -24,6 +24,7 @@ Registro até 28/12/2026. Cada decisão tem um ADR em [`adr/`](adr/README.md). A
 | Ponto de entrada | A meta é o dev clonar só o córtex. Os MCPs que permitem isso estão no backlog; até lá, ele clona os dois | [0010](adr/0010-dois-repositorios-e-ponto-de-entrada.md) |
 | Ferramentas de IA | Compatível com GitHub Copilot e Claude Code | [0011](adr/0011-compatibilidade-copilot-e-claude-code.md) |
 | Hábito do time no Ansible | Sempre roles e filter plugins | [0012](adr/0012-ansible-roles-e-filter-plugins.md) |
+| Teste da fábrica | A tecnologia do teste é a VNet, no lugar do Azure DNS. O validador vem depois das skills | [0013](adr/0013-teste-da-fabrica-com-vnet.md) |
 
 Domínios previstos: Azure, AWS, CDN, DNS externo, DNS interno, load balancer, roteamento core, rede de data center, rede de campus, segurança de aplicação, segurança de perímetro.
 
@@ -48,6 +49,8 @@ Agents, skills e MCP no Copilot: Allan informou que sim em 28/12/2026. Falta tes
 
 ## Próximos passos de construção
 
-1. Skills `criar-tecnologia` e `criar-capacidade`, em `.claude/skills/`. Primeiro teste: `remover-url` no Application Gateway.
-2. Validador no GitHub Actions, com os schemas e as regras R01 a R20 de `0-base/estrutura.yaml`.
-3. Teste da fábrica: Azure DNS criado pela IA, medindo tempo, reprovações e correções manuais.
+Como testar as skills, passo a passo: [roteiro-de-teste.md](roteiro-de-teste.md).
+
+1. Testar a skill `criar-capacidade` no Application Gateway, começando por `remover-url`.
+2. Teste da fábrica: VNet criada pela skill `criar-tecnologia`, medindo tempo, erros achados na revisão e correções manuais.
+3. Depois: validador no GitHub Actions, com os schemas e as regras R01 a R20 de `0-base/estrutura.yaml`.

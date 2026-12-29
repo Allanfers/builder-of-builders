@@ -1,6 +1,6 @@
 # Núcleo Azure
 
-Versão mínima de cada item para o primeiro teste, em ordem de etapa.
+Versão mínima de cada item para o primeiro teste, em ordem de etapa. A etapa 5 foi adiantada: as skills e o teste da VNet vêm antes do validador, B0-18 (ADR 0013).
 
 | Etapa | ID | Item | Versão mínima | Fica para depois |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Versão mínima de cada item para o primeiro teste, em ordem de etapa.
 | 1 - Definir | B0-15 | Estrutura das camadas | Lista de arquivos e campos exigidos em cada camada | Schemas para domínios fora de cloud |
 | 1 - Definir | B0-16 | Herança e overrides | Herdar tudo e um arquivo de exceções com motivo | Relatório de exceções repetidas |
 | 1 - Definir | B0-05 | Contrato de capacidade | Entradas, saídas, pré-checagem, rollback e conferência final | Nível de impacto, ondas e vários equipamentos |
-| 1 - Definir | D1-AZ-01 | Azure: naming | Regra só para Application Gateway e DNS | Demais tipos de recurso |
+| 1 - Definir | D1-AZ-01 | Azure: naming | Regra só para Application Gateway e VNet | Demais tipos de recurso |
 | 1 - Definir | D1-AZ-02 | Azure: tags | Lista de tags obrigatórias que a empresa já usa | Valores aceitos por tag |
 | 1 - Definir | D1-AZ-04 | Azure: identidade | Uma identidade restrita ao resource group de teste | Uma identidade por capacidade |
 | 1 - Definir | B0-38 | Fontes oficiais e citação | Campo de fontes no domain.yaml e fonte por campo no technology.yaml | Aviso quando a documentação mudar |
@@ -32,4 +32,4 @@ Versão mínima de cada item para o primeiro teste, em ordem de etapa.
 | 4 - Escrever | B0-01 | Idempotência | Rodar duas vezes; a segunda não muda nada | Prova em equipamentos antigos |
 | 4 - Escrever | B0-06 | Testes | Execução real em um gateway de teste | Ambiente de teste sob demanda |
 | 5 - Provar | T2-S-01 | Skills: criar-tecnologia e criar-capacidade | Consultar as fontes, preencher os arquivos de definição, citar a origem e deixar lacunas visíveis | Skill criar-dominio |
-| 5 - Provar | T2-DNS-01 | Azure DNS criado pela IA | Copilot gera a tecnologia e uma capacidade; medir o retrabalho | Skill para criar um domínio novo |
+| 5 - Provar | T2-VNET-01 | VNet criada pela IA | A IA gera a tecnologia e uma capacidade; medir o retrabalho | Skill para criar um domínio novo |

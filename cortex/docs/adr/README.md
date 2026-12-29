@@ -26,3 +26,4 @@ Um arquivo por decisão, numerado na ordem em que foi registrada. A pasta é ún
 | [0010](0010-dois-repositorios-e-ponto-de-entrada.md) | Dois repositórios e córtex como ponto de entrada | 0 | aceita |
 | [0011](0011-compatibilidade-copilot-e-claude-code.md) | Compatível com GitHub Copilot e Claude Code | 0 | aceita |
 | [0012](0012-ansible-roles-e-filter-plugins.md) | Ansible com roles e filter plugins | 3 | aceita |
+| [0013](0013-teste-da-fabrica-com-vnet.md) | Teste da fábrica com VNet e validador depois das skills | todas | aceita |
