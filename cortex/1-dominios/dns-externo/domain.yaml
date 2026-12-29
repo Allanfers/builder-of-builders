@@ -1,0 +1,35 @@
+versao_definicoes: "0.9"
+camada: 1
+nome: dns-externo
+tipo: funcao
+status: rascunho
+dono: squad-dns   # INFERIDO INF-DNS-10
+descricao: Nomes que a internet resolve. O DNS hospedado em cloud fica no domínio da cloud (ADR 0004).
+
+tecnologias:
+  - { nome: akamai-dns, status: em_construcao, limite: "Zonas e registros no Akamai Edge DNS" }   # INFERIDO INF-DNS-11
+  - { nome: bind, status: em_construcao, limite: "Zonas públicas e registros nos servidores BIND próprios. O sistema operacional é de outro time" }   # INFERIDO INF-DNS-11
+
+de_outro_time:
+  - { nome: registro-de-dominios, dono: tribo-governanca-de-marca }   # INFERIDO INF-DNS-12
+  - { nome: servidores-e-sistema-operacional, dono: tribo-plataforma-computacao }   # INFERIDO INF-DOM-03
+
+fontes:
+  - nome: akamai-techdocs
+    endereco: https://techdocs.akamai.com/edge-dns/docs
+    usar_para: Entender o Edge DNS, os limites e as recomendações
+    versao: atual
+  - nome: edge-dns-api
+    endereco: https://github.com/akamai/akamai-apis/tree/main/apis/config-dns/v2
+    usar_para: Modelar zonas e registros do Edge DNS
+    versao: "v2, commit 9105c85"
+  - nome: bind-arm
+    endereco: https://bind9.readthedocs.io/en/stable/
+    usar_para: Entender e modelar a configuração de zona do BIND
+    versao: "9.20.32"   # INFERIDO INF-DNS-14
+  - nome: community-general
+    endereco: https://github.com/ansible-collections/community.general
+    usar_para: Saber o que a automação consegue alterar em registros do BIND, pelo módulo nsupdate
+    versao: "14.1.0"   # INFERIDO INF-DNS-13
+
+depende_de: []

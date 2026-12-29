@@ -1,0 +1,8 @@
+# Dados da Akamai que valem para mais de um domínio (D1-M-12). As tecnologias só apontam para cá.
+versao_definicoes: "0.9"
+nome: akamai
+status: rascunho
+contrato: ctr_X-0000000   # INFERIDO INF-AKA-01
+grupo: grp_000000   # INFERIDO INF-AKA-02
+credencial: "Key Vault kv-cortex-tst, segredo akamai-edgegrid-cortex"   # INFERIDO INF-AKA-03
+usado_por: [cdn/akamai-cdn, dns-externo/akamai-dns]

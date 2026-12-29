@@ -1,0 +1,9 @@
+versao_definicoes: "0.9"
+overrides:
+  - regra: A11
+    camada_da_regra: 0
+    valor_novo: Usar community.general.nsupdate para registros, antes de API por role e Terraform
+    motivo: O BIND recebe mudança de registro pelo protocolo da RFC 2136, e não por API REST. O módulo nsupdate já fala esse protocolo.
+    adr: "0014"
+    aprovado_por: pessoa.ficticia   # INFERIDO INF-BIND-08
+    data: "2026-12-29"

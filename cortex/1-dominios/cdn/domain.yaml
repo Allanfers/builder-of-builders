@@ -1,0 +1,38 @@
+versao_definicoes: "0.9"
+camada: 1
+nome: cdn
+tipo: funcao
+status: rascunho
+dono: squad-borda   # INFERIDO INF-CDN-10
+descricao: Entrega de conteúdo pela borda, com cache perto de quem acessa. O fornecedor é a Akamai.
+
+# Identidade, hierarquia, nomes e ferramenta ficam em cada tecnologia, porque o domínio é uma função.
+tecnologias:
+  - { nome: akamai-cdn, status: em_construcao, limite: "Propriedades do Property Manager, com versões, regras, hostnames e limpeza de cache" }   # INFERIDO INF-CDN-13
+  - { nome: akamai-edge-hostname, status: planejada, limite: "Edge hostnames usados pelas propriedades" }   # INFERIDO INF-CDN-11
+  - { nome: akamai-cp-code, status: planejada, limite: "CP codes usados em relatório, cobrança e limpeza de cache" }   # INFERIDO INF-CDN-11
+  - { nome: akamai-include, status: planejada, limite: "Blocos de regras compartilhados entre propriedades" }   # INFERIDO INF-CDN-11
+
+de_outro_time:
+  - { nome: akamai-waf, dono: tribo-seguranca }   # INFERIDO INF-CDN-12
+  - { nome: akamai-certificados, dono: tribo-seguranca }   # INFERIDO INF-CDN-12
+
+fontes:
+  - nome: akamai-techdocs
+    endereco: https://techdocs.akamai.com/property-mgr/docs
+    usar_para: Entender o serviço, os limites e as recomendações
+    versao: atual
+  - nome: papi
+    endereco: https://github.com/akamai/akamai-apis/tree/main/apis/papi/v1
+    usar_para: Modelar propriedades, versões, hostnames e ativações
+    versao: "v1, commit 9105c85"
+  - nome: ccu
+    endereco: https://github.com/akamai/akamai-apis/tree/main/apis/ccu/v3
+    usar_para: Modelar a limpeza de cache
+    versao: "v3, commit 9105c85"
+  - nome: terraform-akamai
+    endereco: https://techdocs.akamai.com/terraform/docs
+    usar_para: Saber o que a automação consegue alterar, se a API por role não servir
+    versao: atual
+
+depende_de: [dns-externo]

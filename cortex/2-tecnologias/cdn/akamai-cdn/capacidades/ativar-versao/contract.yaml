@@ -1,0 +1,84 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: ativar-versao
+dominio: cdn
+tecnologia: akamai-cdn
+sub_recursos: [versao]
+status: rascunho
+descricao: Coloca uma versão da propriedade para valer na rede de teste ou de produção.
+
+entradas:
+  - nome: propriedade
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da propriedade, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: versao
+    tipo: numero
+    obrigatoria: true
+    descricao: Número da versão a ativar
+    fonte: banco
+  - nome: rede
+    tipo: texto
+    obrigatoria: true
+    descricao: STAGING para teste ou PRODUCTION para produção
+    fonte: solicitante
+    formato: '^(STAGING|PRODUCTION)$'
+  - nome: nota
+    tipo: texto
+    obrigatoria: true
+    descricao: Motivo da ativação, que fica no histórico da Akamai
+    fonte: solicitante
+    formato: '^[^\r\n]{5,250}$'
+  - nome: emails
+    tipo: lista
+    obrigatoria: true
+    descricao: Quem a Akamai avisa quando terminar
+    fonte: solicitante
+  - nome: avisos_aceitos
+    tipo: lista
+    obrigatoria: false
+    descricao: Identificadores dos avisos que a pessoa leu e aceitou
+    fonte: solicitante
+
+saidas:
+  - Versão ativa na rede pedida
+  - Versão que valia antes, para poder voltar
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - A propriedade e a versão existem.
+  - Não há ativação em andamento nessa rede.
+  - Para produção, a mesma versão está ativa na rede de teste.
+  - A validação das regras não tem erro.
+  - Todo aviso da validação foi mostrado e está em avisos_aceitos.
+  - A pessoa viu a diferença de regras e hostnames entre a versão ativa e a nova.
+
+execucao:
+  role: cdn_akamai_cdn_ativar_versao
+  altera:
+    - A versão ativa na rede pedida
+  nao_altera:
+    - A outra rede
+    - O conteúdo das versões
+  permissoes:
+    - papi:read-write   # INFERIDO INF-CDN-07
+    - papi:activations:read-write
+  aprovacao: humana
+
+conferencia_final:
+  - A ativação terminou em ACTIVE.
+  - A versão ativa na rede é a pedida.
+  - Um acesso ao hostname pela rede pedida responde sem erro.
+
+rollback:
+  guardar_antes: Número da versão ativa na rede, com data e hora
+  como: Ativar de novo a versão que valia antes. Se não havia nenhuma, desativar a propriedade na rede. Leva alguns minutos para chegar a toda a borda.
+  conferir: A versão ativa é a de antes e o hostname responde sem erro
+
+testes:
+  ambiente: Propriedade separada, só para testes, com hostname de teste
+  caminho_feliz: Ativar uma versão em STAGING e acessar o hostname pela rede de teste
+  idempotencia: Pedir a versão que já está ativa e confirmar que nada muda
+  entrada_invalida: Pedir produção com uma versão que não está em teste e confirmar a recusa
+  rollback: Ativar uma versão com origem errada, desfazer e acessar o hostname

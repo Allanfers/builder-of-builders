@@ -1,0 +1,223 @@
+versao_definicoes: "0.9"
+camada: 2
+nome: akamai-cdn
+dominio: cdn
+status: rascunho
+dono: squad-borda   # INFERIDO INF-CDN-01
+descricao: "Propriedade do Akamai Property Manager: as regras de entrega de um conjunto de hostnames."
+fornecedor: akamai
+identificacao: propertyId, como prp_000000. Na versão, propertyId/versions/<número>. No hostname, propertyId/hostnames/<nome>
+integracao:
+  opcao: api_por_role   # INFERIDO INF-CDN-04
+  ferramenta: PAPI v1 e CCU v3, com autenticação EdgeGrid
+  motivo: Não achei collection oficial da Akamai. Pela regra A11, a API por role vem antes do Terraform
+ciclo_de_mudanca: versao_com_ativacao
+plataforma:
+  identidade: "Cliente de API EdgeGrid da automação; ver 1-dominios/fornecedores/akamai.yaml"   # INFERIDO INF-AKA-04
+  hierarquia: [conta, contrato, grupo]
+  naming:
+    propriedade: '^[a-z0-9-]+\.(prd|hml|tst)$'   # INFERIDO INF-CDN-05
+  tags_obrigatorias: []   # a plataforma não tem tags
+  discovery: PAPI, operações get de propriedades e versões
+  ferramenta: PAPI v1 e CCU v3 por role
+
+modelo:
+  tabela: cdn_akamai_propriedades
+  campos_proprios:
+    - nome: nome
+      tipo: texto
+      obrigatorio: true
+      descricao: Nome da propriedade
+      fonte: { nome: papi, campo: "GET /properties/{propertyId} > properties.items[].propertyName" }
+    - nome: produto
+      tipo: texto
+      obrigatorio: false
+      descricao: Produto contratado que a propriedade usa
+      fonte: { nome: papi, campo: "GET /properties/{propertyId} > properties.items[].productId" }
+    - nome: versao_mais_recente
+      tipo: numero
+      obrigatorio: true
+      descricao: Última versão gravada, ativa ou não
+      fonte: { nome: papi, campo: "GET /properties/{propertyId} > properties.items[].latestVersion" }
+    - nome: versao_em_teste
+      tipo: numero
+      obrigatorio: false
+      descricao: Versão ativa na rede STAGING
+      fonte: { nome: papi, campo: "GET /properties/{propertyId} > properties.items[].stagingVersion" }
+    - nome: versao_em_producao
+      tipo: numero
+      obrigatorio: false
+      descricao: Versão ativa na rede PRODUCTION
+      fonte: { nome: papi, campo: "GET /properties/{propertyId} > properties.items[].productionVersion" }
+    - nome: tipo_de_hostnames
+      tipo: texto
+      obrigatorio: false
+      descricao: TRADITIONAL guarda os hostnames na versão; HOSTNAME_BUCKET, fora dela
+      fonte: { nome: papi, campo: "GET /properties/{propertyId} > properties.items[].propertyType" }
+  drift:
+    comparar: [versao_em_teste, versao_em_producao]
+
+sub_recursos:
+  - nome: versao
+    descricao: Fotografia das regras. Depois de ativada não muda mais
+    tabela: cdn_akamai_versoes
+    campos_proprios:
+      - nome: numero
+        tipo: numero
+        obrigatorio: true
+        descricao: Número da versão
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions > versions.items[].propertyVersion" }
+      - nome: nota
+        tipo: texto
+        obrigatorio: false
+        descricao: Texto que explica a mudança
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions > versions.items[].note" }
+      - nome: formato_das_regras
+        tipo: texto
+        obrigatorio: false
+        descricao: Versão do catálogo de comportamentos
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions > versions.items[].ruleFormat" }
+      - nome: estado_em_teste
+        tipo: texto
+        obrigatorio: true
+        descricao: Situação na rede STAGING
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions > versions.items[].stagingStatus" }
+      - nome: estado_em_producao
+        tipo: texto
+        obrigatorio: true
+        descricao: Situação na rede PRODUCTION
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions > versions.items[].productionStatus" }
+      - nome: regras
+        tipo: objeto
+        obrigatorio: true
+        descricao: "Árvore de critérios e comportamentos: origem, cache, redirecionamento e outros"
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions/{propertyVersion}/rules > rules" }
+    drift:
+      comparar: [regras, formato_das_regras]
+  - nome: hostname
+    descricao: Nome atendido pela propriedade em uma versão
+    tabela: cdn_akamai_hostnames
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome que o usuário acessa
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions/{propertyVersion}/hostnames > hostnames.items[].cnameFrom" }
+      - nome: edge_hostname
+        tipo: referencia
+        obrigatorio: true
+        descricao: Nome da Akamai para onde o DNS aponta, da tecnologia akamai-edge-hostname
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions/{propertyVersion}/hostnames > hostnames.items[].cnameTo" }
+      - nome: origem_do_certificado
+        tipo: texto
+        obrigatorio: false
+        descricao: CPS_MANAGED ou DEFAULT. O certificado é de outro time (akamai-certificados)
+        fonte: { nome: papi, campo: "GET /properties/{propertyId}/versions/{propertyVersion}/hostnames > hostnames.items[].certProvisioningType" }
+    drift:
+      comparar: [edge_hostname, origem_do_certificado]
+
+sub_recursos_pendentes:
+  - { nome: ativacao, na_api: "activations.items", decisao: nao_modelar, motivo: "É evento, não configuração" }   # INFERIDO INF-CDN-06
+
+capacidades:
+  - nome: criar-propriedade
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Passar a entregar um site novo pela CDN"
+    tipo: criacao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação post-properties" }
+  - nome: remover-propriedade
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Eliminar uma configuração sem uso"
+    tipo: remocao
+    sub_recursos: [versao, hostname]
+    fonte: { nome: papi, referencia: "Operação delete-property" }
+  - nome: adicionar-hostname
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Entregar mais um nome pela mesma configuração"
+    tipo: criacao
+    sub_recursos: [versao, hostname]
+    fonte: { nome: papi, referencia: "Operação patch-property-version-hostnames" }
+  - nome: remover-hostname
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Parar de entregar um nome pela CDN"
+    tipo: remocao
+    sub_recursos: [versao, hostname]
+    fonte: { nome: papi, referencia: "Operação patch-property-version-hostnames" }
+  - nome: trocar-edge-hostname
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Mudar o nome da Akamai usado por um endereço"
+    tipo: alteracao
+    sub_recursos: [versao, hostname]
+    fonte: { nome: papi, referencia: "Operação patch-property-version-hostnames" }
+  - nome: alterar-origem
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Mudar de onde a CDN busca o conteúdo"
+    tipo: alteracao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação patch-property-version-rules, comportamento origin" }
+  - nome: ajustar-cache
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Mudar por quanto tempo o conteúdo fica na borda"
+    tipo: alteracao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação patch-property-version-rules, comportamento caching" }
+  - nome: redirecionar-caminho
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Levar quem acessa um caminho para outro endereço"
+    tipo: alteracao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação patch-property-version-rules, comportamento redirect" }
+  - nome: ativar-versao
+    status: em_construcao   # INFERIDO INF-CDN-03
+    intencao: "Colocar uma configuração pronta para valer em teste ou produção"
+    tipo: operacao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação post-property-activations" }
+  - nome: voltar-versao
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Voltar à configuração que valia antes"
+    tipo: operacao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação post-property-activations com a versão anterior" }
+  - nome: cancelar-ativacao
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Interromper uma ativação que ainda não terminou"
+    tipo: operacao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação delete-property-activation" }
+  - nome: desativar-propriedade
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Tirar uma configuração do ar"
+    tipo: operacao
+    sub_recursos: [versao]
+    fonte: { nome: papi, referencia: "Operação post-property-activations com activationType DEACTIVATE" }
+  - nome: limpar-cache
+    status: em_construcao   # INFERIDO INF-CDN-03
+    intencao: "Fazer a CDN buscar o conteúdo de novo"
+    tipo: operacao
+    fonte: { nome: ccu, referencia: "Operações post-invalidate e post-delete, por URL, tag e CP code" }
+  - nome: comparar-hostnames
+    status: planejada   # INFERIDO INF-CDN-02
+    intencao: "Saber o que muda de nome entre teste e produção"
+    tipo: consulta
+    sub_recursos: [hostname]
+    fonte: { nome: papi, referencia: "Operação get-property-hostnames-diff" }
+
+fora_da_lista:
+  - { item: "Operações get e list de propriedades, versões, hostnames e ativações", motivo: "São do discovery" }
+  - { item: "Contratos, grupos, produtos e formatos de regra", motivo: "Dados do fornecedor ou apoio às pré-checagens" }
+  - { item: "Operações de edge hostname, CP code e include", motivo: "Existem sem a propriedade: são outras tecnologias do domínio" }
+  - { item: "Operações em massa (bulk) e search", motivo: "Repetem para várias propriedades o que as capacidades fazem em uma" }
+  - { item: "Ativação de hostnames fora da versão (hostname bucket)", motivo: "Não há propriedade desse tipo no piloto" }
+  - { item: "Comportamentos e overrides próprios (custom)", motivo: "Criados pela Akamai, só leitura" }
+  - { item: "Desafios de certificado (certificate-challenges)", motivo: "Certificado é de outro time" }
+  - { item: "Operação rate-limit-status", motivo: "Apoio à pré-checagem de limpar-cache" }
+  - { item: "Configurações do cliente e build da API", motivo: "Não mudam a entrega" }
+
+proibido:
+  - Editar uma versão que está ou já esteve ativa. A mudança sempre entra em uma versão nova.
+  - Ativar em produção uma versão que não passou pela rede de teste.
+  - Aceitar todos os avisos da ativação sem mostrar cada um a quem pede.
+  - Limpar o cache por CP code sem confirmação, porque atinge o site inteiro e sobrecarrega a origem.
+  - Remover ou alterar itens que não estão no pedido.
