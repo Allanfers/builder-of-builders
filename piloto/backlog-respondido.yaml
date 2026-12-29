@@ -1,0 +1,528 @@
+# Resposta que o piloto deu a cada item do backlog. Todas são simuladas: ninguém do time respondeu.
+# situacao: testado   = executado no piloto, contra o simulador ou o banco local
+#           definido  = tem lugar nos arquivos, e o validador, o lint ou um teste cobra
+#           proposta  = só a resposta escrita aqui; nada foi construído
+# resposta_real: preencha com a decisão do time. Vazio = ainda sem resposta.
+itens:
+- id: B0-01
+  titulo: Idempotência
+  situacao: testado
+  resposta_simulada: Todo role roda duas vezes e a segunda tem changed=0
+  onde: ansible-redes/tests/e2e/rodar.py
+  resposta_real: null
+- id: B0-02
+  titulo: Estado desejado declarado
+  situacao: testado
+  resposta_simulada: O declarado é gravado depois da execução conferida, e a coleta compara com ele
+  onde: banco/nucleo.sql, tabela declarado
+  resposta_real: null
+- id: B0-03
+  titulo: Policy as code
+  situacao: definido
+  resposta_simulada: Schemas e regras R01 a R23 no pull request. Formato de nome é cobrado na entrada do role; tags, só na criação e na atualização
+  onde: cortex/ferramentas/validar.py
+  resposta_real: null
+- id: B0-04
+  titulo: Segredos fora do repositório
+  situacao: definido
+  resposta_simulada: Busca de padrões de segredo nas definições. Certificado só por referência ao cofre. Falta uma varredura própria no repositório inteiro
+  onde: cortex/ferramentas/validar.py, regra SEGREDO
+  resposta_real: null
+- id: B0-05
+  titulo: Contrato de capacidade
+  situacao: definido
+  resposta_simulada: 37 contratos completos, dos quais 25 têm role
+  onde: cortex/2-tecnologias/
+  resposta_real: null
+- id: B0-06
+  titulo: Testes obrigatórios
+  situacao: testado
+  resposta_simulada: Quatro cenários por capacidade, contra um simulador da API da Azure. Falta o gateway real
+  onde: ansible-redes/tests/e2e/rodar.py
+  resposta_real: null
+- id: B0-07
+  titulo: Menor privilégio
+  situacao: definido
+  resposta_simulada: Permissões declaradas no contrato. Na Akamai e no BIND os nomes são descritivos, não códigos oficiais
+  onde: execucao.permissoes no contract.yaml
+  resposta_real: null
+- id: B0-08
+  titulo: 'Ansible: sempre usar roles'
+  situacao: definido
+  resposta_simulada: Playbook só chama o role
+  onde: ansible-redes/playbooks/azure_app_gateway.yml
+  resposta_real: null
+- id: B0-09
+  titulo: 'Ansible: lógica em filter plugins'
+  situacao: definido
+  resposta_simulada: Cálculo todo em filter plugin. Jinja com até dois filtros, sem laço nem condição aninhada
+  onde: ansible-redes/plugins/filter/azure_app_gateway.py
+  resposta_real: null
+- id: B0-10
+  titulo: 'Ansible: nome completo dos módulos'
+  situacao: definido
+  resposta_simulada: Cobrado pelo ansible-lint
+  onde: ansible-redes/.ansible-lint
+  resposta_real: null
+- id: B0-11
+  titulo: 'Ansible: perfil do ansible-lint'
+  situacao: definido
+  resposta_simulada: Perfil production
+  onde: ansible-redes/.ansible-lint
+  resposta_real: null
+- id: B0-12
+  titulo: 'Dados: campos obrigatórios em toda tabela'
+  situacao: definido
+  resposta_simulada: Nove campos, aplicados a todas as tabelas geradas. Falta cruzar com o banco real
+  onde: cortex/0-base/campos-obrigatorios.yaml
+  resposta_real: null
+- id: B0-13
+  titulo: 'Dados: convenção de nomes'
+  situacao: definido
+  resposta_simulada: Minúsculas com sublinhado e domínio ou tecnologia na frente. O formato é cobrado pelo schema; o prefixo, não
+  onde: cortex/0-base/schemas/technology.schema.yaml
+  resposta_real: null
+- id: B0-14
+  titulo: 'Dados: rastreio de alterações e drift'
+  situacao: testado
+  resposta_simulada: Uma tabela de histórico e uma de desvios para todas as tecnologias
+  onde: banco/nucleo.sql
+  resposta_real: null
+- id: B0-15
+  titulo: Estrutura das camadas (meta-schema)
+  situacao: definido
+  resposta_simulada: Lista de arquivos e schemas das quatro camadas
+  onde: cortex/0-base/estrutura.yaml
+  resposta_real: null
+- id: B0-16
+  titulo: Herança e overrides
+  situacao: definido
+  resposta_simulada: Há um override de exemplo, no BIND. O validador confere o registro; perceber que uma regra foi quebrada ainda é da revisão
+  onde: cortex/2-tecnologias/dns-externo/bind/overrides.yaml
+  resposta_real: null
+- id: B0-17
+  titulo: Registro de decisões (ADR)
+  situacao: definido
+  resposta_simulada: 'Regra R21: override sem ADR existente é recusado'
+  onde: cortex/ferramentas/validar.py
+  resposta_real: null
+- id: B0-18
+  titulo: Validador no pull request
+  situacao: definido
+  resposta_simulada: Workflow no pull request. Bloquear o merge exige ligar a proteção da branch no GitHub
+  onde: .github/workflows/piloto.yml
+  resposta_real: null
+- id: B0-19
+  titulo: Relações entre domínios
+  situacao: proposta
+  resposta_simulada: Por enquanto, campo do tipo referencia com o id_recurso do outro lado. O banco ainda não confere se ele existe, porque o outro lado pode não ter sido coletado
+  onde: campos do tipo referencia
+  resposta_real: null
+- id: B0-20
+  titulo: Regra de chave de identificação
+  situacao: definido
+  resposta_simulada: 'Cada tecnologia diz como montar a chave. Exemplo no BIND: servidor primário e zona; os secundários não geram registro'
+  onde: identificacao no technology.yaml
+  resposta_real: null
+- id: B0-21
+  titulo: Ciclo de mudança e tipo de rollback
+  situacao: definido
+  resposta_simulada: 'Três ciclos: efeito_imediato, versao_com_ativacao e sincronizacao'
+  onde: ciclo_de_mudanca no technology.yaml
+  resposta_real: null
+- id: B0-22
+  titulo: Quando não há collection Ansible oficial
+  situacao: definido
+  resposta_simulada: Mantida a ordem da regra A11. A escolha e o motivo ficam no technology.yaml
+  onde: integracao no technology.yaml
+  resposta_real: null
+- id: B0-23
+  titulo: Campo função em todo recurso
+  situacao: proposta
+  resposta_simulada: Campo funcao em campos-obrigatorios, com valor vindo do domínio. Não entrou porque muda todas as tabelas que já existem
+  onde: nenhum
+  resposta_real: null
+- id: B0-24
+  titulo: 'Fronteira de dados: dono e referência'
+  situacao: definido
+  resposta_simulada: de_outro_time no domínio e campo do tipo referencia
+  onde: cortex/1-dominios/
+  resposta_real: null
+- id: B0-25
+  titulo: 'Fronteira de dados: três modos de obter'
+  situacao: testado
+  resposta_simulada: Só o modo manual foi executado. Ingestão e API existem como valores no contrato
+  onde: modo no contract.yaml
+  resposta_real: null
+- id: B0-26
+  titulo: 'Fronteira de dados: frescor e fallback'
+  situacao: proposta
+  resposta_simulada: Idade máxima de 24 horas para dado de ingestão; passou disso, pedir o input manual
+  onde: nenhum
+  resposta_real: null
+- id: B0-27
+  titulo: 'Fronteira de dados: controle do input manual'
+  situacao: testado
+  resposta_simulada: IP fora do formato é recusado, valor diferente do banco pede confirmação, e fica registrado quem informou
+  onde: ansible-redes/roles/azure_app_gateway_comum
+  resposta_real: null
+- id: B0-28
+  titulo: Modo de administração e estado do ativo
+  situacao: proposta
+  resposta_simulada: Campo administrado_por no ativo. Vale para firewall com gerenciador, que ficou fora do piloto
+  onde: nenhum
+  resposta_real: null
+- id: B0-29
+  titulo: Ordem entre registros
+  situacao: proposta
+  resposta_simulada: Usar a prioridade quando a plataforma tem uma, como na Azure e na GCP. Campo posicao só onde a ordem é a da lista
+  onde: nenhum
+  resposta_real: null
+- id: B0-30
+  titulo: Ativo lógico e membros físicos
+  situacao: proposta
+  resposta_simulada: Registro só do ativo lógico, com lista de membros. Não apareceu nas tecnologias do piloto
+  onde: nenhum
+  resposta_real: null
+- id: B0-31
+  titulo: Capacidade que muda vários equipamentos
+  situacao: proposta
+  resposta_simulada: Parar no primeiro erro, desfazer só o equipamento que falhou e registrar o resultado de cada um
+  onde: nenhum
+  resposta_real: null
+- id: B0-32
+  titulo: 'Origem do dado: configurado, aprendido ou do fornecedor'
+  situacao: testado
+  resposta_simulada: configurado e aprendido. Aprendido nunca gera drift, e o banco recusa se gerar
+  onde: banco/ddl/
+  resposta_real: null
+- id: B0-33
+  titulo: Rollback automático por tempo
+  situacao: proposta
+  resposta_simulada: Prazo de 10 minutos onde a plataforma oferece. Azure, GCP e Akamai não cortam o acesso da automação, porque a API é outra rede
+  onde: nenhum
+  resposta_real: null
+- id: B0-34
+  titulo: Ativação gradual
+  situacao: proposta
+  resposta_simulada: Na Akamai, a produção exige a mesma versão ativa em teste. Falta um campo comum para etapas e critério
+  onde: cortex/2-tecnologias/cdn/akamai-cdn/capacidades/ativar-versao/contract.yaml
+  resposta_real: null
+- id: B0-35
+  titulo: Nível de impacto e janela de mudança
+  situacao: proposta
+  resposta_simulada: 'Três níveis: baixo, médio e alto. Só o alto exige janela. Falta o campo no contrato'
+  onde: nenhum
+  resposta_real: null
+- id: B0-36
+  titulo: Certificado como objeto comum
+  situacao: proposta
+  resposta_simulada: Domínio próprio de certificados, do time de segurança, com validade e lugares onde está instalado
+  onde: nenhum
+  resposta_real: null
+- id: B0-37
+  titulo: Tempo até valer e conferência final
+  situacao: testado
+  resposta_simulada: O role só termina depois de conferir, com espera máxima de 20 minutos na Azure
+  onde: ansible-redes/roles/azure_app_gateway_comum
+  resposta_real: null
+- id: B0-38
+  titulo: Fontes oficiais e citação
+  situacao: definido
+  resposta_simulada: Todo campo cita fonte, e o conferidor procura o campo na especificação do fabricante
+  onde: cortex/ferramentas/conferir_fontes.py
+  resposta_real: null
+- id: B0-39
+  titulo: Lista de tecnologias ao criar um domínio
+  situacao: definido
+  resposta_simulada: Os quatro domínios têm lista com status e limite
+  onde: cortex/1-dominios/
+  resposta_real: null
+- id: B0-40
+  titulo: Tecnologia ou sub-recurso
+  situacao: definido
+  resposta_simulada: 'Regra R12. Aplicada também fora da Azure: edge hostname e CP code da Akamai são tecnologias, porque existem sem a propriedade'
+  onde: cortex/1-dominios/cdn/domain.yaml
+  resposta_real: null
+- id: B0-41
+  titulo: Mapear capacidades pela documentação
+  situacao: definido
+  resposta_simulada: Roteiro aplicado em sete tecnologias, com o que ficou fora e o motivo
+  onde: capacidades e fora_da_lista no technology.yaml
+  resposta_real: null
+- id: B0-42
+  titulo: Priorizar capacidades pelos chamados
+  situacao: proposta
+  resposta_simulada: 'Começar por adicionar-url, remover-url e instalar-certificado. É palpite: não vi os chamados'
+  onde: nenhum
+  resposta_real: null
+- id: B0-43
+  titulo: Encontrar sub-recursos na documentação
+  situacao: definido
+  resposta_simulada: 'Roteiro aplicado em sete tecnologias. Um erro achado: a conexão de private endpoint é tipo filho e tinha ficado fora da conta'
+  onde: cortex/0-base/mapear-sub-recursos.md
+  resposta_real: null
+- id: D1-AZ-01
+  titulo: 'Azure: naming dos recursos'
+  situacao: definido
+  resposta_simulada: Padrão fictício para nove tipos de recurso
+  onde: cortex/1-dominios/azure/domain.yaml
+  resposta_real: null
+- id: D1-AZ-02
+  titulo: 'Azure: tags obrigatórias'
+  situacao: definido
+  resposta_simulada: Cinco tags fictícias. Valores aceitos ainda sem lista
+  onde: cortex/1-dominios/azure/domain.yaml
+  resposta_real: null
+- id: D1-AZ-03
+  titulo: 'Azure: hierarquia'
+  situacao: definido
+  resposta_simulada: Management group, subscription e resource group. Falta dizer onde cada tecnologia pode morar
+  onde: cortex/1-dominios/azure/domain.yaml
+  resposta_real: null
+- id: D1-AZ-04
+  titulo: 'Azure: identidade e acesso'
+  situacao: definido
+  resposta_simulada: Uma identidade fictícia, restrita ao resource group de teste
+  onde: cortex/1-dominios/azure/domain.yaml
+  resposta_real: null
+- id: D1-AZ-05
+  titulo: 'Azure: regiões permitidas'
+  situacao: definido
+  resposta_simulada: brazilsouth e eastus2
+  onde: regioes_permitidas no domain.yaml
+  resposta_real: null
+- id: D1-AZ-06
+  titulo: 'Azure: rede base'
+  situacao: proposta
+  resposta_simulada: Hub e spoke, com o Application Gateway no spoke
+  onde: nenhum
+  resposta_real: null
+- id: D1-AZ-07
+  titulo: 'Azure: fonte do discovery'
+  situacao: proposta
+  resposta_simulada: Resource Graph a cada hora. O piloto coletou do simulador, não do Resource Graph
+  onde: discovery no domain.yaml
+  resposta_real: null
+- id: D1-AZ-08
+  titulo: 'Azure: do recurso para os campos da base'
+  situacao: testado
+  resposta_simulada: Resource ID como chave. Carga do Application Gateway simulado preenche todos os campos
+  onde: banco/cortex_banco.py
+  resposta_real: null
+- id: D1-AZ-09
+  titulo: 'Azure: versão da collection'
+  situacao: definido
+  resposta_simulada: 4.4.0 fixada. Atualizar por pull request, com os testes
+  onde: ansible-redes/requirements.yml
+  resposta_real: null
+- id: D1-AZ-10
+  titulo: 'Azure: relação com o Azure Policy'
+  situacao: proposta
+  resposta_simulada: Azure Policy cobra o que vale para qualquer origem, como tag e região. O validador cobra as definições
+  onde: nenhum
+  resposta_real: null
+- id: D1-AZ-11
+  titulo: 'Azure: fontes oficiais'
+  situacao: definido
+  resposta_simulada: As três fontes estão no domínio. O acesso pela rede da empresa não foi testado
+  onde: cortex/1-dominios/azure/domain.yaml
+  resposta_real: null
+- id: D1-AZ-12
+  titulo: 'Azure: lista de tecnologias do domínio'
+  situacao: definido
+  resposta_simulada: As 18 tecnologias a_confirmar ganharam limite. Duas foram para o time de segurança
+  onde: cortex/1-dominios/azure/domain.yaml
+  resposta_real: null
+- id: D1-M-01
+  titulo: Critério do que é um domínio
+  situacao: definido
+  resposta_simulada: O critério funcionou nos três domínios novos, sem caso duvidoso
+  onde: cortex/1-dominios/
+  resposta_real: null
+- id: D1-M-02
+  titulo: 'Decisão: registrar o critério em ADR'
+  situacao: definido
+  resposta_simulada: Já está nos ADRs 0003 e 0004. O piloto não mudou nada
+  onde: cortex/docs/adr/
+  resposta_real: null
+- id: D1-M-03
+  titulo: 'Arquivo: perguntas.md'
+  situacao: proposta
+  resposta_simulada: As perguntas de piloto/inferencias.yaml servem de primeiro roteiro da entrevista
+  onde: piloto/inferencias.yaml
+  resposta_real: null
+- id: D1-M-04
+  titulo: 'Arquivo: domain.yaml'
+  situacao: definido
+  resposta_simulada: 'Domínio funcao não tem plataforma: ela fica na tecnologia. Testado com CDN e DNS externo'
+  onde: cortex/0-base/schemas/domain.schema.yaml
+  resposta_real: null
+- id: D1-M-05
+  titulo: 'Arquivo: spec.md'
+  situacao: proposta
+  resposta_simulada: Não criar. O domain.yaml já tem descrição, limites, dono e o que fica fora
+  onde: nenhum
+  resposta_real: null
+- id: D1-M-06
+  titulo: 'Arquivo: discovery.yaml'
+  situacao: proposta
+  resposta_simulada: Não criar por enquanto. Os campos comuns já estão em campos-obrigatorios, e a fonte, em plataforma.discovery
+  onde: nenhum
+  resposta_real: null
+- id: D1-M-07
+  titulo: 'Pasta: policies'
+  situacao: proposta
+  resposta_simulada: Não criar a pasta agora. As regras ficam no validador, com um caso que falha para cada uma
+  onde: cortex/ferramentas/test_validar.py
+  resposta_real: null
+- id: D1-M-08
+  titulo: 'Arquivo: context file por domínio'
+  situacao: proposta
+  resposta_simulada: Não criar. O AGENTS.md já aponta o domain.yaml para as duas ferramentas
+  onde: nenhum
+  resposta_real: null
+- id: D1-M-09
+  titulo: 'Skill: criar-dominio'
+  situacao: proposta
+  resposta_simulada: Criar a skill com o fluxo do guia de operação. O piloto criou três domínios seguindo só o guia
+  onde: cortex/docs/guia-de-operacao.md
+  resposta_real: null
+- id: D1-M-10
+  titulo: 'Exemplo de referência: Azure'
+  situacao: definido
+  resposta_simulada: Azure preenchido, com dados fictícios
+  onde: cortex/1-dominios/azure/domain.yaml
+  resposta_real: null
+- id: D1-M-11
+  titulo: 'Teste das definições: load balancer, com F5 BIG-IP'
+  situacao: proposta
+  resposta_simulada: Depende de um dev do time e de dados reais. Não dá para simular
+  onde: nenhum
+  resposta_real: null
+- id: D1-M-12
+  titulo: Dados de fornecedor em mais de um domínio
+  situacao: definido
+  resposta_simulada: Arquivo único da Akamai, usado por CDN e DNS externo. Regra R22
+  onde: cortex/1-dominios/fornecedores/akamai.yaml
+  resposta_real: null
+- id: T2-AGW-01
+  titulo: 'Application Gateway: definição da tecnologia'
+  situacao: definido
+  resposta_simulada: Passa no validador sem override
+  onde: cortex/2-tecnologias/azure/app-gateway/technology.yaml
+  resposta_real: null
+- id: T2-AGW-02
+  titulo: 'Application Gateway: lista de capacidades'
+  situacao: testado
+  resposta_simulada: As 25 capacidades foram aceitas e têm contrato e role
+  onde: cortex/2-tecnologias/azure/app-gateway/capacidades/
+  resposta_real: null
+- id: T2-AGW-03
+  titulo: 'Application Gateway: sub-recursos que faltam'
+  situacao: definido
+  resposta_simulada: 12 modelados e 13 descartados por falta de uso no ambiente fictício
+  onde: sub_recursos_pendentes no technology.yaml
+  resposta_real: null
+- id: T2-S-01
+  titulo: 'Skills: criar-tecnologia e criar-capacidade'
+  situacao: proposta
+  resposta_simulada: As skills foram seguidas no piloto, por quem já conhecia o projeto. O teste em conversa nova continua pendente
+  onde: .claude/skills/
+  resposta_real: null
+- id: T2-S-02
+  titulo: 'Skill: criar-role'
+  situacao: definido
+  resposta_simulada: Campos preenchidos com valores fictícios
+  onde: .claude/skills/criar-role/preencher.md
+  resposta_real: null
+- id: T2-VNET-01
+  titulo: 'Teste da fábrica: VNet criada pela IA'
+  situacao: definido
+  resposta_simulada: VNet criada com subnet e peering e dois contratos. Tempo e retrabalho não foram medidos
+  onde: cortex/2-tecnologias/azure/vnet/
+  resposta_real: null
+- id: C3-01
+  titulo: Contrato declara os dados de fora
+  situacao: definido
+  resposta_simulada: Dado de fora exige dono e modo; o schema recusa sem eles
+  onde: cortex/0-base/schemas/contract.schema.yaml
+  resposta_real: null
+- id: C3-02
+  titulo: 'Application Gateway: adicionar URL'
+  situacao: testado
+  resposta_simulada: 'No gateway simulado: URL criada, demais iguais e rollback certo'
+  onde: ansible-redes/roles/azure_app_gateway_adicionar_url
+  resposta_real: null
+- id: MO-01
+  titulo: Dois repositórios separados
+  situacao: proposta
+  resposta_simulada: Mantido. No piloto os dois ficam lado a lado no mesmo repositório Git, só para o teste
+  onde: ansible-redes/
+  resposta_real: null
+- id: MO-02
+  titulo: Ligação entre os repositórios
+  situacao: definido
+  resposta_simulada: O nome do role sai de execucao.role
+  onde: ansible-redes/ferramentas/gerar_role.py
+  resposta_real: null
+- id: MO-03
+  titulo: 'Ordem: definição primeiro, código depois'
+  situacao: proposta
+  resposta_simulada: Aceita. O piloto não seguiu, porque tudo foi feito em uma branch
+  onde: nenhum
+  resposta_real: null
+- id: MO-04
+  titulo: Uma checagem em cada repositório
+  situacao: definido
+  resposta_simulada: gerar_role.py --conferir falha se o role e o contrato divergem
+  onde: ansible-redes/ferramentas/gerar_role.py
+  resposta_real: null
+- id: MO-05
+  titulo: Habilitar a capacidade só no fim
+  situacao: definido
+  resposta_simulada: Nenhuma capacidade foi para habilitada, porque nada rodou na Azure real
+  onde: status no technology.yaml
+  resposta_real: null
+- id: MO-06
+  titulo: AGENTS.md no repositório Ansible
+  situacao: definido
+  resposta_simulada: O AGENTS.md aponta para o padrão da camada 0
+  onde: ansible-redes/AGENTS.md
+  resposta_real: null
+- id: MO-07
+  titulo: 'Córtex: ponto de entrada único'
+  situacao: proposta
+  resposta_simulada: Mantido. Depende dos MCPs
+  onde: nenhum
+  resposta_real: null
+- id: MO-08
+  titulo: Regra de entrada no AGENTS.md do córtex
+  situacao: proposta
+  resposta_simulada: O AGENTS.md já diz que o código fica fora. Falta apontar o conexoes.yaml quando os MCPs existirem
+  onde: cortex/AGENTS.md
+  resposta_real: null
+- id: MO-09
+  titulo: 'Arquivo de definição: conexoes.yaml'
+  situacao: definido
+  resposta_simulada: Repositório por domínio e três MCPs propostos. Regra R23. A comparação com o .mcp.json não existe, porque o arquivo não existe
+  onde: cortex/0-base/conexoes.yaml
+  resposta_real: null
+- id: MO-10
+  titulo: Permissões do MCP do GitHub
+  situacao: proposta
+  resposta_simulada: Token sem merge e branch principal protegida. Nada foi configurado no GitHub
+  onde: cortex/0-base/conexoes.yaml
+  resposta_real: null
+- id: MO-11
+  titulo: Testes do role no GitHub Actions
+  situacao: definido
+  resposta_simulada: Lint, testes unitários e fim a fim no Actions, contra o simulador
+  onde: .github/workflows/piloto.yml
+  resposta_real: null
+- id: MO-12
+  titulo: 'MCP do Ansible: escopo'
+  situacao: proposta
+  resposta_simulada: Só consulta
+  onde: cortex/0-base/conexoes.yaml
+  resposta_real: null

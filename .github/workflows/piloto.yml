@@ -1,0 +1,51 @@
+name: Definições e roles
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  definicoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ansible-redes/requirements.txt
+      - run: python cortex/ferramentas/validar.py
+      - run: python cortex/ferramentas/validar.py --como-definido
+      - run: python -m pytest -q cortex/ferramentas piloto
+      - run: python piloto/inferencias.py conferir
+      - run: python banco/cortex_banco.py ddl --conferir
+
+  roles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ["1/4", "2/4", "3/4", "4/4"]
+    defaults:
+      run:
+        working-directory: ansible-redes
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: ansible-galaxy collection install -r requirements.yml -p .collections
+      - run: python ferramentas/gerar_role.py --cortex ../cortex --conferir
+      - run: ansible-lint
+        if: matrix.parte == '1/4'
+      - run: python -m pytest -q tests/unit
+        if: matrix.parte == '1/4'
+      # Contra o simulador local. Nada aqui acessa a Azure.
+      - run: python tests/e2e/rodar.py --parte ${{ matrix.parte }} --processos 2
