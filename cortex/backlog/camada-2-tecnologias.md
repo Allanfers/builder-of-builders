@@ -44,6 +44,6 @@ Verificar: Nenhum <<PREENCHER_ restante, e cada item do contrato tem uma tarefa 
 
 A detalhar · Prioridade alta · Teste da fábrica · Fase: Núcleo Azure · Origem: Conversa
 
-Pedir à IA a VNet e suas dependências, pela skill `criar-tecnologia`. Substitui o T2-DNS-01, que usava o Azure DNS (ADR 0013).
+Pedir à IA a VNet e suas dependências, pela skill `criar-tecnologia`. Substitui o T2-DNS-01, que usava o Azure DNS (ADR 0013). Roteiro e resultados em `docs/roteiro-de-teste.md`.
 
 Verificar: Medir tempo, erros achados na revisão e correções manuais

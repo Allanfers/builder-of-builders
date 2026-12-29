@@ -48,6 +48,8 @@ Este repositório foi desenhado para ser operado por IA. Quem trabalha nele não
 - **Validador** no pull request: hoje a conferência é por revisão humana.
 - **MCPs**: hoje o dev clona os dois repositórios.
 
+Como testar as skills: [docs/roteiro-de-teste.md](docs/roteiro-de-teste.md).
+
 O teste que vai dizer se a hipótese funciona é pedir à IA uma tecnologia nova sem ajuda, a VNet, e medir o retrabalho.
 
 Para o fluxo completo de cada tarefa, com os arquivos que mudam e quem aprova, veja [docs/guia-de-operacao.md](docs/guia-de-operacao.md).

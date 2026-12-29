@@ -49,6 +49,8 @@ Agents, skills e MCP no Copilot: Allan informou que sim em 28/12/2026. Falta tes
 
 ## Próximos passos de construção
 
+Como testar as skills, passo a passo: [roteiro-de-teste.md](roteiro-de-teste.md).
+
 1. Testar a skill `criar-capacidade` no Application Gateway, começando por `remover-url`.
 2. Teste da fábrica: VNet criada pela skill `criar-tecnologia`, medindo tempo, erros achados na revisão e correções manuais.
 3. Depois: validador no GitHub Actions, com os schemas e as regras R01 a R20 de `0-base/estrutura.yaml`.

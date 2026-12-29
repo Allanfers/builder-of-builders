@@ -89,7 +89,7 @@ O validador ainda não existe, então esta conferência é a única antes da rev
 
 ## 10. Entregar
 
-Crie a branch `tecnologia-<nome>`, faça o commit e abra o pull request. Nunca faça merge. Se não der para abrir, entregue o link da branch. Na descrição:
+Parta da branch principal atualizada, salvo se a pessoa indicar outra. Crie a branch `tecnologia-<nome>`, faça o commit e abra o pull request. Nunca faça merge. Se não der para abrir, entregue o link da branch. Na descrição:
 
 - fontes consultadas, com versão, e as que não abriram;
 - total de sub-recursos encontrados, modelados e pendentes;
