@@ -4,7 +4,7 @@ type: object
 additionalProperties: false
 required: [versao_definicoes, camada, nome, tipo, status, dono, descricao, tecnologias, de_outro_time, fontes]
 properties:
-  versao_definicoes: { const: "0.7" }
+  versao_definicoes: { const: "0.8" }
   camada: { const: 1 }
   nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
   tipo:
@@ -16,7 +16,7 @@ properties:
   tecnologias:
     type: array
     minItems: 1
-    description: Tudo o que o time administra neste domínio, mesmo sem automação. É a fronteira de dados e o roadmap.
+    description: Todas as tecnologias que estão dentro deste domínio, mesmo sem automação. É a fronteira de dados e o roadmap.
     items:
       type: object
       additionalProperties: false
@@ -26,8 +26,8 @@ properties:
         status:
           enum: [a_confirmar, planejada, em_construcao, habilitada]
           description: >-
-            a_confirmar - falta saber se é do time.
-            planejada - é do time, ainda sem definição.
+            a_confirmar - falta saber se está dentro do domínio.
+            planejada - está dentro do domínio, ainda sem definição.
             em_construcao - já tem technology.yaml em rascunho.
             habilitada - definida e com ao menos uma capacidade definida.
         limite:

@@ -308,7 +308,7 @@ Verificar: Validador recusa tecnologia definida com campo sem fonte
 
 Em rascunho · Prioridade alta · Fronteira de dados · Fase: Núcleo Azure · Origem: Conversa
 
-Todo domínio nasce com a lista das tecnologias que o time administra, com status (planejada, em construção, habilitada) e limite, e do que é de outro time. As planejadas formam o roadmap da camada 2.
+Todo domínio nasce com a lista das tecnologias que estão dentro dele, com status (planejada, em construção, habilitada) e limite, e do que é de outro time. As planejadas formam o roadmap da camada 2.
 
 Verificar: Pedido para tecnologia fora da lista é recusado com aviso
 

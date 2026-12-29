@@ -88,11 +88,11 @@ A detalhar · Prioridade alta · Fontes oficiais · Fase: Núcleo Azure · Orige
 
 Verificar: Copilot consulta as três fontes a partir da rede da empresa
 
-### D1-AZ-12 Azure: lista de tecnologias do time
+### D1-AZ-12 Azure: lista de tecnologias do domínio
 
 Em rascunho · Prioridade alta · Fronteira de dados · Fase: Núcleo Azure · Origem: Conversa
 
-Listar tudo o que o time de redes administra na Azure, mesmo sem automação, com o limite de cada uma, e o que é de outro time. Aplica o B0-39.
+Listar todas as tecnologias que estão dentro do domínio Azure, mesmo sem automação, com o limite de cada uma, e o que é de outro time. Aplica o B0-39.
 
 Verificar: Time confirma que a lista está completa; cada item tem status e limite
 

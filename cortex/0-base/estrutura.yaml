@@ -1,5 +1,5 @@
 # Quais arquivos cada camada precisa ter. Lido pelo validador.
-versao_definicoes: "0.7"
+versao_definicoes: "0.8"
 
 camadas:
   - camada: 1

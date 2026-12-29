@@ -4,7 +4,7 @@ type: object
 additionalProperties: false
 required: [versao_definicoes, camada, nome, dominio, status, dono, descricao, modelo, sub_recursos, sub_recursos_pendentes, capacidades, fora_da_lista, proibido]
 properties:
-  versao_definicoes: { const: "0.7" }
+  versao_definicoes: { const: "0.8" }
   camada: { const: 2 }
   nome: { $ref: "#/$defs/nome_pasta" }
   dominio: { $ref: "#/$defs/nome_pasta" }

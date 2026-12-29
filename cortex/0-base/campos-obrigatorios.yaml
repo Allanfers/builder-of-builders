@@ -1,6 +1,6 @@
 # Campos que toda tabela de toda tecnologia tem.
 # RASCUNHO: cruzar com as tabelas que já existem no banco antes de definir.
-versao_definicoes: "0.7"
+versao_definicoes: "0.8"
 status: rascunho
 
 campos:
