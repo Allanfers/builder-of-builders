@@ -1,0 +1,273 @@
+versao_definicoes: "0.8"
+camada: 2
+nome: vnet
+dominio: azure
+status: rascunho
+dono: squad-conectividade-cloud   # INFERIDO INF-VNET-01
+descricao: Rede virtual da Azure, com subnets e peerings.
+
+modelo:
+  tabela: azure_vnet
+  campos_proprios:
+    - nome: nome
+      tipo: texto
+      obrigatorio: true
+      descricao: Nome da VNet
+      fonte: { nome: api-rest, campo: "name" }
+    - nome: localizacao
+      tipo: texto
+      obrigatorio: true
+      descricao: Região da Azure
+      fonte: { nome: api-rest, campo: "location" }
+    - nome: tags
+      tipo: objeto
+      obrigatorio: true
+      descricao: Tags do recurso
+      fonte: { nome: api-rest, campo: "tags" }
+    - nome: prefixos
+      tipo: lista
+      obrigatorio: true
+      descricao: Blocos de endereço da VNet, em CIDR
+      fonte: { nome: api-rest, campo: "properties.addressSpace.addressPrefixes" }
+    - nome: servidores_dns
+      tipo: lista
+      obrigatorio: false
+      descricao: Servidores DNS próprios. Vazio usa o da Azure
+      fonte: { nome: api-rest, campo: "properties.dhcpOptions.dnsServers" }
+    - nome: plano_ddos
+      tipo: referencia
+      obrigatorio: false
+      descricao: Plano de proteção DDoS. O recurso ainda não está em nenhuma lista do domínio
+      fonte: { nome: api-rest, campo: "properties.ddosProtectionPlan" }
+    - nome: protecao_ddos
+      tipo: booleano
+      obrigatorio: false
+      descricao: Proteção DDoS ligada
+      fonte: { nome: api-rest, campo: "properties.enableDdosProtection" }
+  drift:
+    comparar: [tags, prefixos, servidores_dns, plano_ddos, protecao_ddos]
+
+sub_recursos:
+  - nome: subnet
+    descricao: Fatia da VNet onde os recursos são ligados
+    tabela: azure_vnet_subnets
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro da VNet
+        fonte: { nome: api-rest, campo: "properties.subnets[].name" }
+      - nome: prefixos
+        tipo: lista
+        obrigatorio: true
+        descricao: Blocos de endereço da subnet, em CIDR
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.addressPrefixes" }
+      - nome: nsg
+        tipo: referencia
+        obrigatorio: false
+        descricao: Recurso da tecnologia nsg
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.networkSecurityGroup" }
+      - nome: route_table
+        tipo: referencia
+        obrigatorio: false
+        descricao: Recurso da tecnologia route-table
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.routeTable" }
+      - nome: nat_gateway
+        tipo: referencia
+        obrigatorio: false
+        descricao: Recurso da tecnologia nat-gateway
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.natGateway" }
+      - nome: service_endpoints
+        tipo: lista
+        obrigatorio: false
+        descricao: Serviços da Azure com acesso direto pela subnet
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.serviceEndpoints" }
+      - nome: delegacoes
+        tipo: lista
+        obrigatorio: false
+        descricao: Serviço que pode injetar recursos na subnet
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.delegations" }
+      - nome: politica_private_endpoint
+        tipo: texto
+        obrigatorio: false
+        descricao: Se NSG e rota valem para private endpoints
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.privateEndpointNetworkPolicies" }
+      - nome: saida_padrao
+        tipo: booleano
+        obrigatorio: false
+        descricao: Se a subnet sai para a internet sem NAT próprio
+        fonte: { nome: api-rest, campo: "properties.subnets[].properties.defaultOutboundAccess" }
+    drift:
+      comparar: [prefixos, nsg, route_table, nat_gateway, service_endpoints, delegacoes, politica_private_endpoint, saida_padrao]
+  - nome: peering
+    descricao: Ligação desta VNet com outra. Existe um lado em cada VNet
+    tabela: azure_vnet_peerings
+    campos_proprios:
+      - nome: nome
+        tipo: texto
+        obrigatorio: true
+        descricao: Nome dentro da VNet
+        fonte: { nome: api-rest, campo: "properties.virtualNetworkPeerings[].name" }
+      - nome: vnet_remota
+        tipo: referencia
+        obrigatorio: true
+        descricao: Outra VNet, desta tecnologia
+        fonte: { nome: api-rest, campo: "properties.virtualNetworkPeerings[].properties.remoteVirtualNetwork" }
+      - nome: permite_acesso
+        tipo: booleano
+        obrigatorio: true
+        descricao: Se as duas VNets se falam
+        fonte: { nome: api-rest, campo: "properties.virtualNetworkPeerings[].properties.allowVirtualNetworkAccess" }
+      - nome: permite_trafego_encaminhado
+        tipo: booleano
+        obrigatorio: true
+        descricao: Se aceita tráfego que não nasceu na VNet remota
+        fonte: { nome: api-rest, campo: "properties.virtualNetworkPeerings[].properties.allowForwardedTraffic" }
+      - nome: oferece_gateway
+        tipo: booleano
+        obrigatorio: true
+        descricao: Se empresta o gateway para a VNet remota
+        fonte: { nome: api-rest, campo: "properties.virtualNetworkPeerings[].properties.allowGatewayTransit" }
+      - nome: usa_gateway_remoto
+        tipo: booleano
+        obrigatorio: true
+        descricao: Se usa o gateway da VNet remota
+        fonte: { nome: api-rest, campo: "properties.virtualNetworkPeerings[].properties.useRemoteGateways" }
+      - nome: estado
+        tipo: texto
+        obrigatorio: false
+        descricao: Initiated, Connected ou Disconnected. Calculado pela plataforma
+        fonte: { nome: api-rest, campo: "properties.virtualNetworkPeerings[].properties.peeringState" }
+    drift:
+      comparar: [vnet_remota, permite_acesso, permite_trafego_encaminhado, oferece_gateway, usa_gateway_remoto]
+
+sub_recursos_pendentes: []
+
+capacidades:
+  - nome: criar-vnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Ter uma rede nova"
+    tipo: criacao
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_CreateOrUpdate" }
+  - nome: remover-vnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Eliminar uma rede sem uso"
+    tipo: remocao
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_Delete" }
+  - nome: ampliar-enderecos-da-vnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Ter mais endereços na rede"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_CreateOrUpdate, campo addressSpace" }
+  - nome: retirar-enderecos-da-vnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Devolver um bloco de endereços sem uso"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_CreateOrUpdate, campo addressSpace" }
+  - nome: ajustar-dns-da-vnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Mudar quem resolve nomes para a rede"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_CreateOrUpdate, campo dhcpOptions" }
+  - nome: ajustar-protecao-ddos
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Ligar ou desligar a proteção DDoS da rede"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_CreateOrUpdate, campo ddosProtectionPlan" }
+  - nome: atualizar-tags
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Corrigir as tags da rede"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_UpdateTags" }
+  - nome: consultar-ip-livre
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Saber se um IP está livre na rede"
+    tipo: consulta
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_CheckIPAddressAvailability" }
+  - nome: consultar-uso-das-subnets
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Saber quantos endereços sobram em cada subnet"
+    tipo: consulta
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworks_ListUsage" }
+  - nome: criar-subnet
+    status: em_construcao   # INFERIDO INF-VNET-03
+    intencao: "Separar uma fatia da rede para um uso novo"
+    tipo: criacao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_CreateOrUpdate" }
+  - nome: remover-subnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Devolver uma fatia da rede sem uso"
+    tipo: remocao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_Delete" }
+  - nome: redimensionar-subnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Aumentar ou diminuir uma subnet"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_CreateOrUpdate, campo addressPrefixes" }
+  - nome: associar-nsg-a-subnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Aplicar um conjunto de regras de acesso a uma subnet"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_CreateOrUpdate, campo networkSecurityGroup" }
+  - nome: associar-rotas-a-subnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Aplicar uma tabela de rotas a uma subnet"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_CreateOrUpdate, campo routeTable" }
+  - nome: associar-nat-a-subnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Definir por onde a subnet sai para a internet"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_CreateOrUpdate, campos natGateway e defaultOutboundAccess" }
+  - nome: ajustar-service-endpoints
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Dar à subnet acesso direto a um serviço da Azure"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_CreateOrUpdate, campo serviceEndpoints" }
+  - nome: delegar-subnet
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Reservar uma subnet para um serviço da Azure"
+    tipo: alteracao
+    sub_recursos: [subnet]
+    fonte: { nome: api-rest, referencia: "Operação Subnets_CreateOrUpdate, campo delegations" }
+  - nome: criar-peering
+    status: em_construcao   # INFERIDO INF-VNET-03
+    intencao: "Ligar duas redes"
+    tipo: criacao
+    sub_recursos: [peering]
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworkPeerings_CreateOrUpdate" }
+  - nome: ajustar-peering
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Mudar o que passa entre duas redes ligadas"
+    tipo: alteracao
+    sub_recursos: [peering]
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworkPeerings_CreateOrUpdate" }
+  - nome: remover-peering
+    status: planejada   # INFERIDO INF-VNET-02
+    intencao: "Desligar duas redes"
+    tipo: remocao
+    sub_recursos: [peering]
+    fonte: { nome: api-rest, referencia: "Operação VirtualNetworkPeerings_Delete" }
+
+fora_da_lista:
+  - { item: "Operações Get, List e List All de VNet, subnet e peering", motivo: "São do discovery" }
+  - { item: "Operação ListDdosProtectionStatus", motivo: "Leitura de apoio a ajustar-protecao-ddos" }
+  - { item: "Operação MoveIpConfigurations", motivo: "Move IP entre recursos de outros times" }
+  - { item: "Operações Subnets_PrepareNetworkPolicies e UnprepareNetworkPolicies", motivo: "Chamadas pelos serviços da Azure quando a subnet é delegada" }
+  - { item: "Operações ResourceNavigationLinks_List e ServiceAssociationLinks_List", motivo: "Apoio à pré-checagem de remover-subnet" }
+  - { item: "Sincronizar peering", motivo: "Parte de ampliar-enderecos-da-vnet: o peering precisa ser sincronizado quando os endereços mudam" }
+  - { item: "Listas flowLogs e ipAllocations", motivo: "Só apontam para outros recursos: são referências, não sub-recursos" }
+
+proibido:
+  - Enviar a VNet sem as subnets e os peerings que ela já tem, porque a gravação substitui o recurso inteiro.
+  - Criar VNet ou subnet com endereço que se sobrepõe a outra rede ligada a ela.
+  - Remover subnet que ainda tem recurso ligado.
+  - Remover ou alterar itens que não estão no pedido.

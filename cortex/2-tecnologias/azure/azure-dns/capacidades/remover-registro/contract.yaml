@@ -1,0 +1,62 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: remover-registro
+dominio: azure
+tecnologia: azure-dns
+sub_recursos: [conjunto_de_registros]
+status: rascunho
+descricao: Faz um nome parar de responder em uma zona pública.
+
+entradas:
+  - nome: zona
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da zona, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: nome
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome relativo à zona, como app. @ é a própria zona
+    fonte: solicitante
+    formato: '^(@|(\*\.)?([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)(\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*)$'
+  - nome: tipo
+    tipo: texto
+    obrigatoria: true
+    descricao: A, AAAA, CNAME, MX, TXT, SRV ou CAA
+    fonte: solicitante
+    formato: '^(A|AAAA|CNAME|MX|TXT|SRV|CAA)$'
+
+saidas:
+  - Nome fora da zona
+  - Valores que existiam, para recriar se preciso
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - A zona existe.
+  - O registro não é SOA nem NS da raiz da zona.
+  - O valor atual do registro foi mostrado a quem pede e confirmado.
+
+execucao:
+  role: azure_azure_dns_remover_registro
+  altera:
+    - O conjunto de registros do nome e tipo pedidos
+  nao_altera:
+    - Registros do mesmo nome com outro tipo
+    - Outros registros da zona
+  aprovacao: humana
+
+conferencia_final:
+  - Os servidores de nome da zona não respondem mais por esse nome e tipo.
+  - Os outros registros continuam iguais.
+
+rollback:
+  guardar_antes: O conjunto removido, com valores, TTL e metadados, com data e hora
+  como: Recriar o conjunto a partir do que foi guardado, com o mesmo TTL.
+  conferir: O nome volta a responder nos servidores da zona. Quem consultou no intervalo pode guardar a resposta negativa por um tempo
+
+testes:
+  ambiente: Zona separada, só para testes, sem delegação na internet
+  caminho_feliz: Remover um registro e consultar direto no servidor da zona
+  idempotencia: Repetir o pedido e confirmar que nada muda, porque o registro já não existe
+  entrada_invalida: Pedir o tipo SOA e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar a zona com a cópia anterior

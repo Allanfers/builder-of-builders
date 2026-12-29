@@ -1,0 +1,72 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: criar-registro
+dominio: azure
+tecnologia: azure-dns
+sub_recursos: [conjunto_de_registros]
+status: rascunho
+descricao: Cria um nome em uma zona pública que já existe.
+
+entradas:
+  - nome: zona
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da zona, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: nome
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome relativo à zona, como app. @ é a própria zona
+    fonte: solicitante
+    formato: '^(@|(\*\.)?([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)(\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*)$'
+  - nome: tipo
+    tipo: texto
+    obrigatoria: true
+    descricao: A, AAAA, CNAME, MX, TXT, SRV ou CAA
+    fonte: solicitante
+    formato: '^(A|AAAA|CNAME|MX|TXT|SRV|CAA)$'
+  - nome: valores
+    tipo: lista
+    obrigatoria: true
+    descricao: Valores do registro, no formato do tipo
+    fonte: solicitante
+  - nome: ttl
+    tipo: numero
+    obrigatoria: false
+    descricao: Segundos em cache, de 1 a 2147483647. Vazio usa 3600
+    fonte: solicitante
+
+saidas:
+  - Nome respondendo nos servidores da zona
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - A zona existe.
+  - Não há registro com o mesmo nome e tipo e outros valores.
+  - CNAME não divide o nome com outro registro nem é criado na raiz da zona.
+  - Cada valor é válido para o tipo, e CNAME tem um só.
+
+execucao:
+  role: azure_azure_dns_criar_registro
+  altera:
+    - Um conjunto de registros novo
+  nao_altera:
+    - Outros registros da zona
+    - A zona e suas tags
+  aprovacao: humana
+
+conferencia_final:
+  - Os servidores de nome da zona respondem com os valores pedidos.
+  - Os outros registros continuam iguais.
+
+rollback:
+  guardar_antes: Conjuntos de registros da zona, com data e hora
+  como: Remover só o conjunto que esta execução criou, se os valores ainda são os que ela gravou.
+  conferir: O nome deixou de responder nos servidores da zona. Quem já consultou pode ver o valor até o TTL acabar
+
+testes:
+  ambiente: Zona separada, só para testes, sem delegação na internet
+  caminho_feliz: Criar um registro A e consultar direto no servidor da zona
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir um registro A com valor que não é IP e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar a zona com a cópia anterior

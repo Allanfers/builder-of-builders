@@ -1,0 +1,73 @@
+versao_definicoes: "0.8"
+camada: 3
+nome: criar-subnet
+dominio: azure
+tecnologia: vnet
+sub_recursos: [subnet]
+status: rascunho
+descricao: Cria uma subnet em uma VNet que já existe.
+
+entradas:
+  - nome: vnet
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da VNet, escolhida entre as que estão no banco
+    fonte: banco
+  - nome: nome
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome da subnet, no padrão do domínio
+    fonte: solicitante
+    formato: '^snet-[a-z0-9]+(-[a-z0-9]+)*$'   # INFERIDO INF-DOM-10
+  - nome: prefixo
+    tipo: texto
+    obrigatoria: true
+    descricao: Bloco da subnet em CIDR, como 10.20.5.0/24
+    fonte: solicitante
+    formato: '^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)/([89]|[12]\d)$'
+  - nome: nsg
+    tipo: texto
+    obrigatoria: false
+    descricao: Resource ID do NSG, da tecnologia nsg
+    fonte: banco
+  - nome: route_table
+    tipo: texto
+    obrigatoria: false
+    descricao: Resource ID da tabela de rotas, da tecnologia route-table
+    fonte: banco
+
+saidas:
+  - Subnet criada, com o Resource ID
+  - Quantidade de endereços livres
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - A VNet existe e não tem outra mudança em andamento.
+  - Não há subnet com o mesmo nome e outro bloco.
+  - O bloco está dentro dos endereços da VNet e não se sobrepõe a outra subnet.
+  - O NSG e a tabela de rotas informados existem e são da mesma região.
+
+execucao:
+  role: azure_vnet_criar_subnet
+  altera:
+    - Uma subnet nova
+  nao_altera:
+    - A VNet e as outras subnets
+    - O NSG e a tabela de rotas, que só são referenciados
+  aprovacao: humana
+
+conferencia_final:
+  - A subnet terminou a criação sem erro, com o bloco, o NSG e as rotas pedidos.
+  - As outras subnets e os peerings continuam iguais.
+
+rollback:
+  guardar_antes: Lista de subnets da VNet, com data e hora
+  como: Remover só a subnet criada, depois de confirmar que nenhum recurso foi ligado a ela.
+  conferir: A subnet não existe mais e o restante continua igual
+
+testes:
+  ambiente: VNets separadas, só para testes, no resource group de teste
+  caminho_feliz: Criar uma subnet /27 e conferir na VNet
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir um bloco fora da VNet e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar a VNet com a cópia anterior
