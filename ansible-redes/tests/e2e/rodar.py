@@ -63,7 +63,7 @@ class Bancada:
         with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
             json.dump(variaveis, f)
             f.flush()
-            r = subprocess.run([str(RAIZ / ".venv/bin/ansible-playbook"), "playbooks/azure_app_gateway.yml", "-e", "@" + f.name, *extra],
+            r = subprocess.run([str(pathlib.Path(sys.executable).with_name("ansible-playbook")), "playbooks/azure_app_gateway.yml", "-e", "@" + f.name, *extra],
                                cwd=RAIZ, capture_output=True, text=True, timeout=300, check=False,
                                env={**os.environ, "ANSIBLE_NOCOLOR": "1", "PYTHONWARNINGS": "ignore"})
         m = re.search(r"ok=\d+\s+changed=(\d+).*failed=(\d+)", r.stdout)
