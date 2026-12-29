@@ -57,7 +57,7 @@ Grave em `capacidades/<capacidade>/contract.yaml`, com `status: rascunho`.
 - **Entradas:** o mínimo que a pessoa precisa informar. O que já está no banco usa `fonte: banco`. O que pertence a outro time usa `fora_da_fronteira`, com `dono_do_dado` e `modo: manual`. Texto digitado por alguém exige `formato`; teste a expressão com um valor válido e um inválido.
 - **Naming e tags:** se o padrão estiver `a_definir` no domínio, não invente. Use `a_definir` e aponte a lacuna.
 - **Pré-checagens:** o recurso existe, não há outra mudança em andamento e nada que a plataforma recusaria. Em remoção, confira se cada item é usado por mais alguém; o que é compartilhado não sai.
-- **Execução:** `role` no formato `<dominio>_<tecnologia>_<capacidade>`, com sublinhado, como `azure_app_gateway_adicionar_url`. Seja exato em `altera` e `nao_altera`.
+- **Execução:** `role` no formato `<dominio>_<tecnologia>_<capacidade>`, com sublinhado, como `azure_app_gateway_adicionar_url`. Seja exato em `altera` e `nao_altera`. Em `permissoes`, só as que a operação exige, com o nome que a documentação do fabricante usa.
 - **Conferência final:** o efeito pedido aconteceu e o restante continua igual.
 - **Rollback:** depende do tipo.
 
@@ -66,7 +66,7 @@ Grave em `capacidades/<capacidade>/contract.yaml`, com `status: rascunho`.
 | `criacao` | Remover só o que esta execução criou |
 | `alteracao` | Devolver só os valores alterados, sem reaplicar a cópia inteira |
 | `remocao` | Recriar a partir do que foi guardado. Diga o que não volta, como um IP dinâmico ou dados apagados |
-| `operacao` | Fazer a operação inversa, se existir |
+| `operacao` | Fazer a operação inversa. Se não existir, como em limpar cache, diga que não há volta e exija que a pessoa saiba antes |
 | `consulta` | Nada a desfazer. Escreva isso em `rollback` e em `execucao.altera` |
 
 - **Testes:** cenários concretos para cada campo. Nunca em recurso de produção.
@@ -77,10 +77,10 @@ No `technology.yaml`, a capacidade passa para `em_construcao`, com os mesmos `su
 
 ## 7. Conferir
 
-O validador ainda não existe, então esta conferência é a única antes da revisão humana. Releia os arquivos gravados e corrija o que falhar:
+Rode `ferramentas/validar.py` até sair sem erro. Ele cobre os dois primeiros itens. Os outros dependem da sua leitura:
 
 - [ ] O YAML abre sem erro e segue o schema: campos exigidos, nenhum campo a mais, valores das listas e formato dos nomes.
-- [ ] Regras R01, R02, R06, R08, R11, R13, R14 e R16 a R19 de `estrutura.yaml`, uma a uma.
+- [ ] Regras R01, R02, R06, R08, R11, R13, R14, R16 a R19 e R23 de `estrutura.yaml`, uma a uma.
 - [ ] Nada contraria `proibido`.
 - [ ] Toda entrada aparece em alguma etapa, e toda etapa tem a entrada de que precisa.
 - [ ] Rodar duas vezes seguidas não muda nada na segunda.

@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: adicionar-servidor
 dominio: azure
@@ -42,6 +42,12 @@ execucao:
     - A lista de endereços do backend pool
   nao_altera:
     - Os servidores que já estão no grupo
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
   aprovacao: humana
 
 conferencia_final:

@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: criar-subnet
 dominio: azure
@@ -54,6 +54,13 @@ execucao:
   nao_altera:
     - A VNet e as outras subnets
     - O NSG e a tabela de rotas, que só são referenciados
+  permissoes:
+    - Microsoft.Network/virtualNetworks/read
+    - Microsoft.Network/virtualNetworks/subnets/read
+    - Microsoft.Network/virtualNetworks/subnets/write
+    - Microsoft.Network/virtualNetworks/subnets/delete
+    - Microsoft.Network/networkSecurityGroups/join/action
+    - Microsoft.Network/routeTables/join/action
   aprovacao: humana
 
 conferencia_final:

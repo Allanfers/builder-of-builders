@@ -55,9 +55,11 @@ flowchart LR
 5. O time confirma a lista. Quem passa uma tecnologia de `a_confirmar` para `planejada` é o time, nunca a IA.
 6. Abra o pull request.
 
-Arquivos que mudam: `1-dominios/<dominio>/domain.yaml`.
+Se um fornecedor já aparece em outro domínio, o contrato e o grupo dele ficam em `1-dominios/fornecedores/<fornecedor>.yaml`.
+
+Arquivos que mudam: `1-dominios/<dominio>/domain.yaml` e, se for o caso, o do fornecedor e `0-base/conexoes.yaml`.
 Quem aprova: o time dono do domínio.
-O validador conferiria: schema do domínio, R15 (domínio definido sem `a_confirmar`).
+O validador confere: schema do domínio, R15 (domínio definido sem `a_confirmar`).
 
 ## Criar tecnologia
 
@@ -77,13 +79,13 @@ flowchart LR
 4. Mapeie os sub-recursos com `0-base/mapear-sub-recursos.md`. O que só existe dentro de outro recurso é sub-recurso, não tecnologia.
 5. Monte o modelo de dados: campos próprios, o que gera drift e o que é proibido. Não repita campos de `0-base/campos-obrigatorios.yaml`.
 6. Levante as capacidades com `0-base/mapear-capacidades.md`, todas como `a_confirmar`, e registre o que ficou fora em `fora_da_lista`, com o motivo.
-7. Anote a integração escolhida e o motivo. Sem collection oficial, a ordem proposta é: API chamada por role, Terraform, collection de terceiros (regra A11 do padrão Ansible, ainda rascunho). O `technology.yaml` ainda não tem campo para isso (B0-22), então a anotação fica na descrição.
+7. Anote a integração escolhida e o motivo. Sem collection oficial, a ordem proposta é: API chamada por role, Terraform, collection de terceiros (regra A11 do padrão Ansible, ainda rascunho). Vai em `integracao`. Preencha também `identificacao` e `ciclo_de_mudanca`.
 8. O time confirma sub-recursos e capacidades. Só então o status muda.
 9. Atualize o status da tecnologia no `domain.yaml` e abra o pull request.
 
 Arquivos que mudam: `technology.yaml` e o `domain.yaml` (status).
 Quem aprova: o time dono do domínio.
-O validador conferiria: schema, R01 a R14, R17 a R20 e que a pasta só existe para o que está no `domain.yaml` (R09, R10).
+O validador confere: schema, R01 a R14, R17 a R20, R22 e que a pasta só existe para o que está no `domain.yaml` (R09, R10).
 
 ## Criar capacidade
 
@@ -107,7 +109,7 @@ flowchart LR
 
 Arquivos que mudam: o `contract.yaml` (e, se for o caso, o `technology.yaml`); no repositório Ansible, o role.
 Quem aprova: uma pessoa, em cada pull request.
-O validador conferiria: schema do contrato, R14, R16 a R18, e que o role citado existe quando a capacidade está habilitada.
+O validador confere: schema do contrato, R14, R16 a R18 e R23. Que o role existe e tem as entradas do contrato, quem confere é o `gerar_role.py --conferir`, no repositório Ansible.
 
 ## Status em uma olhada
 

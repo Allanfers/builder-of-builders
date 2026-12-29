@@ -1,12 +1,12 @@
 # Campos que toda tabela de toda tecnologia tem.
 # RASCUNHO: cruzar com as tabelas que já existem no banco antes de definir.
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 status: rascunho
 
 campos:
   - nome: id_recurso
     tipo: texto
-    regra: Único. Na Azure, é o Resource ID.
+    regra: Único. Cada tecnologia diz como montar, em identificacao. Na Azure, é o Resource ID.
   - nome: dominio
     tipo: texto
     regra: Nome de um domínio existente.
@@ -17,7 +17,7 @@ campos:
     tipo: texto
     regra: Quem responde pelo recurso.
   - nome: origem
-    tipo: lista
+    tipo: escolha
     valores: [configurado, aprendido]
     regra: Só o que é configurado pode gerar drift.
   - nome: coletado_de
@@ -27,7 +27,7 @@ campos:
     tipo: data_hora
     regra: Em UTC. Atualizado a cada coleta em que o recurso aparece.
   - nome: status_drift
-    tipo: lista
+    tipo: escolha
     valores: [sem_drift, com_drift, nao_avaliado]
     regra: Recurso com origem aprendido fica sempre nao_avaliado.
 

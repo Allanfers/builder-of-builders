@@ -75,6 +75,7 @@ class Especificacao:
             leitura |= bool(no.get("readOnly"))
             resolvido, u2 = self.seguir(no, url)
             leitura |= bool(resolvido.get("readOnly")) and "$ref" in no
+            leitura |= str(no.get("description", "")).startswith("[Output Only]")   # como o Google marca
             if lista:
                 if resolvido.get("type") != "array":
                     return f"{parte} não é lista", False
@@ -98,6 +99,9 @@ def conferir_campo(esp, ref, campo):
     if ref.get("formato") == "gramatica":
         texto = esp.abrir(ref["endereco"])
         return (None if re.search(rf"^(\t{re.escape(campo)}[ ;]|{re.escape(campo)} )", texto, re.M) else campo), False
+    if ref.get("formato") == "modulo":   # opções na documentação de um módulo Ansible
+        doc = re.search(r'^DOCUMENTATION = r?"""\n(.*?)^"""', esp.abrir(ref["endereco"]), re.M | re.S)
+        return (None if campo in yaml.safe_load(doc[1])["options"] else campo), False
     if " > " in campo:
         return conferir_operacao(esp, ref, campo)
     partes = campo.split(".")

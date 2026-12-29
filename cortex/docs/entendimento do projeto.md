@@ -55,13 +55,13 @@ flowchart TD
 - `0-base/estrutura.yaml` diz quais arquivos precisam existir.
 - Os schemas dizem o que precisa estar dentro de cada arquivo.
 
-O validador cobra os dois. Ele ainda não existe: está no backlog.
+O validador cobra os dois: `python cortex/ferramentas/validar.py`.
 
 ## Para explicar a outra pessoa
 
 Conte na mesma ordem e pare no passo 10, o `contract.yaml`. É onde as pessoas entendem o valor.
 
-O Application Gateway é o melhor exemplo para o passo 8: dos 24 sub-recursos encontrados, só 6 foram modelados e os outros 18 ficaram pendentes, cada um com o motivo.
+O Application Gateway é o melhor exemplo para o passo 8: dos 25 sub-recursos encontrados, 12 foram modelados e os outros 13 ficaram pendentes, cada um com o motivo.
 
 ## Caminhos mais curtos
 

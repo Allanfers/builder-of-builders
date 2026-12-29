@@ -24,10 +24,12 @@ Faça antes de `mapear-capacidades.md`. Resultado: `sub_recursos` e `sub_recurso
 | Tecnologia | Tipos filhos | Listas com nome e identificador |
 |---|---|---|
 | VNet | subnet e peering | os mesmos dois |
-| Application Gateway | nenhum encontrado | 24 |
+| Application Gateway | conexão de private endpoint | 25, com o tipo filho |
 | Load Balancer | nenhum na parte consultada | 7 |
 
-Olhando só os tipos filhos, o Application Gateway pareceria não ter nenhum sub-recurso.
+Olhando só os tipos filhos, o Application Gateway pareceria ter um sub-recurso só.
+
+Cuidado com listas cujo item não tem nome, como `customErrorConfigurations`: são campo, não sub-recurso.
 
 ## Fora da Azure
 

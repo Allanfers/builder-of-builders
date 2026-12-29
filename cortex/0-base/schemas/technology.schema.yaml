@@ -2,15 +2,37 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 title: Tecnologia (camada 2)
 type: object
 additionalProperties: false
-required: [versao_definicoes, camada, nome, dominio, status, dono, descricao, modelo, sub_recursos, sub_recursos_pendentes, capacidades, fora_da_lista, proibido]
+required: [versao_definicoes, camada, nome, dominio, status, dono, descricao, identificacao, integracao, ciclo_de_mudanca, modelo, sub_recursos, sub_recursos_pendentes, capacidades, fora_da_lista, proibido]
 properties:
-  versao_definicoes: { const: "0.8" }
+  versao_definicoes: { const: "0.9" }
   camada: { const: 2 }
   nome: { $ref: "#/$defs/nome_pasta" }
   dominio: { $ref: "#/$defs/nome_pasta" }
   status: { enum: [rascunho, definido] }
   dono: { type: string, minLength: 1 }
   descricao: { type: string, minLength: 1 }
+  fornecedor:
+    $ref: "#/$defs/nome_pasta"
+    description: Só quando o mesmo fornecedor aparece em mais de um domínio. Aponta para 1-dominios/fornecedores/ (D1-M-12).
+  identificacao:
+    type: string
+    minLength: 1
+    description: Como montar o id_recurso, para duas coletas não criarem registro duplicado (B0-20).
+  integracao:
+    type: object
+    additionalProperties: false
+    required: [opcao, ferramenta, motivo]
+    description: Como a automação fala com a plataforma. A ordem de escolha está na regra A11 (B0-22).
+    properties:
+      opcao: { enum: [collection_oficial, api_por_role, terraform, collection_de_terceiros] }
+      ferramenta: { type: string, minLength: 1 }
+      motivo: { type: string, minLength: 1 }
+  ciclo_de_mudanca:
+    enum: [efeito_imediato, versao_com_ativacao, sincronizacao]
+    description: >-
+      Quando a mudança passa a valer, o que define o tipo de rollback (B0-21).
+      efeito_imediato - vale ao gravar. versao_com_ativacao - grava uma versão e só vale depois de ativar.
+      sincronizacao - grava em um lugar e os outros copiam.
   modelo:
     type: object
     description: Dados do recurso principal.

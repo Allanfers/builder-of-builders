@@ -22,6 +22,7 @@ CON = AGW + "capacidades/remover-url/contract.yaml"
 def copia(tmp_path):
     for pasta in ("0-base", "1-dominios", "2-tecnologias"):
         shutil.copytree(AQUI.parent / pasta, tmp_path / pasta)
+    shutil.copytree(AQUI.parent / "docs/adr", tmp_path / "docs/adr")
     return tmp_path
 
 
@@ -64,6 +65,22 @@ CASOS = {
     "ROLE": (CON, lambda c: c["execucao"].update(role="outro")),
     "SEGREDO": (CON, lambda c: c.update(descricao="senha: abc12345xyz")),
 }
+
+
+BIND = "2-tecnologias/dns-externo/bind/overrides.yaml"
+AKA = "1-dominios/fornecedores/akamai.yaml"
+
+
+@pytest.mark.parametrize("regra,rel,f", [
+    ("R21", BIND, lambda o: o["overrides"][0].update(adr="9999")),
+    ("R22", AKA, lambda a: a["usado_por"].remove("cdn/akamai-cdn")),
+    ("R23", "0-base/conexoes.yaml", lambda c: c["repositorios"][0]["dominios"].remove("gcp")),
+    ("R07", "2-tecnologias/cdn/akamai-cdn/technology.yaml", lambda t: t.pop("plataforma")),
+    ("SCHEMA", "2-tecnologias/gcp/vpc/technology.yaml", lambda t: t.pop("ciclo_de_mudanca")),
+    ("SCHEMA", CON, lambda c: c["execucao"].pop("permissoes"))])
+def test_regras_da_0_9(copia, regra, rel, f):
+    mexer(copia, rel, f)
+    assert regra in regras(copia)
 
 
 def test_definicoes_atuais_passam(copia):

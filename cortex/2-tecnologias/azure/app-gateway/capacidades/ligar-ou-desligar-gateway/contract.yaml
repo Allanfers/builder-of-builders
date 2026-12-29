@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: ligar-ou-desligar-gateway
 dominio: azure
@@ -40,6 +40,10 @@ execucao:
     - O estado operacional do gateway
   nao_altera:
     - Toda a configuração do gateway
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/start/action
+    - Microsoft.Network/applicationGateways/stop/action
   aprovacao: humana
 
 conferencia_final:

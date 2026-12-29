@@ -1,10 +1,16 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 2
 nome: app-gateway
 dominio: azure
 status: rascunho
 dono: squad-conectividade-cloud   # INFERIDO INF-AGW-01
 descricao: Balanceador de aplicação da Azure, com roteamento por host e caminho.
+identificacao: "Resource ID da Azure, em minúsculas. Nos sub-recursos, o Resource ID do item"
+integracao:
+  opcao: collection_oficial
+  ferramenta: azure.azcollection.azure_rm_resource
+  motivo: O PUT substitui o gateway inteiro. O módulo dedicado azure_rm_appgateway só devolve os campos que conhece; o genérico, da mesma collection, devolve tudo o que foi lido
+ciclo_de_mudanca: efeito_imediato
 
 modelo:
   tabela: azure_app_gateway
@@ -18,7 +24,7 @@ modelo:
       tipo: texto
       obrigatorio: true
       descricao: Modelo contratado
-      fonte: { nome: api-rest, campo: properties.sku }
+      fonte: { nome: api-rest, campo: properties.sku.name }
     - nome: localizacao
       tipo: texto
       obrigatorio: true

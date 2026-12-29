@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: consultar-saude-dos-destinos
 dominio: azure
@@ -32,6 +32,9 @@ execucao:
     - Nada. É só leitura
   nao_altera:
     - Todo o gateway
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/backendhealth/action
   aprovacao: humana
 
 conferencia_final:

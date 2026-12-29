@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: criar-gateway
 dominio: azure
@@ -25,7 +25,7 @@ entradas:
     obrigatoria: true
     descricao: Região da Azure
     fonte: solicitante
-    formato: '^(brazilsouth|eastus2)$'   # INFERIDO INF-CON-04
+    formato: '^(brazilsouth|eastus2)$'   # INFERIDO INF-CON-05
   - nome: subnet
     tipo: texto
     obrigatoria: true
@@ -77,6 +77,12 @@ execucao:
   nao_altera:
     - A VNet, a subnet e o IP público, que só são referenciados
     - Outros gateways
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.Network/applicationGateways/delete
   aprovacao: humana
 
 conferencia_final:

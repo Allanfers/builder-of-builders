@@ -2,7 +2,7 @@
 
 ### D1-AZ-01 Azure: naming dos recursos
 
-A detalhar · Prioridade alta · Naming e tags · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Naming e tags · Fase: Núcleo Azure · Origem: Conversa
 
 Padrão de nome por tipo de recurso, com exceções para os que têm limite próprio de tamanho ou caracteres.
 
@@ -10,7 +10,7 @@ Verificar: Policy confere o nome no pull request
 
 ### D1-AZ-02 Azure: tags obrigatórias
 
-A detalhar · Prioridade alta · Naming e tags · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Naming e tags · Fase: Núcleo Azure · Origem: Conversa
 
 Lista de tags que todo recurso precisa ter e os valores aceitos.
 
@@ -18,7 +18,7 @@ Verificar: Policy confere tags no pull request; discovery aponta recursos sem ta
 
 ### D1-AZ-03 Azure: hierarquia
 
-A detalhar · Prioridade alta · Hierarquia · Fase: Depois · Origem: Conversa
+Em rascunho · Prioridade alta · Hierarquia · Fase: Depois · Origem: Conversa
 
 Management group, subscription e resource group: onde cada tecnologia pode morar.
 
@@ -26,7 +26,7 @@ Verificar: Validador recusa tecnologia sem escopo permitido declarado
 
 ### D1-AZ-04 Azure: identidade e acesso
 
-A detalhar · Prioridade alta · Identidade e acesso · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Identidade e acesso · Fase: Núcleo Azure · Origem: Conversa
 
 Service principal ou managed identity usada pela automação, com o RBAC mínimo. Detalha o B0-07.
 
@@ -34,7 +34,7 @@ Verificar: Papel e escopo declarados e revisados na aprovação
 
 ### D1-AZ-05 Azure: regiões permitidas
 
-A detalhar · Prioridade média · Regiões e rede · Fase: Depois · Origem: Conversa
+Em rascunho · Prioridade média · Regiões e rede · Fase: Depois · Origem: Conversa
 
 Lista de regiões em que se pode criar recursos.
 
@@ -58,7 +58,7 @@ Verificar: Comparar uma amostra do banco com o ambiente real
 
 ### D1-AZ-08 Azure: do recurso para os campos da base
 
-A detalhar · Prioridade alta · Discovery · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Discovery · Fase: Núcleo Azure · Origem: Conversa
 
 Como o ID do recurso Azure e seus dados preenchem os campos obrigatórios. Depende do B0-12.
 
@@ -66,7 +66,7 @@ Verificar: Todo registro da Azure preenche os campos obrigatórios da base
 
 ### D1-AZ-09 Azure: versão da collection
 
-A detalhar · Prioridade média · Ferramental · Fase: Depois · Origem: Conversa
+Em rascunho · Prioridade média · Ferramental · Fase: Depois · Origem: Conversa
 
 Versão fixada da azure.azcollection e regra para atualizar.
 
@@ -82,7 +82,7 @@ Verificar: Cada regra tem um único responsável registrado
 
 ### D1-AZ-11 Azure: fontes oficiais
 
-A detalhar · Prioridade alta · Fontes oficiais · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Fontes oficiais · Fase: Núcleo Azure · Origem: Conversa
 
 1) Microsoft Learn, pelo servidor MCP oficial. 2) Especificações da API REST da Azure, no GitHub, para a modelagem. 3) Documentação da azure.azcollection, para saber o que a automação consegue alterar. Aplica o B0-38.
 
@@ -170,7 +170,7 @@ Verificar: Pergunta sem resposta fica marcada como pendente
 
 ### D1-M-10 Exemplo de referência: Azure
 
-A detalhar · Prioridade alta · Arquivos de domínio · Fase: Depois · Origem: Conversa
+Em rascunho · Prioridade alta · Arquivos de domínio · Fase: Depois · Origem: Conversa
 
 Domínio Azure preenchido nos arquivos de definição, para servir de modelo.
 
@@ -186,7 +186,7 @@ Verificar: Medir tempo, dúvidas e correções manuais
 
 ### D1-M-12 Dados de fornecedor em mais de um domínio
 
-A detalhar · Prioridade média · Arquivos de domínio · Fase: Depois · Origem: Simulação
+Em rascunho · Prioridade média · Arquivos de domínio · Fase: Depois · Origem: Simulação
 
 Quando o mesmo fornecedor aparece em dois domínios, como Akamai em CDN e DNS externo, credencial, contrato e grupo ficam em um arquivo só, referenciado pelos dois.
 

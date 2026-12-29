@@ -4,7 +4,9 @@ Este repositório é o ponto de entrada de uma fábrica de automações de rede 
 
 Objetivo: com um pedido curto, a IA cria uma tecnologia ou uma capacidade nova dentro dos padrões, de forma rastreável e com aprovação humana.
 
-Fase atual: validação da tese. Existem os arquivos de definição em rascunho, o backlog e as skills `criar-tecnologia` e `criar-capacidade`, ainda não testadas. A skill `criar-role` é um rascunho, com campos do repositório Ansible a preencher. Agents, validador e MCPs ainda não existem.
+Fase atual: validação da tese. Existem os arquivos de definição em rascunho, o backlog, as skills `criar-tecnologia` e `criar-capacidade` e o validador. A skill `criar-role` é um rascunho. Agents e MCPs ainda não existem.
+
+**Nesta branch há dados fictícios.** Toda linha com `INFERIDO INF-...` foi preenchida por suposição em um piloto. Não a use como verdade nem como exemplo de padrão da empresa. A lista está em `piloto/inferencias.yaml`, na raiz do repositório Git.
 
 ## Antes de começar
 
@@ -39,6 +41,7 @@ Exemplo de referência: Azure, Application Gateway, `adicionar-url`.
 
 - Nunca invente. Sem resposta ou sem fonte oficial, use `a_definir` e aponte a lacuna.
 - Cite a fonte de cada campo modelado, a partir da lista `fontes` do domínio.
+- Antes de entregar, rode `python cortex/ferramentas/validar.py`, da raiz do repositório Git. Se criou tecnologia, inclua-a em `ferramentas/fontes.yaml` e rode também `conferir_fontes.py`.
 - Só o time tira um item de `a_confirmar`. Só uma pessoa muda `rascunho` para `definido`.
 - Pedido para tecnologia fora da lista do `domain.yaml`: pare e pergunte.
 - Tecnologia nova, nesta ordem: fontes oficiais, sub-recursos (`0-base/mapear-sub-recursos.md`), modelo de dados, capacidades (`0-base/mapear-capacidades.md`), confirmação do time.

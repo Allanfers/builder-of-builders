@@ -45,6 +45,8 @@ class Cortex:
                      for c in self._yaml("0-base/campos-obrigatorios.yaml")[chave]]
         self.dominios = self._carrega("1-dominios/*/domain.yaml")
         self.tecnologias = self._carrega("2-tecnologias/*/*/technology.yaml")
+        self.fornecedores = {p.stem: (p, ler_yaml(p)) for p in sorted(self.raiz.glob("1-dominios/fornecedores/*.yaml"))}
+        self.adrs = {p.name[:4] for p in (self.raiz / "docs/adr").glob("[0-9]*.md")}
         self.contratos = self._carrega("2-tecnologias/*/*/capacidades/*/contract.yaml")
 
     def _yaml(self, rel):
@@ -104,7 +106,13 @@ class Cortex:
             self.schema("contract.schema.yaml", p, c)
             self.contrato(dom, tec, cap, p, c)
         for p in self.raiz.glob("[12]-*/**/overrides.yaml"):
-            self.schema("overrides.schema.yaml", p, ler_yaml(p))
+            d = ler_yaml(p)
+            self.schema("overrides.schema.yaml", p, d)
+            for o in d["overrides"]:
+                self.exige(o.get("adr") in self.adrs, "R21", p, f"ADR {o.get('adr')} não existe")
+        for nome, (p, f) in self.fornecedores.items():
+            self.schema("fornecedor.schema.yaml", p, f)
+            self.comuns({"nome": nome}, p, f)
         self.camada_zero()
         self.segredos()
         return self.erros
@@ -113,7 +121,13 @@ class Cortex:
         for schema in self.schemas:
             alvo = self.raiz / "0-base" / schema.replace(".schema", "")
             if alvo.exists():
-                self.schema(schema, alvo, ler_yaml(alvo))
+                dados = ler_yaml(alvo)
+                self.schema(schema, alvo, dados)
+                self.comuns({}, alvo, dados)
+        conexoes = self.raiz / "0-base/conexoes.yaml"
+        com_repositorio = {d for r in ler_yaml(conexoes)["repositorios"] for d in r["dominios"]} if conexoes.exists() else set()
+        for dom in sorted({k[0] for k in self.contratos}):
+            self.exige(dom in com_repositorio, "R23", conexoes, f"{dom} tem contrato e não tem repositório declarado")
 
     def comuns(self, nomes, p, d):
         for campo, valor in nomes.items():
@@ -158,6 +172,10 @@ class Cortex:
         if d:
             tem = "plataforma" in t
             self.exige(tem == (d["tipo"] == "funcao"), "R07", p, "plataforma só existe, e é exigida, em domínio funcao")
+        if "fornecedor" in t:
+            forn = self.fornecedores.get(t["fornecedor"])
+            self.exige(forn is not None and f"{dom}/{tec}" in forn[1]["usado_por"], "R22", p,
+                       f"fornecedor {t['fornecedor']} não existe ou não lista {dom}/{tec}")
         fontes = {f["nome"] for f in d.get("fontes", []) + t.get("fontes_adicionais", [])}
         tabelas = collections.Counter()
         for item in [t["modelo"]] + t["sub_recursos"]:

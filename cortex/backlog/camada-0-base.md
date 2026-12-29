@@ -2,7 +2,7 @@
 
 ### B0-01 Idempotência
 
-A detalhar · Prioridade alta · Princípio · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Princípio · Fase: Núcleo Azure · Origem: Conversa
 
 Rodar a mesma automação duas vezes leva ao mesmo resultado, sem mudança na segunda.
 
@@ -10,7 +10,7 @@ Verificar: Segunda execução em ambiente de teste sem nenhuma mudança; check m
 
 ### B0-02 Estado desejado declarado
 
-A detalhar · Prioridade alta · Princípio · Fase: Depois · Origem: Conversa
+Em rascunho · Prioridade alta · Princípio · Fase: Depois · Origem: Conversa
 
 Toda tecnologia declara o que deveria existir. O discovery compara com o que existe, e a diferença é o drift.
 
@@ -18,7 +18,7 @@ Verificar: Existe declaração de estado desejado e regra de comparação para c
 
 ### B0-03 Policy as code
 
-A detalhar · Prioridade alta · Princípio · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Princípio · Fase: Núcleo Azure · Origem: Conversa
 
 Regra que não pode ser quebrada vira código executável, não só texto: naming, tags obrigatórias, proibições.
 
@@ -26,7 +26,7 @@ Verificar: Validador executa as policies no pull request e bloqueia o merge se f
 
 ### B0-04 Segredos fora do repositório
 
-A detalhar · Prioridade alta · Princípio · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Princípio · Fase: Núcleo Azure · Origem: Conversa
 
 Credenciais e certificados ficam em cofre, como o Key Vault. O código só referencia.
 
@@ -42,7 +42,7 @@ Verificar: Contrato presente e válido contra os schemas da base
 
 ### B0-06 Testes obrigatórios
 
-A detalhar · Prioridade média · Princípio · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade média · Princípio · Fase: Núcleo Azure · Origem: Conversa
 
 Toda capacidade tem teste que executa de verdade, não só checagem de sintaxe.
 
@@ -50,7 +50,7 @@ Verificar: Pasta de testes presente e execução aprovada em ambiente de teste
 
 ### B0-07 Menor privilégio
 
-A detalhar · Prioridade média · Princípio · Fase: Depois · Origem: Conversa
+Em rascunho · Prioridade média · Princípio · Fase: Depois · Origem: Conversa
 
 Cada automação usa uma identidade só com as permissões de que precisa.
 
@@ -98,7 +98,7 @@ Verificar: Validador compara o schema da tecnologia com os campos obrigatórios 
 
 ### B0-13 Dados: convenção de nomes
 
-A detalhar · Prioridade alta · Modelagem de dados · Fase: Depois · Origem: Sugestão
+Em rascunho · Prioridade alta · Modelagem de dados · Fase: Depois · Origem: Sugestão
 
 Padrão único para nomes de tabelas, colunas, chaves e relacionamentos.
 
@@ -106,7 +106,7 @@ Verificar: Validador confere os nomes no schema
 
 ### B0-14 Dados: rastreio de alterações e drift
 
-A detalhar · Prioridade alta · Modelagem de dados · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Modelagem de dados · Fase: Núcleo Azure · Origem: Conversa
 
 Estrutura comum para registrar o que mudou, quando, por quem e qual foi o desvio.
 
@@ -138,7 +138,7 @@ Verificar: Todo override aponta para um ADR
 
 ### B0-18 Validador no pull request
 
-A detalhar · Prioridade alta · Governança · Fase: Núcleo Azure · Origem: Conversa
+Em rascunho · Prioridade alta · Governança · Fase: Núcleo Azure · Origem: Conversa
 
 Código sem IA, no GitHub Actions, que cobra as regras acima.
 
@@ -154,7 +154,7 @@ Verificar: Seguir um nome do DNS até o balanceador pelo banco
 
 ### B0-20 Regra de chave de identificação
 
-A detalhar · Prioridade alta · Modelagem de dados · Fase: Depois · Origem: Simulação
+Em rascunho · Prioridade alta · Modelagem de dados · Fase: Depois · Origem: Simulação
 
 Como montar a chave quando a plataforma não dá um ID único, e como não duplicar pares HA. Detalha o B0-12.
 
@@ -162,7 +162,7 @@ Verificar: Duas coletas seguidas não criam registro duplicado
 
 ### B0-21 Ciclo de mudança e tipo de rollback
 
-A detalhar · Prioridade alta · Governança · Fase: Depois · Origem: Simulação
+Em rascunho · Prioridade alta · Governança · Fase: Depois · Origem: Simulação
 
 Lista comum de tipos: versão com ativação, efeito imediato, sincronização. Cada tecnologia declara o seu. Complementa o B0-05.
 
@@ -170,7 +170,7 @@ Verificar: Validador recusa tecnologia sem tipo declarado
 
 ### B0-22 Quando não há collection Ansible oficial
 
-A detalhar · Prioridade média · Padrão Ansible · Fase: Depois · Origem: Simulação
+Em rascunho · Prioridade média · Padrão Ansible · Fase: Depois · Origem: Simulação
 
 Definir a ordem de escolha: collection oficial, API chamada por role, Terraform ou collection de terceiros.
 
@@ -290,7 +290,7 @@ Verificar: Uma consulta mostra onde está um certificado que vai vencer
 
 ### B0-37 Tempo até valer e conferência final
 
-A detalhar · Prioridade média · Governança · Fase: Depois · Origem: Simulação
+Em rascunho · Prioridade média · Governança · Fase: Depois · Origem: Simulação
 
 A capacidade só termina depois de conferir o efeito, com o tempo de espera de cada tecnologia, como o TTL no DNS. Vale também para o rollback. Detalha o B0-05.
 

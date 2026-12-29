@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: associar-politica-de-waf
 dominio: azure
@@ -44,6 +44,13 @@ execucao:
   nao_altera:
     - O conteúdo da política, que é de outro time
     - A política de outros listeners
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
   aprovacao: humana
 
 conferencia_final:

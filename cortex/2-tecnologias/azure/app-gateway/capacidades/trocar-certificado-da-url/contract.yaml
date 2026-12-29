@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: trocar-certificado-da-url
 dominio: azure
@@ -42,6 +42,12 @@ execucao:
   nao_altera:
     - O certificado antigo, que continua instalado
     - Outros listeners
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
   aprovacao: humana
 
 conferencia_final:

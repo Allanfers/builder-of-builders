@@ -1,0 +1,32 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Repositórios e MCPs que o córtex usa (camada 0)
+type: object
+additionalProperties: false
+required: [versao_definicoes, status, repositorios, mcps]
+properties:
+  versao_definicoes: { const: "0.9" }
+  status: { enum: [rascunho, definido] }
+  repositorios:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, endereco, branch_principal, dominios, guarda]
+      properties:
+        nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        endereco: { type: string, minLength: 1 }
+        branch_principal: { type: string, minLength: 1 }
+        dominios: { type: array, minItems: 1, items: { type: string } }
+        guarda: { type: string, minLength: 1 }
+  mcps:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, usar_para, pode, nao_pode]
+      properties:
+        nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        usar_para: { type: string, minLength: 1 }
+        pode: { type: array, minItems: 1, items: { type: string } }
+        nao_pode: { type: array, minItems: 1, items: { type: string } }

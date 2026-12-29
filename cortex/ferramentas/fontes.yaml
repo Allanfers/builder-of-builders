@@ -13,3 +13,20 @@ tecnologias:
     fonte: api-rest
     endereco: https://raw.githubusercontent.com/Azure/azure-rest-api-specs/9914254131da41caffcbadbf561dd1d1cf9495a2/specification/dns/resource-manager/Microsoft.Network/Dns/stable/2018-05-01/dns.json
     raiz: Zone
+  gcp/vpc:
+    fonte: api-rest
+    endereco: https://compute.googleapis.com/$discovery/rest?version=v1   # sem versão fixa: o Google só publica a atual
+    raiz: Network
+  cdn/akamai-cdn:
+    fonte: papi
+    endereco: https://raw.githubusercontent.com/akamai/akamai-apis/9105c85a088f259eebdfa121fc4c3aaafc69a501/apis/papi/v1/openapi.json
+  dns-externo/akamai-dns:
+    fonte: edge-dns-api
+    endereco: https://raw.githubusercontent.com/akamai/akamai-apis/9105c85a088f259eebdfa121fc4c3aaafc69a501/apis/config-dns/v2/openapi.json
+  dns-externo/bind:
+    - fonte: bind-arm
+      formato: gramatica
+      endereco: https://gitlab.isc.org/isc-projects/bind9/-/raw/v9.20.32/doc/misc/primary.zoneopt
+    - fonte: community-general
+      formato: modulo
+      endereco: https://raw.githubusercontent.com/ansible-collections/community.general/14.1.0/plugins/modules/nsupdate.py

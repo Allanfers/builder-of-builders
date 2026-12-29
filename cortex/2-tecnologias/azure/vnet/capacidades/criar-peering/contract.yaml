@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: criar-peering
 dominio: azure
@@ -46,6 +46,12 @@ execucao:
   nao_altera:
     - Subnets e endereços das duas VNets
     - Outros peerings
+  permissoes:
+    - Microsoft.Network/virtualNetworks/read
+    - Microsoft.Network/virtualNetworks/peer/action
+    - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/read
+    - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/write
+    - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/delete
   aprovacao: humana
 
 conferencia_final:

@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: remover-registro
 dominio: azure
@@ -43,6 +43,11 @@ execucao:
   nao_altera:
     - Registros do mesmo nome com outro tipo
     - Outros registros da zona
+  permissoes:
+    - Microsoft.Network/dnszones/read
+    - Microsoft.Network/dnszones/recordsets/read
+    - Microsoft.Network/dnszones/*/write
+    - Microsoft.Network/dnszones/*/delete
   aprovacao: humana
 
 conferencia_final:

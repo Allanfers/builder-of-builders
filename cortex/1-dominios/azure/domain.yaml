@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 1
 nome: azure
 tipo: cloud
@@ -73,5 +73,6 @@ plataforma:
     agw_configuracao_http: '^cfg-[a-z0-9-]+$'   # INFERIDO INF-DOM-14
     agw_probe: '^prb-[a-z0-9-]+$'   # INFERIDO INF-DOM-15
   tags_obrigatorias: [ambiente, sistema, centro_de_custo, dono, criado_por]   # INFERIDO INF-DOM-16
+  regioes_permitidas: [brazilsouth, eastus2]   # INFERIDO INF-CON-04
   discovery: resource_graph
   ferramenta: azure.azcollection

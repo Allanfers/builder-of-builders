@@ -1,10 +1,16 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 2
 nome: azure-dns
 dominio: azure
 status: rascunho
 dono: squad-conectividade-cloud   # INFERIDO INF-ADNS-01
 descricao: Zonas de DNS público hospedadas na Azure. Zona privada é outra tecnologia (dns-zona-privada).
+identificacao: "Resource ID da Azure, em minúsculas. No conjunto de registros, inclui o tipo e o nome"
+integracao:
+  opcao: collection_oficial
+  ferramenta: azure.azcollection, módulos azure_rm_dnszone e azure_rm_dnsrecordset
+  motivo: Há módulo dedicado para a zona e para os registros
+ciclo_de_mudanca: efeito_imediato
 
 modelo:
   tabela: azure_dns_zonas

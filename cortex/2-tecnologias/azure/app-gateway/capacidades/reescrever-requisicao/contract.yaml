@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: reescrever-requisicao
 dominio: azure
@@ -49,6 +49,12 @@ execucao:
   nao_altera:
     - Reescritas de outros cabeçalhos
     - Conjuntos de reescrita de outras URLs
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
   aprovacao: humana
 
 conferencia_final:

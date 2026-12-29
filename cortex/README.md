@@ -1,6 +1,6 @@
 # Córtex
 
-Repositório de definições da fábrica de automações (rascunho 0.8). Diz o que cada automação deve fazer; o código Ansible fica em outro repositório.
+Repositório de definições da fábrica de automações (rascunho 0.9). Diz o que cada automação deve fazer; o código Ansible fica em outro repositório.
 
 Quer criar algo novo? Comece em [Como usar com IA](#como-usar-com-ia). Primeira vez aqui, ou vai explicar o projeto a alguém? Siga a trilha de leitura em [docs/entendimento do projeto.md](docs/entendimento%20do%20projeto.md).
 
@@ -10,7 +10,7 @@ Quem usa IA começa pelo `AGENTS.md`, que o Copilot e o Claude Code carregam. O 
 
 Este repositório foi desenhado para ser operado por IA. Quem trabalha nele não precisa conhecer as regras em detalhe: a IA lê o repositório, segue as regras e abre o pull request. A pessoa pede, confirma o que só ela pode confirmar e revisa.
 
-**Estado hoje:** é uma hipótese em validação. A IA já tem as regras, o guia e as skills que conduzem cada pedido, ainda não testadas. O validador que barra erros ainda não existe. Por isso a revisão humana do pull request é obrigatória e, no começo, deve ser atenta.
+**Estado hoje:** é uma hipótese em validação. A IA já tem as regras, o guia e as skills que conduzem cada pedido, testadas só em um piloto com dados fictícios. O validador barra erro de formato e de coerência, mas não sabe se a resposta é verdadeira. Por isso a revisão humana do pull request é obrigatória e, no começo, deve ser atenta.
 
 ### Passo a passo
 
@@ -45,7 +45,7 @@ Este repositório foi desenhado para ser operado por IA. Quem trabalha nele não
 ### O que ainda não existe
 
 - **Skill** `criar-dominio`: hoje a IA segue o guia.
-- **Validador** no pull request: hoje a conferência é por revisão humana.
+- **Bloqueio do merge** quando o validador falha: ele já roda no pull request, mas falta ligar a proteção da branch no GitHub.
 - **MCPs**: hoje o dev clona os dois repositórios.
 
 Como testar as skills: [docs/roteiro-de-teste.md](docs/roteiro-de-teste.md).
@@ -100,6 +100,15 @@ O domínio lista as fontes na ordem de consulta. As tecnologias herdam a lista e
 - `definido`: não aceita nenhum `a_definir`.
 
 Assim dá para começar com lacunas visíveis, sem que ninguém, nem a IA, invente a resposta.
+
+## O que mudou na 0.9
+
+- `ferramentas/`: validador (schemas e R01 a R23) e conferidor de fontes, que procura cada campo na especificação do fabricante.
+- `technology.yaml`: campos `identificacao`, `integracao`, `ciclo_de_mudanca` e, se houver, `fornecedor`.
+- `contract.yaml`: `execucao.permissoes`.
+- `1-dominios/fornecedores/`: dados de fornecedor usados por mais de um domínio.
+- `0-base/conexoes.yaml` e schemas para todos os arquivos da camada 0.
+- Motivos no ADR 0014, ainda proposta.
 
 ## O que mudou na 0.8
 

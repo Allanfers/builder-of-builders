@@ -1,7 +1,15 @@
 # Quais arquivos cada camada precisa ter. Lido pelo validador.
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 
 camadas:
+  - camada: 0
+    nome: Base do mecanismo
+    pasta: "0-base/"
+    obrigatorios:
+      - { arquivo: campos-obrigatorios.yaml, schema: 0-base/schemas/campos-obrigatorios.schema.yaml }
+      - { arquivo: padrao-ansible.yaml, schema: 0-base/schemas/padrao-ansible.schema.yaml }
+      - { arquivo: conexoes.yaml, schema: 0-base/schemas/conexoes.schema.yaml }
+
   - camada: 1
     nome: Domínio tecnológico
     pasta: "1-dominios/<dominio>/"
@@ -69,3 +77,9 @@ regras_cruzadas:
     regra: Todo item de falta_modelar está em sub_recursos_pendentes com decisão modelar.
   - id: R20
     regra: Tecnologia definida não tem sub_recursos_pendentes a_confirmar.
+  - id: R21
+    regra: Todo override cita um ADR que existe em docs/adr/.
+  - id: R22
+    regra: O fornecedor citado por uma tecnologia existe em 1-dominios/fornecedores/, e o arquivo dele lista essa tecnologia em usado_por.
+  - id: R23
+    regra: Todo domínio com ao menos um contract.yaml tem repositório declarado em conexoes.yaml.

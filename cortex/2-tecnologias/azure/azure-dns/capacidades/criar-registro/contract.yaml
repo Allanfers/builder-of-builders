@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: criar-registro
 dominio: azure
@@ -53,6 +53,11 @@ execucao:
   nao_altera:
     - Outros registros da zona
     - A zona e suas tags
+  permissoes:
+    - Microsoft.Network/dnszones/read
+    - Microsoft.Network/dnszones/recordsets/read
+    - Microsoft.Network/dnszones/*/write
+    - Microsoft.Network/dnszones/*/delete
   aprovacao: humana
 
 conferencia_final:

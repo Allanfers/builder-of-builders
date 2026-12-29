@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: atualizar-tags
 dominio: azure
@@ -36,6 +36,9 @@ execucao:
   nao_altera:
     - As tags não informadas
     - Toda a configuração do gateway
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
   aprovacao: humana
 
 conferencia_final:

@@ -5,7 +5,7 @@ additionalProperties: false
 required: [versao_definicoes, camada, nome, dominio, tecnologia, status, descricao, entradas, saidas,
            pre_checagens, execucao, conferencia_final, rollback, testes]
 properties:
-  versao_definicoes: { const: "0.8" }
+  versao_definicoes: { const: "0.9" }
   camada: { const: 3 }
   nome: { type: string, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
   dominio: { type: string }
@@ -51,11 +51,16 @@ properties:
   execucao:
     type: object
     additionalProperties: false
-    required: [role, altera, nao_altera, aprovacao]
+    required: [role, altera, nao_altera, permissoes, aprovacao]
     properties:
       role: { type: string, minLength: 1 }
       altera: { $ref: "#/$defs/lista_texto" }
       nao_altera: { $ref: "#/$defs/lista_texto" }
+      permissoes:
+        type: array
+        minItems: 1
+        items: { type: string, pattern: "^\\S+$" }
+        description: O mínimo que a identidade da automação precisa, no vocabulário da plataforma (B0-07 e A16).
       aprovacao:
         const: humana
         description: Nesta versão, toda mudança é aprovada por uma pessoa.

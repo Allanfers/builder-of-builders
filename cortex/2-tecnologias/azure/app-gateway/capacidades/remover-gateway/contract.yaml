@@ -1,4 +1,4 @@
-versao_definicoes: "0.8"
+versao_definicoes: "0.9"
 camada: 3
 nome: remover-gateway
 dominio: azure
@@ -36,6 +36,13 @@ execucao:
     - O gateway, com todos os seus sub-recursos
   nao_altera:
     - A subnet, o IP público, a política de WAF e o cofre
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.Network/applicationGateways/delete
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
   aprovacao: humana
 
 conferencia_final:

@@ -18,4 +18,4 @@ Uma pasta por tecnologia mantém as capacidades onde o desenvolvedor procura. Su
 
 ## Consequências
 
-O Application Gateway tem 24 sub-recursos encontrados, 6 modelados e 18 pendentes, cada um com motivo.
+O Application Gateway tem 25 sub-recursos encontrados, 12 modelados e 13 pendentes, cada um com motivo.
