@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitetura Copilot e Claude Code</title>
+<meta name="claude:search" content="Diagrama de arquitetura de um repositório compatível com GitHub Copilot e Claude Code. Mostra, de cima para baixo, as duas ferramentas, os adapters de cada uma, os arquivos compartilhados (AGENTS.md, SKILL.md e .mcp.json), os arquivos de definição em YAML e o validador no pull request. Traz também uma tabela com o path de cada peça por ferramenta.">
+<style>
+:root{color-scheme:dark;--bg:#1e1e1e;--panel:#252526;--panel2:#303033;--ink:#e4e4e4;--soft:#aaaaaa;--line:#3c3c3c;--accent:#f47c74;--accent-line:#8a4646;--accent-bg:#432829}
+:root[data-tema="light"]{color-scheme:light;--bg:#ffffff;--panel:#f3f3f3;--panel2:#ececec;--ink:#2b2b2b;--soft:#5f5f5f;--line:#d4d4d4;--accent:#cc3a3a;--accent-line:#e39895;--accent-bg:#fdebea}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:auto}
+h1,h2,h3{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}h3{font-size:19px;margin-bottom:4px}
+p{margin:0}.lead{max-width:62ch;margin:12px 0 28px;color:var(--soft)}
+code{font:400 13.5px/1.5 "Cascadia Code",Consolas,ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.two,.three,.four{display:grid;gap:12px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.node{border:1.5px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.tool{text-align:center;border-color:var(--accent-line);background:var(--panel)}.tool h3{margin:0;font-size:21px}
+.node code{display:block}.node p{font-size:14.5px;color:var(--soft);margin-top:4px}
+.adapter{border-style:dashed}.adapter code+p{margin-bottom:12px}.adapter p:last-child{margin-bottom:0}
+.zone{border-radius:12px;padding:18px}
+.zone>header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:14px}.zone>header h3{margin:0;font-size:21px}.zone>header span{font-size:14.5px}
+.shared{background:var(--panel);border:1px solid var(--accent-line)}.shared .node{background:var(--bg)}
+.defs{background:var(--panel2);border:1px solid var(--line)}.defs .node{background:var(--bg)}.node p.ref{color:var(--accent);font-size:13px}
+.flow{display:grid;justify-items:center;padding:6px 0;font-size:14.5px;color:var(--soft);text-align:center}
+.flow::before{content:"";width:2px;height:14px;background:var(--soft)}
+.flow::after{content:"";border:7px solid transparent;border-top:9px solid var(--soft);border-bottom:0;margin-top:3px}
+.flow.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.flow.pair::before,.flow.pair::after{display:none}
+.flow.pair i{width:2px;height:22px;background:var(--soft);position:relative;margin-bottom:9px}.flow.pair i::after{content:"";position:absolute;left:-6px;top:20px;border:7px solid transparent;border-top:9px solid var(--soft);border-bottom:0}
+.gate{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.5fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.gate .check{border:1px solid var(--accent);border-left-width:3px;background:var(--accent-bg)}
+.arrow{width:26px;height:2px;background:var(--soft);position:relative}.arrow::after{content:"";position:absolute;right:-2px;top:-6px;border:7px solid transparent;border-left:9px solid var(--soft);border-right:0}
+.st{display:inline-block;font-size:13px;font-weight:600;margin-top:8px}.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;border:2px solid currentColor}.st.ok::before{background:currentColor}
+.tint{background:var(--panel)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft);font-weight:500}td:first-child{font-weight:600}
+.same td{background:none}.diff td:last-child{font-weight:600}
+ul{margin:0;padding-left:20px;max-width:72ch}li+li{margin-top:10px}
+a{color:inherit;text-underline-offset:3px}.src{font-size:14.5px;color:var(--soft);margin-top:24px}
+.tree,.tree ul{list-style:none;margin:0;padding:0;max-width:none}.tree{--g:26px}.tree li{margin:0;position:relative}.tree ul>li{padding-left:var(--g)}
+.tree ul>li::before{content:"";position:absolute;left:8px;top:0;bottom:0;border-left:1.5px solid var(--line)}.tree ul>li:last-child::before{bottom:auto;height:17px}.tree ul>li::after{content:"";position:absolute;left:8px;top:17px;width:calc(var(--g) - 14px);border-top:1.5px solid var(--line)}
+.tree .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:0 20px;padding:5px 0;align-items:start}.tree .r span{font-size:14.5px;color:var(--soft)}.tree .r code{font-weight:400}.tree .d>.r code{font-weight:700}
+.tree .y>.r code{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:3px;padding:1px 7px;justify-self:start}.tree .g>.r code{background:var(--accent-bg);border:1px solid var(--accent-line);color:var(--accent);border-radius:3px;padding:1px 7px;justify-self:start}.tree b{color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 18px;font-size:14.5px;color:var(--soft)}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+@media(max-width:640px){.tree{--g:18px}.tree .r{grid-template-columns:minmax(0,1fr)}.three,.four{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.gate{grid-template-columns:1fr;justify-items:stretch}.arrow{width:2px;height:20px;justify-self:center}.arrow::after{right:auto;left:-6px;top:16px;border:7px solid transparent;border-top:9px solid var(--soft);border-bottom:0}.zone{padding:14px}.node{padding:12px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:400;color:var(--soft);font-size:14px}}
+
+@media (hover:hover){
+.node:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 14px -4px var(--accent)}
+.tree .r{padding:5px 6px;margin:0 -6px;border-radius:4px}
+.tree .r:hover{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+tbody tr:hover td{background:var(--accent-bg)}
+tbody tr:hover td:first-child{box-shadow:inset 1px 0 0 var(--accent),inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--accent)}
+tbody tr:hover td:last-child{box-shadow:inset -1px 0 0 var(--accent),inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--accent)}
+tbody tr:hover td:not(:first-child):not(:last-child){box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--accent)}
+a:hover{color:var(--accent)}
+}
+
+.tema{display:inline-flex;align-items:center;gap:7px;position:fixed;top:12px;right:12px;z-index:10;font:inherit;font-size:13px;font-weight:500;line-height:1;color:var(--ink);background:var(--panel);border:1px solid var(--accent-line);border-radius:4px;padding:10px 13px;min-height:38px;cursor:pointer}
+.tema:hover{border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 0 1px var(--accent),0 0 14px -4px var(--accent)}
+.tema svg{color:var(--accent);flex:none}
+.tema:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:640px){body>.band:first-of-type{padding-top:64px}}
+</style>
+</head>
+<body>
+<button class="tema" id="tema" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Tema claro</span></button>
+
+
+<section class="band"><div class="in">
+<h1>Copilot e Claude Code leem as mesmas regras</h1>
+<p class="lead">As regras ficam em uma single source of truth no repositório. Cada ferramenta só tem um adapter fino, e quem garante o padrão é o validador no pull request, quando ele existir.</p>
+
+<div class="two">
+  <div class="node tool"><h3>GitHub Copilot</h3><p>no VS Code</p></div>
+  <div class="node tool"><h3>Claude Code</h3><p>no VS Code</p></div>
+</div>
+<div class="flow pair"><i></i><i></i></div>
+<div class="two">
+  <div class="node adapter"><h3>Adapter do Copilot</h3>
+    <code>.github/agents/*.agent.md</code><p>Agents: papéis com ferramentas restritas</p>
+    <code>.github/instructions/*.instructions.md</code><p>Contexto por path</p></div>
+  <div class="node adapter"><h3>Adapter do Claude Code</h3>
+    <code>.claude/agents/*.md</code><p>Subagents: papéis com ferramentas restritas</p>
+    <code>.claude/rules/*.md</code><p>Contexto por path</p></div>
+</div>
+<div class="flow">os adapters apontam, não definem regra</div>
+
+<div class="zone shared">
+  <header><h3>Compartilhado</h3><span>um arquivo só, lido pelas duas ferramentas</span></header>
+  <div class="three">
+    <div class="node"><h3>Context file</h3><code>AGENTS.md</code><p>Carregado em toda sessão</p></div>
+    <div class="node"><h3>Skills</h3><code>.claude/skills/*/SKILL.md</code><p>Carregadas sob demanda: criar tecnologia, criar capacidade</p></div>
+    <div class="node"><h3>MCP</h3><code>.mcp.json</code><p>No backlog. Acesso ao banco de estado, a outros repositórios e à documentação do fabricante</p></div>
+  </div>
+</div>
+<div class="flow">as skills leem e preenchem</div>
+
+<div class="zone defs">
+  <header><h3>Arquivos de definição</h3><span>YAML e schemas, independentes de IA. Todo override cita o ADR que o justifica</span></header>
+  <div class="four">
+    <div class="node"><h3>0 Base</h3><code>0-base/</code><p>Schemas, regras comuns e padrão Ansible</p><p class="ref">Trilha: passos 4, 5 e 11</p></div>
+    <div class="node"><h3>1 Domínio</h3><code>domain.yaml</code><p>Azure, CDN, DNS externo</p><p class="ref">Trilha: passo 6</p></div>
+    <div class="node"><h3>2 Tecnologia</h3><code>technology.yaml</code><p>Application Gateway, VNet</p><p class="ref">Trilha: passo 7</p></div>
+    <div class="node"><h3>3 Capacidade</h3><code>contract.yaml</code><p>Adicionar URL</p><p class="ref">Trilha: passo 10</p></div>
+  </div>
+</div>
+<div class="flow">toda mudança passa por aqui, venha de qual ferramenta vier</div>
+
+<div class="gate">
+  <div class="node"><h3>Pull request</h3><p>Aberto pela IA ou por uma pessoa</p></div>
+  <div class="arrow"></div>
+  <div class="node check"><h3>Validador</h3><p>GitHub Actions, sem IA. Confere schemas, regras entre arquivos e se todo override cita um ADR existente. Bloqueia o merge se falhar. Ainda não existe</p></div>
+  <div class="arrow"></div>
+  <div class="node"><h3>Merge</h3><p>Depois da aprovação humana</p></div>
+</div>
+<div class="flow">o contract.yaml aponta o role que executa a capacidade</div>
+<div class="node tool"><h3>Repositório Ansible</h3><p>Separado e já existente: playbooks, roles e filter plugins. As práticas vêm de <code style="display:inline">0-base/padrao-ansible.yaml</code>, e o AGENTS.md deste repositório apontaria para esse arquivo (proposta). Tudo acima, dos adapters ao validador, fica no córtex.</p></div>
+</div></section>
+
+<section class="band" id="arvore" style="padding-top:0"><div class="in">
+<h2>Árvore de pastas: dois repositórios</h2>
+<p class="key"><span><i style="background:var(--panel2);border:1.5px solid var(--soft)"></i>Arquivo de definição, já em rascunho</span><span><i style="background:var(--accent-bg);border:1.5px solid var(--accent)"></i>Compartilhado pelas duas ferramentas, a construir</span><span><i style="border:1.5px solid var(--line)"></i>Demais arquivos</span></p>
+<ul class="tree"><li class="d"><div class="r"><code>cortex/</code><span><b>Novo, ponto de entrada do dev.</b> Repositório de definições: o que cada automação deve fazer</span></div><ul>
+<li class="d"><div class="r"><code>0-base/</code><span><b>Camada 0, base do mecanismo.</b> Vale para tudo</span></div><ul>
+<li class="y"><div class="r"><code>estrutura.yaml</code><span>Quais arquivos cada camada precisa ter e as regras entre elas</span></div></li>
+<li class="y"><div class="r"><code>campos-obrigatorios.yaml</code><span>Campos que toda tabela do banco tem: dono, origem, status de drift</span></div></li>
+<li class="y"><div class="r"><code>padrao-ansible.yaml</code><span>Práticas Ansible: roles, filter plugins, nome completo dos módulos e exemplos de segurança. Rascunho, sem schema ainda</span></div></li>
+<li><div class="r"><code>padrao-ansible.md</code><span>O porquê de cada regra do padrão Ansible</span></div></li>
+<li class="d"><div class="r"><code>schemas/</code><span>Formato que o validador cobra de cada YAML</span></div><ul>
+<li class="y"><div class="r"><code>domain.schema.yaml</code></div></li>
+<li class="y"><div class="r"><code>technology.schema.yaml</code></div></li>
+<li class="y"><div class="r"><code>contract.schema.yaml</code></div></li>
+<li class="y"><div class="r"><code>overrides.schema.yaml</code></div></li></ul></li>
+<li><div class="r"><code>mapear-sub-recursos.md</code><span>Guia, em rascunho: como achar os sub-recursos na documentação</span></div></li>
+<li><div class="r"><code>mapear-capacidades.md</code><span>Guia, em rascunho: como levantar as capacidades</span></div></li></ul></li>
+<li class="d"><div class="r"><code>1-dominios/</code><span><b>Camada 1, domínio tecnológico.</b> Uma pasta por domínio</span></div><ul>
+<li class="d"><div class="r"><code>azure/</code><span>Exemplo</span></div><ul>
+<li class="y"><div class="r"><code>domain.yaml</code><span>Dono, naming, tags, fontes oficiais e lista de tecnologias com status</span></div></li></ul></li></ul></li>
+<li class="d"><div class="r"><code>2-tecnologias/</code><span><b>Camada 2, tecnologia.</b> Uma pasta por tecnologia, dentro do domínio</span></div><ul>
+<li class="d"><div class="r"><code>azure/</code></div><ul>
+<li class="d"><div class="r"><code>app-gateway/</code><span>Exemplo</span></div><ul>
+<li class="y"><div class="r"><code>technology.yaml</code><span>Modelo de dados, sub-recursos, drift, o que é proibido e lista de capacidades</span></div></li>
+<li><div class="r"><code>overrides.yaml</code><span>Opcional nas camadas 1 a 3: regra quebrada e o ADR que a justifica. O campo do ADR ainda não existe no schema</span></div></li>
+<li class="d"><div class="r"><code>capacidades/</code><span><b>Camada 3, capacidade.</b> Fica dentro da tecnologia</span></div><ul>
+<li class="d"><div class="r"><code>adicionar-url/</code><span>Exemplo</span></div><ul>
+<li class="y"><div class="r"><code>contract.yaml</code><span>O que entra, o que muda, como conferir, como desfazer e <b>qual role executa</b></span></div></li></ul></li></ul></li></ul></li></ul></li></ul></li>
+<li><div class="r"><code>README.md</code><span>Propósito do repositório e o que cada camada entrega</span></div></li>
+<li class="d"><div class="r"><code>docs/</code></div><ul>
+<li><div class="r"><code>decisoes.md</code><span>Índice do que está decidido, sugestões e pontos em aberto</span></div></li>
+<li class="d"><div class="r"><code>adr/</code><span>Um arquivo por decisão, numerado, com o porquê. Pasta única, sem separar por camada</span></div></li>
+<li><div class="r"><code>entendimento do projeto.md</code><span>Trilha de leitura do repositório</span></div></li></ul></li>
+<li><div class="r"><code>backlog/</code><span>O que falta construir, por camada e modelo de operação</span></div></li>
+<li class="g"><div class="r"><code>AGENTS.md</code><span>Context file</span></div></li>
+<li class="g"><div class="r"><code>.mcp.json</code><span>Servidores MCP. No backlog</span></div></li>
+<li class="d"><div class="r"><code>.claude/</code></div><ul>
+<li class="g"><div class="r"><code>skills/criar-tecnologia/SKILL.md</code><span>O Copilot também lê esta pasta</span></div></li>
+<li class="g"><div class="r"><code>skills/criar-capacidade/SKILL.md</code></div></li>
+<li><div class="r"><code>agents/*.md</code><span>Adapter do Claude Code</span></div></li>
+<li><div class="r"><code>rules/*.md</code><span>Adapter do Claude Code</span></div></li></ul></li>
+<li class="d"><div class="r"><code>.github/</code></div><ul>
+<li><div class="r"><code>agents/*.agent.md</code><span>Adapter do Copilot</span></div></li>
+<li><div class="r"><code>instructions/*.instructions.md</code><span>Adapter do Copilot</span></div></li>
+<li><div class="r"><code>workflows/validador.yml</code><span>Validador no pull request. Nome provisório; ainda não existe</span></div></li></ul></li>
+</ul></li></ul>
+<ul class="tree" style="margin-top:28px"><li class="d"><div class="r"><code>repositorio-ansible/</code><span><b>Já existe e fica como está.</b> Como cada automação executa</span></div><ul>
+<li><div class="r"><code>playbooks</code></div></li>
+<li><div class="r"><code>roles</code><span>Exemplo: <code>azure_app_gateway_adicionar_url</code>, o nome citado no contract.yaml</span></div></li>
+<li><div class="r"><code>filter plugins</code></div></li></ul></li></ul>
+<p class="src">Para o que há dentro de cada caixa e em que ordem ler os arquivos, veja a <a href="https://claude.ai/artifact/PsRwNaJ4XJU5TKskYw39Xc">trilha de entendimento do projeto</a>.</p>
+<p class="src" style="margin-top:8px">O repositório Ansible está simplificado: a organização real das pastas não foi conferida. Os ADRs ficam em <code>docs/adr/</code>. O <code>spec.md</code> do domínio está no backlog (D1-M-05). A meta é o dev clonar só o córtex; enquanto os MCPs não existirem, ele clona os dois.</p>
+<h3 style="margin:28px 0 10px">Como manter os dois em sincronia (proposta)</h3>
+<ul>
+<li><b>Definição primeiro, código depois.</b> São dois pull requests: o do contrato e, em seguida, o do role.</li>
+<li><b>Uma checagem em cada lado.</b> O córtex valida os YAML. O repositório Ansible confere se as variáveis do role batem com as entradas do contrato.</li>
+<li><b>Habilitar só no fim.</b> A capacidade passa para <code>habilitada</code> quando o role já existe e passou nos testes.</li>
+</ul>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>Só duas peças mudam de path</h2>
+<table class="stack"><thead><tr><th>Peça</th><th>Copilot</th><th>Claude Code</th><th>Duplicar?</th><th>Situação</th></tr></thead><tbody>
+<tr><td>Arquivos de definição</td><td colspan="2">Os mesmos YAML</td><td>Não</td><td><span class="st ok">Rascunho 0.7</span></td></tr>
+<tr><td>Context file</td><td><code>AGENTS.md</code></td><td><code>AGENTS.md</code></td><td>Não</td><td><span class="st">A construir</span></td></tr>
+<tr><td>Skills</td><td><code>.claude/skills</code></td><td><code>.claude/skills</code></td><td>Não</td><td><span class="st">A construir</span></td></tr>
+<tr><td>MCP</td><td><code>.mcp.json</code></td><td><code>.mcp.json</code></td><td>Não</td><td><span class="st">Backlog</span></td></tr>
+<tr class="diff"><td>Agents</td><td><code>.github/agents</code></td><td><code>.claude/agents</code></td><td>Sim</td><td><span class="st">A construir</span></td></tr>
+<tr class="diff"><td>Contexto por path</td><td><code>.github/instructions</code></td><td><code>.claude/rules</code></td><td>Sim</td><td><span class="st">A construir</span></td></tr>
+<tr><td>ADRs</td><td colspan="2"><code>docs/adr/</code>, os mesmos arquivos</td><td>Não</td><td><span class="st ok">Escritos</span></td></tr>
+<tr><td>Validador</td><td colspan="2">O mesmo GitHub Actions</td><td>Não</td><td><span class="st">A construir</span></td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>O que conferir antes de montar</h2>
+<ul>
+<li><b>Versão do Claude Code.</b> Ler o <code>AGENTS.md</code> direto exige a 2.1.277 ou mais nova. Em versão anterior, crie um <code>CLAUDE.md</code> com uma linha: <code>@AGENTS.md</code>.</li>
+<li><b>Um <code>CLAUDE.md</code> esquecido no repositório.</b> Se existir sem importar o <code>AGENTS.md</code>, o Claude Code lê só ele e ignora o compartilhado.</li>
+<li><b>Políticas da empresa.</b> Agents, skills e MCP podem estar bloqueados para o Copilot, e o Claude Code precisa estar liberado.</li>
+<li><b>Paths mudam.</b> Estes foram conferidos na documentação em 28 de dezembro de 2026.</li>
+</ul>
+<p class="src">Fontes: <a href="https://code.claude.com/docs/en/memory">Claude Code: AGENTS.md e rules</a>, <a href="https://code.claude.com/docs/en/claude-directory">Claude Code: diretório .claude</a>, <a href="https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference">VS Code: context files</a>, <a href="https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference">VS Code: agents</a>, <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">VS Code: MCP</a>, <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills">GitHub: skills</a></p>
+</div></section>
+<script>{for(const r of document.querySelectorAll('.stack tbody tr')){let i=0;for(const c of r.cells){c.dataset.l=c.colSpan>1?'Nas duas':document.querySelector('.stack').tHead.rows[0].cells[i].textContent;i+=c.colSpan}}}</script>
+<script>
+(function(){var r=document.documentElement,b=document.getElementById('tema'),SUN='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function set(t){r.setAttribute('data-tema',t);r.style.colorScheme=t;b.setAttribute('aria-pressed',String(t==='light'));b.innerHTML=(t==='light'?MOON:SUN)+'<span>'+(t==='light'?'Tema escuro':'Tema claro')+'</span>';try{localStorage.setItem('tema',t)}catch(e){}}
+var s=null;try{s=localStorage.getItem('tema')}catch(e){}
+set(s==='light'?'light':'dark');
+b.addEventListener('click',function(){set(r.getAttribute('data-tema')==='light'?'dark':'light')});})();
+</script>
+</body>
+</html>

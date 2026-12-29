@@ -58,7 +58,7 @@ Verificar: Permissões declaradas no contrato e revisadas na aprovação
 
 ### B0-08 Ansible: sempre usar roles
 
-A detalhar · Prioridade alta · Padrão Ansible · Fase: Depois · Origem: Hábito do time
+Em revisão · Prioridade alta · Padrão Ansible · Fase: Depois · Origem: Hábito do time
 
 A lógica fica em roles. O playbook só orquestra.
 
@@ -66,7 +66,7 @@ Verificar: Validador recusa playbook com lógica fora de role
 
 ### B0-09 Ansible: lógica em filter plugins
 
-A detalhar · Prioridade alta · Padrão Ansible · Fase: Depois · Origem: Hábito do time
+Em revisão · Prioridade alta · Padrão Ansible · Fase: Depois · Origem: Hábito do time
 
 Transformação de dados vai para filter plugin, em vez de Jinja longo no playbook.
 
@@ -74,7 +74,7 @@ Verificar: Revisão no pull request; definir um limite objetivo para Jinja
 
 ### B0-10 Ansible: nome completo dos módulos
 
-A detalhar · Prioridade média · Padrão Ansible · Fase: Depois · Origem: Conversa
+Em revisão · Prioridade média · Padrão Ansible · Fase: Depois · Origem: Conversa
 
 Usar sempre o FQCN, como ansible.builtin.copy.
 
@@ -82,7 +82,7 @@ Verificar: Regra do ansible-lint
 
 ### B0-11 Ansible: perfil do ansible-lint
 
-A detalhar · Prioridade média · Padrão Ansible · Fase: Depois · Origem: Conversa
+Em rascunho · Prioridade média · Padrão Ansible · Fase: Depois · Origem: Conversa
 
 Escolher um perfil único, válido para todos os domínios.
 
@@ -130,7 +130,7 @@ Verificar: Validador recusa quebra de regra sem override justificado
 
 ### B0-17 Registro de decisões (ADR)
 
-A detalhar · Prioridade média · Governança · Fase: Depois · Origem: Conversa
+Em revisão · Prioridade média · Governança · Fase: Depois · Origem: Conversa
 
 Um arquivo curto por decisão: contexto, o que foi decidido e por quê.
 
@@ -314,7 +314,7 @@ Verificar: Pedido para tecnologia fora da lista é recusado com aviso
 
 ### B0-40 Tecnologia ou sub-recurso
 
-Em rascunho · Prioridade alta · Governança · Fase: Núcleo Azure · Origem: Conversa
+Em revisão · Prioridade alta · Governança · Fase: Núcleo Azure · Origem: Conversa
 
 O que existe sozinho é tecnologia, como a VNet. O que só existe dentro de outra é sub-recurso, como subnet e peering. Todas as capacidades ficam na tecnologia. Exceção exige ADR.
 
