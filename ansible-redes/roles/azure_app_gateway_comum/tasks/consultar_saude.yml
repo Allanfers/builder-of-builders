@@ -1,6 +1,6 @@
 ---
 - name: Pedir a saúde dos destinos
-  ansible.builtin.include_tasks: "chamar_{{ azure_app_gateway_comum_transporte }}.yml"
+  ansible.builtin.include_tasks: chamar.yml
   vars:
     azure_app_gateway_comum_metodo: POST
     azure_app_gateway_comum_sufixo: /backendhealth

@@ -47,6 +47,7 @@ execucao:
   permissoes:
     - tsig:update-policy   # INFERIDO INF-BIND-09
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - Todos os secundários têm o mesmo número de série do primário.

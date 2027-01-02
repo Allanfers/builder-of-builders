@@ -27,6 +27,8 @@ Recriar o gateway a partir da cópia, com o mesmo nome. Um IP privado dinâmico 
 
 ## Exemplo
 
+Em dry run, que é o padrão: mostra em JSON o que mudaria e não altera nada.
+
 ```bash
 ansible-playbook playbooks/azure_app_gateway.yml -e capacidade=remover-gateway -e @entradas.yml
 ```

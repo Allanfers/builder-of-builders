@@ -23,7 +23,7 @@
          }[azure_app_gateway_comum_plano.operacao] }}
 
 - name: Enviar a volta
-  ansible.builtin.include_tasks: "chamar_{{ azure_app_gateway_comum_transporte }}.yml"
+  ansible.builtin.include_tasks: chamar.yml
   vars:
     azure_app_gateway_comum_operacoes:
       put: { metodo: PUT, corpo: "{{ azure_app_gateway_comum_volta }}" }

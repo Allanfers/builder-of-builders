@@ -51,4 +51,5 @@ CASOS = {
     "remover-gateway": ([("criar-gateway", NOVO_GW)], {"gateway": NOVO_GW["nome"], "confirmacao": NOVO_GW["nome"]},
                         {"confirmacao": "outro-nome"}, "checagem"),
     "ligar-ou-desligar-gateway": ([], {"gateway": G, "acao": "desligar", "confirmacao": G}, {"acao": "reiniciar"}, "formato"),
+    "ligar-ou-desligar-http2": ([], {"gateway": G, "acao": "desligar"}, {"acao": "reiniciar"}, "formato"),
 }

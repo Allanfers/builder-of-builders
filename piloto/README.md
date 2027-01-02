@@ -49,7 +49,7 @@ A marca cobre os valores que dependem da empresa. O texto dos contratos, como pr
 | dns-externo | bind | 10 | 2 | 0 |
 | gcp | vpc | 18 | 2 | 0 |
 
-Também: validador, conferidor de fontes, repositório Ansible com simulador da API da Azure e banco local.
+Também: validador, conferidor de fontes, repositório Ansible com simulador da API da Azure e banco de estado em MySQL.
 
 ## O que foi testado
 
@@ -85,5 +85,4 @@ Para o time decidir:
 - `ddos-protection-plan` não está em nenhuma lista do domínio Azure, e a VNet o referencia.
 - Entrada numérica não tem mínimo e máximo no contrato; hoje o limite fica no código.
 - O módulo `azure_rm_resource` não protege contra duas mudanças ao mesmo tempo no mesmo gateway.
-- A regra A11 põe collection de terceiros por último. Para o BIND, ela é a melhor opção, e virou um override de exemplo.
-- Não achei collection Ansible oficial da Akamai, mas o Galaxy estava fora do ar. Vale conferir de novo.
+- A regra A11 passou a proibir collections (ADR 0017). Para o BIND, o comando `nsupdate` entra por override.

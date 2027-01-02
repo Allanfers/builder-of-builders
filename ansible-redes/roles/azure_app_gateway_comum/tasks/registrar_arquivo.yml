@@ -1,0 +1,36 @@
+---
+# Só para teste sem banco. Em uso real o registro vai para o serviço, que grava no banco.
+# A cópia de antes nunca tem conteúdo de certificado: a API não devolve o campo data.
+- name: Criar a pasta de registro
+  ansible.builtin.file:
+    path: "{{ azure_app_gateway_comum_pasta_registro }}"
+    state: directory
+    mode: "0750"
+  changed_when: false
+  when: azure_app_gateway_comum_pasta_registro is not directory
+
+- name: Gravar o registro da execução
+  ansible.builtin.copy:
+    dest: "{{ azure_app_gateway_comum_pasta_registro }}/{{ azure_app_gateway_comum_execucao }}.json"
+    content: "{{ azure_app_gateway_comum_registro | to_nice_json }}"
+    mode: "0640"
+  changed_when: false
+  vars:
+    azure_app_gateway_comum_registro:
+      execucao: "{{ azure_app_gateway_comum_execucao }}"
+      dominio: azure
+      tecnologia: app-gateway
+      capacidade: "{{ azure_app_gateway_comum_capacidade }}"
+      id_recurso: "{{ azure_app_gateway_comum_id }}"
+      solicitante: "{{ azure_app_gateway_comum_solicitante }}"
+      informado_por: "{{ azure_app_gateway_comum_informado_por }}"
+      inicio: "{{ azure_app_gateway_comum_inicio }}"
+      fim: "{{ now(utc=true).isoformat() }}"
+      entradas: "{{ azure_app_gateway_comum_entradas }}"
+      resultado: "{{ azure_app_gateway_comum_resultado }}"
+      motivo: "{{ azure_app_gateway_comum_motivo }}"
+      avisos: "{{ azure_app_gateway_comum_plano.avisos }}"
+      mudancas: "{{ azure_app_gateway_comum_plano.mudancas }}"
+      saude: "{{ azure_app_gateway_comum_saude }}"
+      antes: "{{ azure_app_gateway_comum_antes }}"
+      depois: "{{ azure_app_gateway_comum_depois | default(none) }}"

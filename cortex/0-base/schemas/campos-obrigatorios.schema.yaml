@@ -1,13 +1,25 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-title: Campos que toda tabela tem (camada 0)
+title: Campos e tabelas que toda tecnologia herda (camada 0)
 type: object
 additionalProperties: false
-required: [versao_definicoes, status, campos, campos_de_sub_recurso]
+required: [versao_definicoes, status, campos, campos_de_sub_recurso, tabelas_herdadas]
 properties:
   versao_definicoes: { const: "0.9" }
   status: { enum: [rascunho, definido] }
   campos: { $ref: "#/$defs/campos" }
   campos_de_sub_recurso: { $ref: "#/$defs/campos" }
+  tabelas_herdadas:
+    type: array
+    minItems: 1
+    description: A base define o formato. Cada tecnologia tem a própria cópia.
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, guarda, campos]
+      properties:
+        nome: { type: string, pattern: "^base_[a-z][a-z0-9]*(_[a-z0-9]+)*$" }
+        guarda: { type: string, minLength: 1 }
+        campos: { $ref: "#/$defs/campos" }
 $defs:
   campos:
     type: array
@@ -19,8 +31,10 @@ $defs:
       properties:
         nome: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
         tipo:
-          enum: [texto, data_hora, escolha]
+          enum: [texto, numero, data_hora, escolha, objeto]
           description: escolha guarda um dos valores. Nos modelos, lista guarda vários.
+        tamanho: { type: integer, minimum: 1, maximum: 512, description: Só para texto. Sem ele o campo não entra em índice. }
+        opcional: { type: boolean, description: Sem ele, o campo é sempre preenchido. }
         valores: { type: array, minItems: 2, items: { type: string } }
         regra: { type: string, minLength: 1 }
       if: { properties: { tipo: { const: escolha } }, required: [tipo] }

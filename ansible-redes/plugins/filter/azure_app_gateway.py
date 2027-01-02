@@ -724,6 +724,15 @@ def ajustar_escala(g):
     g.p["autoscaleConfiguration"] = nova
 
 
+def ligar_ou_desligar_http2(g):
+    g.livre(1)
+    g.parar_se_falhou()
+    ligado = g.e["acao"] == "ligar"
+    if bool(g.p.get("enableHttp2")) == ligado:
+        raise Atendido(f"O HTTP/2 já está {'ligado' if ligado else 'desligado'}")
+    g.p["enableHttp2"] = ligado
+
+
 def atualizar_tags(g):
     g.livre(1)
     ok, novas = _tags(g.e["tags"])
@@ -802,7 +811,7 @@ CAPACIDADES = {f.__name__.replace("_", "-"): f for f in (
     reescrever_requisicao, definir_pagina_de_erro, adicionar_servidor, retirar_servidor, ajustar_comunicacao_com_destino,
     consultar_saude_dos_destinos, criar_probe, ajustar_probe, remover_probe, instalar_certificado, trocar_certificado_da_url,
     remover_certificado, ajustar_politica_tls, associar_politica_de_waf, ajustar_escala, atualizar_tags, criar_gateway,
-    remover_gateway, ligar_ou_desligar_gateway)}
+    ligar_ou_desligar_http2, remover_gateway, ligar_ou_desligar_gateway)}
 OPERACOES = {"consultar-saude-dos-destinos": "saude", "atualizar-tags": "patch", "remover-gateway": "delete",
              "ligar-ou-desligar-gateway": "estado", "criar-gateway": "criar"}
 

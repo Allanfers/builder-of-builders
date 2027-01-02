@@ -1,0 +1,60 @@
+versao_definicoes: "0.9"
+camada: 3
+nome: ligar-ou-desligar-http2
+dominio: azure
+tecnologia: app-gateway
+status: rascunho
+descricao: Liga ou desliga o HTTP/2 entre os clientes e o gateway.
+
+entradas:
+  - nome: gateway
+    tipo: texto
+    obrigatoria: true
+    descricao: Nome do gateway, escolhido entre os que estão no banco
+    fonte: banco
+  - nome: acao
+    tipo: texto
+    obrigatoria: true
+    descricao: ligar ou desligar
+    fonte: solicitante
+    formato: '^(ligar|desligar)$'
+
+saidas:
+  - HTTP/2 ligado ou desligado no gateway inteiro
+  - Registro de quem pediu e quando
+
+pre_checagens:
+  - O gateway existe e não tem outra mudança em andamento.
+
+execucao:
+  role: azure_app_gateway_ligar_ou_desligar_http2
+  altera:
+    - O suporte a HTTP/2 do gateway, que vale para todos os listeners
+  nao_altera:
+    - Todos os sub-recursos
+    - Escala, SKU, política de TLS e tags
+  permissoes:
+    - Microsoft.Network/applicationGateways/read
+    - Microsoft.Network/applicationGateways/write
+    - Microsoft.Network/virtualNetworks/subnets/join/action
+    - Microsoft.Network/publicIPAddresses/join/action
+    - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
+  aprovacao: humana
+  fluxo: padrao
+
+conferencia_final:
+  - O gateway terminou a atualização sem erro.
+  - O HTTP/2 está como foi pedido.
+  - Tudo o que não está no pedido continua igual.
+
+rollback:
+  guardar_antes: Configuração completa do gateway, com data e hora
+  como: Ler o estado atual e devolver só o valor do HTTP/2. Não reaplicar a cópia inteira.
+  conferir: O HTTP/2 voltou ao valor de antes e o restante continua igual
+
+testes:
+  ambiente: Application Gateway separado, só para testes
+  caminho_feliz: Desligar o HTTP/2 em um gateway que o usa
+  idempotencia: Repetir o mesmo pedido e confirmar que nada muda
+  entrada_invalida: Pedir uma ação diferente de ligar ou desligar e confirmar a recusa antes de qualquer mudança
+  rollback: Desfazer e comparar o gateway com a cópia anterior

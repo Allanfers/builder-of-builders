@@ -74,21 +74,20 @@ regras:
 
   - id: A10
     tema: versoes
-    regra: "Collections e versão do Ansible fixadas em arquivo de requisitos. Nada de 'última versão'."
+    regra: "Versão do Ansible fixada em arquivo de requisitos. Nada de 'última versão'."
     origem: exemplo
-    cobranca: { tipo: validador, como: "requirements.yml sem versão aberta" }
+    cobranca: { tipo: validador, como: "requirements.txt sem versão aberta" }
 
   # Escolha da integração
   - id: A11
     tema: integracao
-    regra: "Ordem de escolha quando não há collection oficial, da primeira para a última opção. A escolha e o motivo ficam registrados no technology.yaml."
-    origem: conversa
+    regra: "Só módulos que já vêm no Ansible (ansible.builtin) e filter plugins do time. Nenhuma collection, role ou pacote da internet. A escolha e o motivo ficam registrados no technology.yaml."
+    origem: habito_do_time
     ordem:
-      - collection oficial
-      - API chamada por role
-      - Terraform
-      - collection de terceiros
-    cobranca: { tipo: validador, como: "technology.yaml declara a integração escolhida e o motivo" }
+      - módulo dedicado de ansible.builtin
+      - API da plataforma com ansible.builtin.uri
+      - comando da plataforma com ansible.builtin.command
+    cobranca: { tipo: teste, como: "Teste no repositório Ansible recusa módulo fora de ansible.builtin e arquivo requirements.yml" }
     backlog: B0-22
 
   # Segurança (exemplos para ilustrar o tipo de regra que cabe aqui)
@@ -134,3 +133,16 @@ regras:
     regra: "Toda alteração tem passo de verificação depois de aplicar e caminho de desfazer, descritos no contract.yaml."
     origem: exemplo
     cobranca: { tipo: validador, como: "Contrato sem verificação ou sem rollback é recusado" }
+
+  # Mudança controlada
+  - id: A19
+    tema: seguranca
+    regra: "Todo role de capacidade nasce em dry run: lê, calcula e mostra em JSON o que mudaria. Por enquanto só o simulador local aceita desligar o dry run."
+    origem: conversa
+    cobranca: { tipo: teste, como: "Sem a variável, o role não grava. Com o dry run desligado fora do simulador, ele recusa" }
+
+  - id: A20
+    tema: seguranca
+    regra: "Nenhuma mudança sem GMUD. O fluxo da capacidade abre a GMUD com o role common_gmud, e o role da capacidade recusa executar sem o número dela."
+    origem: conversa
+    cobranca: { tipo: teste, como: "R25 no validador, e teste do role sem GMUD" }

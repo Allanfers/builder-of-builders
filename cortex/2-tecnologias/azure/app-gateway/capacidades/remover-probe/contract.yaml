@@ -42,6 +42,7 @@ execucao:
     - Microsoft.Network/publicIPAddresses/join/action
     - Microsoft.ManagedIdentity/userAssignedIdentities/assign/action
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - O gateway terminou a atualização sem erro.

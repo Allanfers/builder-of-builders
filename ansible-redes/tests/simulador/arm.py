@@ -262,7 +262,7 @@ def semear(nuvem, nome):
     return rid
 
 
-def servidor(nuvem, porta=0):
+def servidor(nuvem, porta=0, anfitriao="127.0.0.1"):
     class Pedido(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -282,6 +282,9 @@ def servidor(nuvem, porta=0):
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             if url.path == "/_trafego":
                 return self.responde(200, nuvem.trafego(q["gateway"], q["esquema"], q["host"], q["caminho"]))
+            if self.command == "GET" and (todos := re.fullmatch(r"(/subscriptions/[^/]+)/providers/Microsoft\.Network/applicationGateways", url.path)):
+                ids = [r["id"] for r in list(nuvem.recursos.values()) if r["id"].lower().startswith(todos[1].lower() + "/")]
+                return self.responde(200, {"value": [r for r in map(nuvem.ler, ids) if r]})
             m = re.fullmatch(r"(/subscriptions/[^/]+/resourceGroups/[^/]+/providers/Microsoft\.Network/applicationGateways/[^/]+)(/\w+)?", url.path)
             if not m:
                 return self.responde(404, {"error": {"code": "NotFound"}})
@@ -324,6 +327,6 @@ def servidor(nuvem, porta=0):
 
         do_PUT = do_POST = do_PATCH = do_DELETE = do_GET
 
-    s = ThreadingHTTPServer(("127.0.0.1", porta), Pedido)
+    s = ThreadingHTTPServer((anfitriao, porta), Pedido)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s, f"http://127.0.0.1:{s.server_address[1]}"

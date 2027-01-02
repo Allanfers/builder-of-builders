@@ -1,0 +1,45 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Fluxos de execução (camada 0)
+type: object
+additionalProperties: false
+required: [versao_definicoes, status, fluxos]
+properties:
+  versao_definicoes: { const: "0.9" }
+  status: { enum: [rascunho, definido] }
+  fluxos:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [nome, descricao, etapas]
+      properties:
+        nome: { type: string, pattern: "^[a-z][a-z0-9_]*$" }
+        descricao: { type: string, minLength: 1 }
+        etapas:
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+              - type: object
+                additionalProperties: false
+                required: [nome, tipo, dry_run]
+                properties:
+                  nome: { $ref: "#/$defs/nome" }
+                  tipo: { const: capacidade }
+                  dry_run: { type: boolean }
+              - type: object
+                additionalProperties: false
+                required: [nome, tipo, playbook]
+                properties:
+                  nome: { $ref: "#/$defs/nome" }
+                  tipo: { const: comum }
+                  playbook: { type: string, pattern: "^common_[a-z0-9_]+$" }
+              - type: object
+                additionalProperties: false
+                required: [nome, tipo]
+                properties:
+                  nome: { $ref: "#/$defs/nome" }
+                  tipo: { const: aprovacao }
+$defs:
+  nome: { type: string, pattern: "^[a-z][a-z0-9_]*$" }

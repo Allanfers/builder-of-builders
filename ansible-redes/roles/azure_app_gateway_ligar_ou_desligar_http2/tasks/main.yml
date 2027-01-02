@@ -1,0 +1,11 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+- name: Validar, coletar, conferir, aplicar, verificar e registrar
+  ansible.builtin.include_role:
+    name: azure_app_gateway_comum
+  vars:
+    azure_app_gateway_comum_capacidade: ligar-ou-desligar-http2
+    azure_app_gateway_comum_gateway: "{{ azure_app_gateway_ligar_ou_desligar_http2_gateway }}"
+    azure_app_gateway_comum_entradas: "{{ azure_app_gateway_ligar_ou_desligar_http2_entradas }}"
+    azure_app_gateway_comum_formatos: "{{ azure_app_gateway_ligar_ou_desligar_http2_formatos }}"
+    azure_app_gateway_comum_dado_de_fora: false

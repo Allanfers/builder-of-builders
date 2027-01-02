@@ -1,18 +1,31 @@
 ---
-- name: Ler de novo antes de aplicar
-  ansible.builtin.include_tasks: coletar.yml
-
-# O módulo não envia If-Match, então a comparação é feita aqui. Sobra uma janela curta entre ler e gravar.
-- name: Parar se alguém mudou o gateway no meio
-  ansible.builtin.assert:
-    that: (azure_app_gateway_comum_lido.etag | default('')) == (azure_app_gateway_comum_antes.etag | default(''))
-    fail_msg: O gateway mudou depois da leitura. Nada foi aplicado; peça de novo.
-    quiet: true
-
-- name: Guardar a cópia de antes em disco
+# Primeiro o registro, com a cópia de antes. No banco, ele também trava o gateway para outra execução.
+- name: Abrir a execução e guardar a cópia de antes
   ansible.builtin.include_tasks: registrar.yml
   vars:
     azure_app_gateway_comum_resultado: em_andamento
+
+# A gravação não é condicional, então a comparação é feita aqui. Sobra uma janela curta entre ler e gravar.
+- name: Ler de novo antes de aplicar
+  block:
+    - name: Ler o gateway outra vez
+      ansible.builtin.include_tasks: coletar.yml
+
+    - name: Parar se alguém mudou o gateway no meio
+      ansible.builtin.assert:
+        that: (azure_app_gateway_comum_lido.etag | default('')) == (azure_app_gateway_comum_antes.etag | default(''))
+        fail_msg: O gateway mudou depois da leitura. Nada foi aplicado; peça de novo.
+        quiet: true
+  rescue:
+    - name: Registrar que nada foi aplicado
+      ansible.builtin.include_tasks: registrar.yml
+      vars:
+        azure_app_gateway_comum_resultado: recusado
+        azure_app_gateway_comum_falha: "{{ ansible_failed_result.msg | default('falha sem mensagem') }}"
+
+    - name: Avisar que nada foi aplicado
+      ansible.builtin.fail:
+        msg: "Nada foi aplicado. Motivo: {{ ansible_failed_result.msg | default('falha sem mensagem') }}"
 
 - name: Aplicar com caminho de volta
   block:
@@ -21,11 +34,16 @@
 
     - name: Conferir o resultado
       ansible.builtin.include_tasks: conferir.yml
+
+    - name: Guardar o estado de depois
+      ansible.builtin.set_fact:
+        azure_app_gateway_comum_depois: "{{ azure_app_gateway_comum_lido }}"
   rescue:
     - name: Guardar o motivo da falha
       ansible.builtin.set_fact:
         azure_app_gateway_comum_falha: "{{ ansible_failed_result.msg | default('falha sem mensagem') }}"
 
+    # Se a volta falhar, o registro continua aberto e o gateway travado, até uma pessoa conferir.
     - name: Desfazer só o que esta execução mudou
       ansible.builtin.include_tasks: rollback.yml
 

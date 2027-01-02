@@ -22,7 +22,6 @@ Quando o `conexoes.yaml` existir (MO-09), estes dados passam para lá.
 | Pasta dos filter plugins | `plugins/filter/` <!-- INFERIDO INF-ANS-06 --> | `plugins/filter/`, ou dentro de cada role |
 | Role de referência do time | `roles/azure_app_gateway_comum` <!-- INFERIDO INF-ANS-17 --> | `roles/azure_nsg_criar_regra` |
 | Versão do ansible-core | `2.21.7` <!-- INFERIDO INF-ANS-08 --> | a que o time usa em produção |
-| Collection e versão | `azure.azcollection 4.4.0` <!-- INFERIDO INF-DOM-05 --> | `azure.azcollection`, na versão fixada pelo time |
 
 ## Decisões do time
 

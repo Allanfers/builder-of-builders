@@ -8,6 +8,7 @@ camadas:
     obrigatorios:
       - { arquivo: campos-obrigatorios.yaml, schema: 0-base/schemas/campos-obrigatorios.schema.yaml }
       - { arquivo: padrao-ansible.yaml, schema: 0-base/schemas/padrao-ansible.schema.yaml }
+      - { arquivo: fluxos.yaml, schema: 0-base/schemas/fluxos.schema.yaml }
       - { arquivo: conexoes.yaml, schema: 0-base/schemas/conexoes.schema.yaml }
 
   - camada: 1
@@ -83,3 +84,7 @@ regras_cruzadas:
     regra: O fornecedor citado por uma tecnologia existe em 1-dominios/fornecedores/, e o arquivo dele lista essa tecnologia em usado_por.
   - id: R23
     regra: Todo domínio com ao menos um contract.yaml tem repositório declarado em conexoes.yaml.
+  - id: R24
+    regra: "A tabela do recurso principal se chama tb_<domínio>__<tecnologia>, e a de sub-recurso, tb_<domínio>__<tecnologia>__rec_<nome>, com até 60 caracteres. Hífen vira sublinhado."
+  - id: R25
+    regra: O fluxo citado em todo contract.yaml existe em fluxos.yaml. Todo fluxo simula, abre a GMUD com common_gmud, espera aprovação e só então executa, nessa ordem.

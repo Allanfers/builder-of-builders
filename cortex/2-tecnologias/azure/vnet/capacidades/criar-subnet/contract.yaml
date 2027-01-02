@@ -62,6 +62,7 @@ execucao:
     - Microsoft.Network/networkSecurityGroups/join/action
     - Microsoft.Network/routeTables/join/action
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - A subnet terminou a criação sem erro, com o bloco, o NSG e as rotas pedidos.

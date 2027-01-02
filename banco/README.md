@@ -1,16 +1,20 @@
-# Banco local do piloto
+# Banco de estado
 
-PostgreSQL 17 em Docker, só nesta máquina (`127.0.0.1:55432`), sem senha e com dados fictícios. Não use fora do piloto.
+MySQL 8.4 com o estado, as execuções e os pedidos do portal, com dados fictícios. O container é criado pela [plataforma local](../plataforma/README.md). Nomes e regras estão no [ADR 0016](../cortex/docs/adr/0016-banco-de-estado-em-mysql.md).
 
 ```bash
-docker compose -f banco/docker-compose.yml up -d
-python banco/cortex_banco.py ddl      # gera ddl/*.sql a partir dos technology.yaml
-python banco/cortex_banco.py criar    # recria as tabelas e carrega o catálogo. Apaga o que havia
-python banco/fim_a_fim.py             # do contrato ao drift, no gateway simulado
-docker compose -f banco/docker-compose.yml down      # para; com -v, apaga os dados
+python banco/cortex_banco.py ddl              # gera ddl/*.sql a partir das definições
+python banco/cortex_banco.py ddl --conferir   # falha se ddl/ estiver desatualizado
+python banco/cortex_banco.py atualizar        # acrescenta as tabelas novas; não altera as que existem
+python banco/fim_a_fim.py                     # do contrato ao drift, no gateway simulado
 ```
 
-- `ddl/`: tabelas de cada tecnologia, geradas. Não edite à mão.
-- `nucleo.sql`: catálogo, execuções, declarado, desvios e histórico, que valem para todas.
+- `ddl/`: tabelas e views de cada tecnologia, geradas. Não edite à mão.
+- `nucleo.sql`: catálogo e pedidos do portal.
+- `registro.py`: recebe por HTTP o registro de cada execução e grava. É por ele que os roles chegam ao banco.
+- `coletor.py`: leva o resultado das execuções para o estado, lê os gateways e compara.
+- `fim_a_fim.py`: recria e usa só o banco `cortex_ci`. Não toca no `cortex_tst`.
 
-Só o Application Gateway tem coleta. As tabelas das outras tecnologias são criadas e ficam vazias.
+A conexão vem de `CORTEX_BANCO_HOST`, `_PORTA`, `_USUARIO`, `_SENHA` e `_NOME`. Sem senha no ambiente, usa a da plataforma local.
+
+Só o Application Gateway tem coleta. As tabelas das outras tecnologias existem e ficam vazias.

@@ -1,6 +1,6 @@
 ---
 - name: Ler o gateway inteiro
-  ansible.builtin.include_tasks: "chamar_{{ azure_app_gateway_comum_transporte }}.yml"
+  ansible.builtin.include_tasks: chamar.yml
   vars:
     azure_app_gateway_comum_metodo: GET
     azure_app_gateway_comum_aceitos: [200, 404]

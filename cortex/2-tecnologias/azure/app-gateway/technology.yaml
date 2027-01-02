@@ -7,13 +7,13 @@ dono: squad-conectividade-cloud   # INFERIDO INF-AGW-01
 descricao: Balanceador de aplicação da Azure, com roteamento por host e caminho.
 identificacao: "Resource ID da Azure, em minúsculas. Nos sub-recursos, o Resource ID do item"
 integracao:
-  opcao: collection_oficial
-  ferramenta: azure.azcollection.azure_rm_resource
-  motivo: O PUT substitui o gateway inteiro. O módulo dedicado azure_rm_appgateway só devolve os campos que conhece; o genérico, da mesma collection, devolve tudo o que foi lido
+  opcao: api_por_role
+  ferramenta: API REST da Azure, com ansible.builtin.uri
+  motivo: O PUT substitui o gateway inteiro, então é preciso devolver todos os campos lidos. Pela regra A11, sem collection
 ciclo_de_mudanca: efeito_imediato
 
 modelo:
-  tabela: azure_app_gateway
+  tabela: tb_azure__app_gateway
   campos_proprios:
     - nome: nome
       tipo: texto
@@ -77,7 +77,7 @@ modelo:
 sub_recursos:
   - nome: listener
     descricao: "Ponto de entrada: host, porta e protocolo"
-    tabela: azure_app_gateway_listeners
+    tabela: tb_azure__app_gateway__rec_listeners
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -123,7 +123,7 @@ sub_recursos:
       comparar: [hosts, protocolo, porta, certificado, ip_de_entrada, politica_waf, paginas_de_erro]
   - nome: regra
     descricao: "Liga um listener a um destino"
-    tabela: azure_app_gateway_regras
+    tabela: tb_azure__app_gateway__rec_regras
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -174,7 +174,7 @@ sub_recursos:
       comparar: [prioridade, tipo, listener, backend_pool, configuracao_http, mapa_de_caminhos, redirecionamento, conjunto_de_reescrita]
   - nome: backend_pool
     descricao: "Grupo de servidores de destino"
-    tabela: azure_app_gateway_backend_pools
+    tabela: tb_azure__app_gateway__rec_backend_pools
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -190,7 +190,7 @@ sub_recursos:
       comparar: [enderecos]
   - nome: configuracao_http
     descricao: "Porta e protocolo usados com o destino"
-    tabela: azure_app_gateway_configuracoes_http
+    tabela: tb_azure__app_gateway__rec_configuracoes_http
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -231,7 +231,7 @@ sub_recursos:
       comparar: [porta, protocolo, probe, tempo_limite, afinidade, drenagem]
   - nome: probe
     descricao: "Checagem de saúde do destino"
-    tabela: azure_app_gateway_probes
+    tabela: tb_azure__app_gateway__rec_probes
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -272,7 +272,7 @@ sub_recursos:
       comparar: [host, caminho, intervalo, protocolo, tempo_limite, limite_de_falhas]
   - nome: certificado
     descricao: "Certificado instalado no gateway"
-    tabela: azure_app_gateway_certificados
+    tabela: tb_azure__app_gateway__rec_certificados
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -288,7 +288,7 @@ sub_recursos:
       comparar: [referencia_cofre]
   - nome: mapa_de_caminhos
     descricao: "Divide um endereço por caminho, cada um com o seu destino"
-    tabela: azure_app_gateway_mapas_de_caminhos
+    tabela: tb_azure__app_gateway__rec_mapas_de_caminhos
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -314,7 +314,7 @@ sub_recursos:
       comparar: [destino_padrao, configuracao_padrao, rotas]
   - nome: redirecionamento
     descricao: "Leva quem acessa para outro endereço"
-    tabela: azure_app_gateway_redirecionamentos
+    tabela: tb_azure__app_gateway__rec_redirecionamentos
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -350,7 +350,7 @@ sub_recursos:
       comparar: [tipo, listener_de_destino, url_de_destino, manter_caminho, manter_parametros]
   - nome: conjunto_de_reescrita
     descricao: "Mudanças de cabeçalho ou URL aplicadas na passagem"
-    tabela: azure_app_gateway_conjuntos_de_reescrita
+    tabela: tb_azure__app_gateway__rec_conjuntos_de_reescrita
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -366,7 +366,7 @@ sub_recursos:
       comparar: [regras_de_reescrita]
   - nome: porta_de_entrada
     descricao: "Porta em que o gateway escuta"
-    tabela: azure_app_gateway_portas_de_entrada
+    tabela: tb_azure__app_gateway__rec_portas_de_entrada
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -382,7 +382,7 @@ sub_recursos:
       comparar: [porta]
   - nome: ip_de_entrada
     descricao: "IP público ou privado em que o gateway atende"
-    tabela: azure_app_gateway_ips_de_entrada
+    tabela: tb_azure__app_gateway__rec_ips_de_entrada
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -413,7 +413,7 @@ sub_recursos:
       comparar: [ip_privado, alocacao, ip_publico, subnet]
   - nome: ip_do_gateway
     descricao: "Liga o gateway à subnet em que ele vive"
-    tabela: azure_app_gateway_ips_do_gateway
+    tabela: tb_azure__app_gateway__rec_ips_do_gateway
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -598,6 +598,11 @@ capacidades:
     intencao: "Parar ou retomar um gateway"
     tipo: operacao
     fonte: { nome: api-rest, referencia: "Operações Start e Stop" }
+  - nome: ligar-ou-desligar-http2
+    status: em_construcao
+    intencao: "Aceitar ou não HTTP/2 dos clientes"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "properties.enableHttp2, na operação Create Or Update" }
 
 fora_da_lista:
   - { item: "Operações Get, List e List All", motivo: "São do discovery" }
@@ -606,7 +611,6 @@ fora_da_lista:
   - { item: "Operações de consulta às políticas TLS", motivo: "Apoio à pré-checagem de ajustar-politica-tls" }
   - { item: "Zonas, IP fixo e tamanho", motivo: "Escolhas de criar-gateway" }
   - { item: "WebSocket", motivo: "Sempre ativo, sem configuração" }
-  - { item: "HTTP/2", motivo: "Escolha de criar-gateway; vira capacidade se houver pedido" }
   - { item: "Ingress Controller do AKS", motivo: "Envolve o cluster, que é de outro time" }   # INFERIDO INF-AGW-02
   - { item: "Conexões de private endpoint (Get, List, Update e Delete) e List Private Link Resources", motivo: "Nenhum gateway é publicado por Private Link; ver conexao_de_private_endpoint em sub_recursos_pendentes" }
   - { item: "Políticas de WAF e manifestos de regras de WAF", motivo: "Recurso próprio (waf-policy), de outro time; aqui só é associado" }

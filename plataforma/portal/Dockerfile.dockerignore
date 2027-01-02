@@ -1,0 +1,4 @@
+*
+!plataforma/portal/**
+**/__pycache__
+plataforma/portal/test_*

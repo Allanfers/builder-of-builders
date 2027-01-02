@@ -2,6 +2,15 @@
 azure_app_gateway_comum_versao_api: "2026-07-01"
 azure_app_gateway_comum_transporte: azure
 azure_app_gateway_comum_endereco_simulador: ""
+# Todo pedido nasce em dry run: lê, calcula e mostra em JSON o que mudaria. Só o simulador aceita desligar (A19).
+azure_app_gateway_comum_dry_run: true
+# Número da GMUD, entregue pelo common_gmud no mesmo workflow. Sem ele, nada muda (A20).
+azure_app_gateway_comum_gmud: "{{ (common_gmud_registro | default({})).gmud | default('') }}"
+# Onde fica o registro de cada execução: servico, que grava no banco, ou arquivo, para teste sem banco
+azure_app_gateway_comum_registro_em: servico
+azure_app_gateway_comum_registro_url: "{{ lookup('ansible.builtin.env', 'CORTEX_REGISTRO_URL') }}"
+azure_app_gateway_comum_registro_chave: "{{ lookup('ansible.builtin.env', 'CORTEX_REGISTRO_CHAVE') }}"
+azure_app_gateway_comum_ambiente: tst
 azure_app_gateway_comum_pasta_registro: "{{ playbook_dir }}/../.registro"   # INFERIDO INF-ANS-24
 azure_app_gateway_comum_espera_tentativas: 60
 azure_app_gateway_comum_espera_segundos: 20

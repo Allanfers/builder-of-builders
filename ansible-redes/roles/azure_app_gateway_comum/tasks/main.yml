@@ -2,6 +2,25 @@
 - name: Validar as entradas
   ansible.builtin.include_tasks: validar.yml
 
+# Duas formas de pedir dry run, e basta uma: a variável ou o --check.
+- name: Decidir se é dry run
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_simular: "{{ azure_app_gateway_comum_dry_run | bool or ansible_check_mode }}"
+
+- name: Recusar mudança em ambiente real ou sem GMUD
+  ansible.builtin.assert:
+    that: "{{ item.ok }}"
+    fail_msg: "{{ item.falta }}"
+    quiet: true
+  loop:
+    - ok: "{{ azure_app_gateway_comum_transporte == 'simulado' }}"
+      falta: O dry run só pode ser desligado no simulador. Nenhum ambiente real é alterado.
+    - ok: "{{ azure_app_gateway_comum_gmud | length > 0 }}"
+      falta: Falta a GMUD. Rode pelo workflow da capacidade, que a abre antes de executar.
+  loop_control:
+    label: "{{ item.falta }}"
+  when: not azure_app_gateway_comum_simular
+
 - name: Preparar a execução
   ansible.builtin.set_fact:
     azure_app_gateway_comum_id: >-
@@ -24,10 +43,16 @@
 - name: Mostrar a mudança
   ansible.builtin.debug:
     msg:
+      dry_run: "{{ azure_app_gateway_comum_simular }}"
+      capacidade: "{{ azure_app_gateway_comum_capacidade }}"
+      recurso: "{{ azure_app_gateway_comum_id }}"
+      gmud: "{{ azure_app_gateway_comum_gmud }}"
+      entradas: "{{ azure_app_gateway_comum_entradas }}"
+      operacao: "{{ azure_app_gateway_comum_plano.operacao }}"
       motivo: "{{ azure_app_gateway_comum_plano.motivo }}"
       avisos: "{{ azure_app_gateway_comum_plano.avisos }}"
       mudancas: "{{ azure_app_gateway_comum_plano.mudancas }}"
-  changed_when: ansible_check_mode and azure_app_gateway_comum_plano.operacao not in ['nenhuma', 'saude']
+  changed_when: azure_app_gateway_comum_simular and azure_app_gateway_comum_plano.operacao not in ['nenhuma', 'saude']
 
 - name: Consultar a saúde dos destinos
   ansible.builtin.include_tasks: consultar_saude.yml
@@ -37,10 +62,10 @@
   ansible.builtin.include_tasks: executar.yml
   when:
     - azure_app_gateway_comum_plano.operacao not in ['nenhuma', 'saude']
-    - not ansible_check_mode
+    - not azure_app_gateway_comum_simular
 
 - name: Registrar o resultado
   ansible.builtin.include_tasks: registrar.yml
   vars:
     azure_app_gateway_comum_resultado: "{{ 'sem_mudanca' if azure_app_gateway_comum_plano.operacao in ['nenhuma', 'saude'] else 'aplicado' }}"
-  when: not ansible_check_mode
+  when: not azure_app_gateway_comum_simular

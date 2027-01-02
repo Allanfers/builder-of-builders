@@ -1,0 +1,14 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+argument_specs:
+  main:
+    short_description: 'Liga ou desliga o HTTP/2 entre os clientes e o gateway.'
+    options:
+      azure_app_gateway_ligar_ou_desligar_http2_gateway:
+        type: str
+        required: true
+        description: 'Nome do gateway, escolhido entre os que estão no banco'
+      azure_app_gateway_ligar_ou_desligar_http2_acao:
+        type: str
+        required: true
+        description: 'ligar ou desligar'

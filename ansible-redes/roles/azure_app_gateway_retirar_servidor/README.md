@@ -29,6 +29,8 @@ Ler o estado atual e devolver ao grupo só o endereço retirado.
 
 ## Exemplo
 
+Em dry run, que é o padrão: mostra em JSON o que mudaria e não altera nada.
+
 ```bash
 ansible-playbook playbooks/azure_app_gateway.yml -e capacidade=retirar-servidor -e @entradas.yml
 ```

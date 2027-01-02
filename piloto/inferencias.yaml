@@ -291,7 +291,7 @@ inferencias:
   responde: time de conectividade
   valor_anterior: a_definir
   valor_ficticio: 4.4.0
-  valor_real: null
+  valor_real: Nenhuma. O time não usa collections (ADR 0017)
   motivo: Última versão publicada no GitHub oficial em 29/12/2026
   assunto: Escolha técnica
   referencia: https://github.com/ansible-collections/azure, tag v4.4.0
@@ -1273,11 +1273,11 @@ inferencias:
   pergunta: Qual banco guarda o estado hoje?
   responde: quem opera o banco
   valor_anterior: não existia
-  valor_ficticio: postgres:17-alpine
+  valor_ficticio: mysql:8.4.13-oraclelinux9
   valor_real: null
-  motivo: PostgreSQL aceita JSON e regras de integridade; o banco real pode ser outro
+  motivo: Allan escolheu o MySQL para o piloto em 02/01/2027; o banco da empresa pode ser outro
   assunto: Escolha técnica
-  referencia: Nenhuma. Escolha minha para o banco local
+  referencia: cortex/docs/adr/0016-banco-de-estado-em-mysql.md
   exemplo: Banco e versão
   converter: true
 - id: INF-BAN-02
@@ -1410,7 +1410,7 @@ inferencias:
   responde: time de conectividade
   valor_anterior: não existia
   valor_ficticio: 1.16.0
-  valor_real: null
+  valor_real: Nenhuma. O time não usa collections (ADR 0017)
   motivo: Última tag do repositório oficial em 29/12/2026
   assunto: Escolha técnica
   referencia: https://github.com/ansible-collections/google.cloud
@@ -1874,14 +1874,14 @@ inferencias:
   converter: true
 - id: INF-BIND-07
   categoria: decisao_simulada
-  pergunta: O time aceita sair da ordem da regra A11 no BIND e usar a community.general?
+  pergunta: O time aceita o comando nsupdate para mudar registros no BIND?
   responde: time de conectividade
   valor_anterior: não existia
-  valor_ficticio: collection_de_terceiros
+  valor_ficticio: comando_por_role
   valor_real: null
-  motivo: A regra A11 poria API por role e Terraform antes. Como o BIND não tem API REST própria para registros, a ordem não ajuda. Ver ADR 0014 e overrides.yaml
+  motivo: O BIND não tem API REST para registros, e o nsupdate vem com ele. Ver ADR 0017 e overrides.yaml
   assunto: Regra nova
-  referencia: 'ADR 0014 e módulo nsupdate: https://github.com/ansible-collections/community.general'
+  referencia: ADR 0017 e RFC 2136
   exemplo: sim ou não, e por quê
   converter: true
 - id: INF-BIND-08

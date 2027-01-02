@@ -10,7 +10,7 @@ identificacao: Nome da zona em minúsculas, com o prefixo akamai/. No conjunto d
 integracao:
   opcao: api_por_role   # INFERIDO INF-DNS-15
   ferramenta: Edge DNS API v2, com autenticação EdgeGrid
-  motivo: Não achei collection oficial da Akamai. Pela regra A11, a API por role vem antes do Terraform
+  motivo: Pela regra A11, a API é chamada pelo role, sem collection
 ciclo_de_mudanca: efeito_imediato
 plataforma:
   identidade: "Cliente de API EdgeGrid da automação; ver 1-dominios/fornecedores/akamai.yaml"   # INFERIDO INF-AKA-04
@@ -22,7 +22,7 @@ plataforma:
   ferramenta: Edge DNS API v2 por role
 
 modelo:
-  tabela: dns_externo_akamai_zonas
+  tabela: tb_dns_externo__akamai_dns
   campos_proprios:
     - nome: nome
       tipo: texto
@@ -75,7 +75,7 @@ modelo:
 sub_recursos:
   - nome: conjunto_de_registros
     descricao: Registros de mesmo nome e tipo, gravados juntos
-    tabela: dns_externo_akamai_conjuntos_de_registros
+    tabela: tb_dns_externo__akamai_dns__rec_conjuntos_de_registros
     campos_proprios:
       - nome: nome
         tipo: texto

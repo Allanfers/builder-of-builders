@@ -59,6 +59,7 @@ execucao:
     - Microsoft.Network/dnszones/*/write
     - Microsoft.Network/dnszones/*/delete
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - Os servidores de nome da zona respondem com os valores pedidos.

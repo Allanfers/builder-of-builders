@@ -27,6 +27,19 @@ argument_specs:
         type: str
         required: true
         description: Quem pediu a mudança
+      azure_app_gateway_comum_registro_em:
+        type: str
+        choices: [servico, arquivo]
+        default: servico
+        description: Destino do registro. O arquivo só serve para teste
+      azure_app_gateway_comum_dry_run:
+        type: bool
+        default: true
+        description: Só mostra o que mudaria. Desligar só é aceito com o transporte simulado
+      azure_app_gateway_comum_gmud:
+        type: str
+        required: false
+        description: Número da GMUD. Exigido quando o dry run está desligado
       azure_app_gateway_comum_transporte:
         type: str
         choices: [azure, simulado]

@@ -1,0 +1,8 @@
+---
+- name: Abrir a GMUD
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Chamar o role da GMUD
+      ansible.builtin.include_role:
+        name: common_gmud

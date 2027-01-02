@@ -20,6 +20,7 @@ jobs:
       - run: python cortex/ferramentas/validar.py
       - run: python cortex/ferramentas/validar.py --como-definido
       - run: python -m pytest -q cortex/ferramentas piloto
+      - run: python -m pytest -q plataforma/portal
       - run: python piloto/inferencias.py conferir
       - run: python banco/cortex_banco.py ddl --conferir
 
@@ -41,7 +42,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: ansible-galaxy collection install -r requirements.yml -p .collections
       - run: python ferramentas/gerar_role.py --cortex ../cortex --conferir
       - run: ansible-lint
         if: matrix.parte == '1/4'
@@ -49,3 +49,27 @@ jobs:
         if: matrix.parte == '1/4'
       # Contra o simulador local. Nada aqui acessa a Azure.
       - run: python tests/e2e/rodar.py --parte ${{ matrix.parte }} --processos 2
+
+  # Do contrato ao drift, com o banco de estado. A senha só vale dentro deste job.
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4.13-oraclelinux9
+        env:
+          MYSQL_ROOT_PASSWORD: somente-ci
+        ports: ["3307:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -psomente-ci" --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      CORTEX_BANCO_SENHA: somente-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ansible-redes/requirements.txt
+      - run: python banco/fim_a_fim.py

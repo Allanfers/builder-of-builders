@@ -1,0 +1,7 @@
+# Gerado a partir do contract.yaml por ferramentas/gerar_role.py. Não edite aqui.
+---
+azure_app_gateway_ligar_ou_desligar_http2_entradas:
+  gateway: "{{ azure_app_gateway_ligar_ou_desligar_http2_gateway }}"
+  acao: "{{ azure_app_gateway_ligar_ou_desligar_http2_acao }}"
+azure_app_gateway_ligar_ou_desligar_http2_formatos:
+  acao: '^(ligar|desligar)$'

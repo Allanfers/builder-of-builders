@@ -40,7 +40,7 @@ Use a lista `fontes` do domínio, na ordem, e as `fontes_adicionais` da tecnolog
 - a operação da API e os campos obrigatórios dela;
 - se a gravação é parcial ou substitui o recurso inteiro;
 - o que a plataforma recusa, como remover algo em uso;
-- se a ferramenta do domínio, como a collection, tem módulo para isso.
+- como a operação é chamada com o que já vem no Ansible (regra A11), sem collection.
 
 Se nenhuma fonte abrir, pare e avise.
 
@@ -57,7 +57,7 @@ Grave em `capacidades/<capacidade>/contract.yaml`, com `status: rascunho`.
 - **Entradas:** o mínimo que a pessoa precisa informar. O que já está no banco usa `fonte: banco`. O que pertence a outro time usa `fora_da_fronteira`, com `dono_do_dado` e `modo: manual`. Texto digitado por alguém exige `formato`; teste a expressão com um valor válido e um inválido.
 - **Naming e tags:** se o padrão estiver `a_definir` no domínio, não invente. Use `a_definir` e aponte a lacuna.
 - **Pré-checagens:** o recurso existe, não há outra mudança em andamento e nada que a plataforma recusaria. Em remoção, confira se cada item é usado por mais alguém; o que é compartilhado não sai.
-- **Execução:** `role` no formato `<dominio>_<tecnologia>_<capacidade>`, com sublinhado, como `azure_app_gateway_adicionar_url`. Seja exato em `altera` e `nao_altera`. Em `permissoes`, só as que a operação exige, com o nome que a documentação do fabricante usa.
+- **Execução:** `role` no formato `<dominio>_<tecnologia>_<capacidade>`, com sublinhado, como `azure_app_gateway_adicionar_url`. Seja exato em `altera` e `nao_altera`. Em `permissoes`, só as que a operação exige, com o nome que a documentação do fabricante usa. Em `fluxo`, use `padrao`: é ele que abre a GMUD antes da execução (`0-base/fluxos.yaml`). Nunca escreva a GMUD como passo do contrato.
 - **Conferência final:** o efeito pedido aconteceu e o restante continua igual.
 - **Rollback:** depende do tipo.
 
@@ -80,7 +80,7 @@ No `technology.yaml`, a capacidade passa para `em_construcao`, com os mesmos `su
 Rode `ferramentas/validar.py` até sair sem erro. Ele cobre os dois primeiros itens. Os outros dependem da sua leitura:
 
 - [ ] O YAML abre sem erro e segue o schema: campos exigidos, nenhum campo a mais, valores das listas e formato dos nomes.
-- [ ] Regras R01, R02, R06, R08, R11, R13, R14, R16 a R19 e R23 de `estrutura.yaml`, uma a uma.
+- [ ] Regras R01, R02, R06, R08, R11, R13, R14, R16 a R19, R23 e R25 de `estrutura.yaml`, uma a uma.
 - [ ] Nada contraria `proibido`.
 - [ ] Toda entrada aparece em alguma etapa, e toda etapa tem a entrada de que precisa.
 - [ ] Rodar duas vezes seguidas não muda nada na segunda.
@@ -94,6 +94,6 @@ Parta da branch principal atualizada, salvo se a pessoa indicar outra. Crie a br
 - o que mudou no modelo da tecnologia e por quê;
 - tudo o que ficou `a_definir` e quem pode responder;
 - quem confirmou o quê durante a conversa;
-- **para quem vai escrever o role:** nome do role, entradas que viram variáveis, módulo da collection ou operação da API, e a referência a `0-base/padrao-ansible.yaml`.
+- **para quem vai escrever o role:** nome do role, entradas que viram variáveis, operação da API, e a referência a `0-base/padrao-ansible.yaml`.
 
 Não escreva playbook nem role no córtex. Na resposta à pessoa, deixe claro que a automação só executa quando o role existir no repositório Ansible, e ofereça a skill `criar-role`.

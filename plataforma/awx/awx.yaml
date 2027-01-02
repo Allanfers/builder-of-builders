@@ -1,0 +1,26 @@
+# AWX enxuto para uma pessoa em uma máquina. Não é configuração de produção.
+# A senha do admin vem do secret awx-admin-password, criado por plataforma.sh fora do Git.
+apiVersion: awx.ansible.com/v1beta1
+kind: AWX
+metadata:
+  name: awx
+spec:
+  service_type: nodeport
+  nodeport_port: 30080
+  admin_password_secret: awx-admin-password
+  uwsgi_processes: 2
+  postgres_data_volume_init: true
+  web_resource_requirements:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 2Gi }
+  task_resource_requirements:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 2Gi }
+  ee_resource_requirements:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 1Gi }
+  postgres_resource_requirements:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 512Mi }
+  postgres_storage_requirements:
+    requests: { storage: 2Gi }

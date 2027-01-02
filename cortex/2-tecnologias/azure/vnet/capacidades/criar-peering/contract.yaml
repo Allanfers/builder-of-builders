@@ -53,6 +53,7 @@ execucao:
     - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/write
     - Microsoft.Network/virtualNetworks/virtualNetworkPeerings/delete
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - Os dois lados estão em Connected.

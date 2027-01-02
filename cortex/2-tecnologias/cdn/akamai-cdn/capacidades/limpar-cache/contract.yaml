@@ -50,6 +50,7 @@ execucao:
   permissoes:
     - ccu:read-write   # INFERIDO INF-CDN-08
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - A API aceitou todos os itens.

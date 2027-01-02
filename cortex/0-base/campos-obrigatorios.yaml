@@ -1,18 +1,35 @@
-# Campos que toda tabela de toda tecnologia tem.
+# O que toda tecnologia herda no banco: os campos de cada tabela e as tabelas de controle.
 # RASCUNHO: cruzar com as tabelas que já existem no banco antes de definir.
+# Padrão de nome (ADR 0016): tb_<domínio>__<tecnologia> para o recurso principal, e depois
+# __rec_<sub-recurso> ou __base_<tabela herdada>. Dois sublinhados mudam de nível.
 versao_definicoes: "0.9"
 status: rascunho
 
 campos:
   - nome: id_recurso
     tipo: texto
+    tamanho: 512
     regra: Único. Cada tecnologia diz como montar, em identificacao. Na Azure, é o Resource ID.
   - nome: dominio
     tipo: texto
+    tamanho: 64
     regra: Nome de um domínio existente.
   - nome: tecnologia
     tipo: texto
+    tamanho: 64
     regra: Nome de uma tecnologia existente.
+  - nome: ambiente
+    tipo: texto
+    tamanho: 16
+    regra: Sigla do ambiente, como tst. Cada ambiente tem o próprio banco, com as mesmas tabelas.
+  - nome: escopo
+    tipo: texto
+    tamanho: 512
+    regra: O que uma coleta lê de uma vez, como a assinatura, o projeto ou a conta. Uma coleta só altera linhas do escopo dela.
+  - nome: id_raiz
+    tipo: texto
+    tamanho: 512
+    regra: id_recurso do recurso principal. Limite de uma execução, que só altera linhas da própria raiz.
   - nome: dono
     tipo: texto
     regra: Quem responde pelo recurso.
@@ -26,6 +43,10 @@ campos:
   - nome: visto_por_ultimo
     tipo: data_hora
     regra: Em UTC. Atualizado a cada coleta em que o recurso aparece.
+  - nome: removido_em
+    tipo: data_hora
+    opcional: true
+    regra: Em UTC. Preenchido quando o recurso some. A linha nunca é apagada.
   - nome: status_drift
     tipo: escolha
     valores: [sem_drift, com_drift, nao_avaliado]
@@ -35,4 +56,68 @@ campos:
 campos_de_sub_recurso:
   - nome: id_recurso_pai
     tipo: texto
-    regra: id_recurso da tecnologia a que pertence. Se o pai sumir, o sub-recurso some junto.
+    tamanho: 512
+    regra: id_recurso da tecnologia a que pertence. Se o pai sumir, o sub-recurso é marcado como removido junto.
+
+# A base define o formato; cada tecnologia tem a própria cópia, com o nome tb_<domínio>__<tecnologia>__<nome>.
+tabelas_herdadas:
+  - nome: base_execucoes
+    guarda: Cada execução de capacidade, com a cópia de antes. Só aceita uma em andamento por raiz. Terminada, não muda mais.
+    campos:
+      - { nome: id, tipo: texto, tamanho: 128, regra: Único. Data e hora em UTC mais a capacidade. }
+      - { nome: capacidade, tipo: texto, tamanho: 64, regra: Nome da capacidade no córtex. }
+      - { nome: ambiente, tipo: texto, tamanho: 16, regra: Igual ao dos recursos. }
+      - { nome: escopo, tipo: texto, tamanho: 512, regra: Igual ao dos recursos. }
+      - { nome: id_raiz, tipo: texto, tamanho: 512, regra: O recurso principal que a execução altera. }
+      - { nome: solicitante, tipo: texto, tamanho: 80, regra: Quem pediu. }
+      - { nome: informado_por, tipo: texto, tamanho: 80, opcional: true, regra: Quem informou o dado de outro time. }
+      - { nome: trabalho_awx, tipo: numero, opcional: true, regra: Número da execução na plataforma. }
+      - { nome: inicio, tipo: data_hora, regra: Em UTC. }
+      - { nome: fim, tipo: data_hora, opcional: true, regra: Em UTC. Vazio enquanto está em andamento. }
+      - nome: resultado
+        tipo: escolha
+        valores: [em_andamento, aplicado, sem_mudanca, desfeito, recusado, interrompido]
+        regra: Interrompido é fechado por uma pessoa, quando a execução parou no meio.
+      - { nome: motivo, tipo: texto, opcional: true, regra: "Por que foi recusada, desfeita ou não mudou nada." }
+      - { nome: entradas, tipo: objeto, regra: O que foi pedido. }
+      - { nome: mudancas, tipo: objeto, regra: "O que muda, item a item." }
+      - { nome: copia_de_antes, tipo: objeto, regra: O recurso inteiro antes da mudança. Gravada antes de mudar. }
+      - { nome: copia_de_depois, tipo: objeto, opcional: true, regra: O recurso inteiro depois de conferido. }
+      - { nome: estado_gravado_em, tipo: data_hora, opcional: true, regra: Quando o resultado entrou nas tabelas de estado. }
+
+  - nome: base_drift_esperado
+    guarda: O que deveria existir, campo a campo. Uma execução só muda aqui o que ela mudou no ambiente.
+    campos:
+      - { nome: tabela, tipo: texto, tamanho: 64, regra: Tabela do recurso. }
+      - { nome: id_recurso, tipo: texto, tamanho: 512, regra: Recurso ou sub-recurso. }
+      - { nome: campo, tipo: texto, tamanho: 64, regra: Um dos campos de drift.comparar. }
+      - { nome: escopo, tipo: texto, tamanho: 512, regra: Igual ao dos recursos. }
+      - { nome: id_raiz, tipo: texto, tamanho: 512, regra: Igual ao dos recursos. }
+      - { nome: valor, tipo: objeto, opcional: true, regra: Valor esperado. }
+      - { nome: execucao, tipo: texto, tamanho: 128, opcional: true, regra: Execução que definiu o valor. Vazio na carga inicial. }
+      - { nome: desde, tipo: data_hora, regra: Em UTC. }
+
+  - nome: base_drift_desvios
+    guarda: O que está diferente do esperado. Ao ser resolvido, ganha data e continua na tabela.
+    campos:
+      - { nome: tabela, tipo: texto, tamanho: 64, regra: Tabela do recurso. }
+      - { nome: id_recurso, tipo: texto, tamanho: 512, regra: Recurso ou sub-recurso. }
+      - { nome: escopo, tipo: texto, tamanho: 512, regra: Igual ao dos recursos. }
+      - { nome: id_raiz, tipo: texto, tamanho: 512, regra: Igual ao dos recursos. }
+      - { nome: tipo, tipo: escolha, valores: [alterado, removido, criado_por_fora], regra: O que aconteceu. }
+      - { nome: campo, tipo: texto, tamanho: 64, opcional: true, regra: Só quando o tipo é alterado. }
+      - { nome: esperado, tipo: objeto, opcional: true, regra: Valor esperado. }
+      - { nome: encontrado, tipo: objeto, opcional: true, regra: Valor lido. }
+      - { nome: visto_em, tipo: data_hora, regra: Em UTC. }
+      - { nome: resolvido_em, tipo: data_hora, opcional: true, regra: Em UTC. }
+
+  - nome: base_historico
+    guarda: Toda mudança nas tabelas da tecnologia, gravada por trigger. Não aceita alteração nem exclusão.
+    campos:
+      - { nome: tabela, tipo: texto, tamanho: 64, regra: Tabela do recurso. }
+      - { nome: id_recurso, tipo: texto, tamanho: 512, regra: Recurso ou sub-recurso. }
+      - { nome: id_raiz, tipo: texto, tamanho: 512, regra: Igual ao dos recursos. }
+      - { nome: acao, tipo: escolha, valores: [criado, alterado, removido, voltou, apagado], regra: O que aconteceu com a linha. }
+      - { nome: antes, tipo: objeto, opcional: true, regra: Linha antes. }
+      - { nome: depois, tipo: objeto, opcional: true, regra: Linha depois. }
+      - { nome: quando, tipo: data_hora, regra: Em UTC. }

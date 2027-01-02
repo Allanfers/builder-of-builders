@@ -1,6 +1,0 @@
----
-# Direto do repositório oficial, para não depender do Galaxy, que estava fora do ar em 29/12/2026.
-collections:
-  - name: https://github.com/ansible-collections/azure.git
-    type: git
-    version: "v4.4.0"   # INFERIDO INF-DOM-05

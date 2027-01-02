@@ -22,9 +22,9 @@ properties:
     type: object
     additionalProperties: false
     required: [opcao, ferramenta, motivo]
-    description: Como a automação fala com a plataforma. A ordem de escolha está na regra A11 (B0-22).
+    description: Como a automação fala com a plataforma. Só com o que já vem no Ansible, pela regra A11 (B0-22).
     properties:
-      opcao: { enum: [collection_oficial, api_por_role, terraform, collection_de_terceiros] }
+      opcao: { enum: [api_por_role, comando_por_role] }
       ferramenta: { type: string, minLength: 1 }
       motivo: { type: string, minLength: 1 }
   ciclo_de_mudanca:

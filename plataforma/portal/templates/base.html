@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b171e">
+{% block cabeca %}{% endblock %}
+<title>{% block titulo %}Catálogo{% endblock %} | Córtex</title>
+<link rel="icon" href="/static/marca.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/portal.css">
+</head>
+{% set aqui = request.url.path %}{% set esperando = pendentes() %}
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="lateral">
+  <a class="marca" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="/static/marca.svg#m"/></svg>Córtex</a>
+  <nav aria-label="Principal">
+    <a href="/" {{ 'aria-current=page' if aqui == '/' or aqui.startswith('/capacidades') }}>Catálogo</a>
+    <a href="/pedidos" {{ 'aria-current=page' if aqui.startswith('/pedidos') }}>Pedidos{% if esperando %} <b title="Esperando aprovação">{{ esperando | length }}</b>{% endif %}</a>
+    <a href="{{ TELA_AWX }}" target="_blank" rel="noopener">Abrir o AWX</a>
+  </nav>
+  <p class="ambiente">Laboratório com dados fictícios. Nada aqui chega à Azure.</p>
+</div>
+<main id="conteudo">{% block corpo %}{% endblock %}</main>
+</body>
+</html>

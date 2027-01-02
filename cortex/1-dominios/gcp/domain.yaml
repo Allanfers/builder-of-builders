@@ -37,10 +37,6 @@ fontes:
     endereco: https://compute.googleapis.com/$discovery/rest?version=v1
     usar_para: Modelar os dados
     versao: "compute v1, revisão 20261210"
-  - nome: google-cloud-collection
-    endereco: https://github.com/ansible-collections/google.cloud
-    usar_para: Saber o que a automação consegue alterar
-    versao: "1.16.0"   # INFERIDO INF-GCP-17
 
 depende_de: [dns-externo, dns-interno]
 plataforma:
@@ -53,4 +49,4 @@ plataforma:
   tags_obrigatorias: [ambiente, sistema, centro_de_custo, dono, criado_por]   # INFERIDO INF-GCP-15
   regioes_permitidas: [southamerica-east1, us-east1]   # INFERIDO INF-GCP-16
   discovery: cloud_asset_inventory
-  ferramenta: google.cloud
+  ferramenta: API REST do Google Cloud

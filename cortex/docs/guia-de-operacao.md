@@ -79,7 +79,7 @@ flowchart LR
 4. Mapeie os sub-recursos com `0-base/mapear-sub-recursos.md`. O que só existe dentro de outro recurso é sub-recurso, não tecnologia.
 5. Monte o modelo de dados: campos próprios, o que gera drift e o que é proibido. Não repita campos de `0-base/campos-obrigatorios.yaml`.
 6. Levante as capacidades com `0-base/mapear-capacidades.md`, todas como `a_confirmar`, e registre o que ficou fora em `fora_da_lista`, com o motivo.
-7. Anote a integração escolhida e o motivo. Sem collection oficial, a ordem proposta é: API chamada por role, Terraform, collection de terceiros (regra A11 do padrão Ansible, ainda rascunho). Vai em `integracao`. Preencha também `identificacao` e `ciclo_de_mudanca`.
+7. Anote a integração escolhida e o motivo. Vale a regra A11 do padrão Ansible: só o que já vem no Ansible e filter plugins do time. Vai em `integracao`. Preencha também `identificacao` e `ciclo_de_mudanca`.
 8. O time confirma sub-recursos e capacidades. Só então o status muda.
 9. Atualize o status da tecnologia no `domain.yaml` e abra o pull request.
 

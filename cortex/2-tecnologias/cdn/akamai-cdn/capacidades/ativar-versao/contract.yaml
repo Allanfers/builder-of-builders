@@ -65,6 +65,7 @@ execucao:
     - papi:read-write   # INFERIDO INF-CDN-07
     - papi:activations:read-write
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - A ativação terminou em ACTIVE.
