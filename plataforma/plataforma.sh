@@ -68,7 +68,7 @@ publicar() {
 
 case "${1:-}" in
   instalar) segredos; cluster; imagens; awx; banco; esperar; compor up -d --wait; publicar ;;
-  ligar) cluster; esperar; compor up -d --wait ;;
+  ligar) segredos; cluster; esperar; compor up -d --wait ;;
   desligar) compor stop; minikube stop -p cortex ;;
   publicar) publicar "${2:-}" ;;
   banco) segredos; banco ;;
