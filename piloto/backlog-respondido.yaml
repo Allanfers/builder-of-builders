@@ -14,12 +14,12 @@ itens:
   titulo: Estado desejado declarado
   situacao: testado
   resposta_simulada: O declarado é gravado depois da execução conferida, e a coleta compara com ele
-  onde: banco/nucleo.sql, tabela declarado
+  onde: banco/ddl/, tabela base_drift_esperado de cada tecnologia
   resposta_real: null
 - id: B0-03
   titulo: Policy as code
   situacao: definido
-  resposta_simulada: Schemas e regras R01 a R23 no pull request. Formato de nome é cobrado na entrada do role; tags, só na criação e na atualização
+  resposta_simulada: Schemas e regras R01 a R24 no pull request. Formato de nome é cobrado na entrada do role; tags, só na criação e na atualização
   onde: cortex/ferramentas/validar.py
   resposta_real: null
 - id: B0-04
@@ -73,20 +73,20 @@ itens:
 - id: B0-12
   titulo: 'Dados: campos obrigatórios em toda tabela'
   situacao: definido
-  resposta_simulada: Nove campos, aplicados a todas as tabelas geradas. Falta cruzar com o banco real
+  resposta_simulada: Campos da base, com ambiente, escopo e raiz, aplicados a todas as tabelas geradas. Falta cruzar com o banco real
   onde: cortex/0-base/campos-obrigatorios.yaml
   resposta_real: null
 - id: B0-13
   titulo: 'Dados: convenção de nomes'
   situacao: definido
-  resposta_simulada: Minúsculas com sublinhado e domínio ou tecnologia na frente. O formato é cobrado pelo schema; o prefixo, não
-  onde: cortex/0-base/schemas/technology.schema.yaml
+  resposta_simulada: tb_<domínio>__<tecnologia>, com __rec_ no sub-recurso e __base_ no que vem da base. Cobrado pela regra R24
+  onde: cortex/docs/adr/0016-banco-de-estado-em-mysql.md
   resposta_real: null
 - id: B0-14
   titulo: 'Dados: rastreio de alterações e drift'
   situacao: testado
-  resposta_simulada: Uma tabela de histórico e uma de desvios para todas as tecnologias
-  onde: banco/nucleo.sql
+  resposta_simulada: Formato definido na base. Cada tecnologia tem as próprias tabelas de execuções, esperado, desvios e histórico
+  onde: banco/ddl/
   resposta_real: null
 - id: B0-15
   titulo: Estrutura das camadas (meta-schema)

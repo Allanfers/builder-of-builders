@@ -2,7 +2,7 @@
 """Testa a plataforma ligada, do formulário ao simulador. Deixa o gateway como encontrou.
 
 Publica uma URL e depois a remove, sempre com aprovação. Ao mesmo tempo, recusa um pedido e envia
-outro que a pré-checagem precisa barrar.
+outro que a pré-checagem precisa barrar. No fim, confere o que ficou no banco de estado.
 """
 import concurrent.futures
 import json
@@ -21,6 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent / "awx"))
 from configurar import RAIZ, SEGREDOS, Awx  # noqa: E402
 
 PORTAL, AWX, G = "http://127.0.0.1:8080", "http://127.0.0.1:8081", "agw-portal-tst-brs-001"
+T = "tb_azure__app_gateway"
 segredos = dict(x.split("=", 1) for x in SEGREDOS.read_text().split())
 admin, portal = Awx(AWX, "admin", segredos["AWX_ADMIN_SENHA"]), Awx(AWX, "portal", segredos["AWX_PORTAL_SENHA"])
 
@@ -65,6 +66,26 @@ def trafego(host):
     return json.loads(saida.stdout)["resultado"]
 
 
+def banco(sql):
+    saida = subprocess.run(["docker", "exec", "-e", "MYSQL_PWD", "cortex-mysql", "mysql", "-u", "consulta", "--default-character-set=utf8mb4",
+                            "cortex_tst", "-N", "-B", "-e", sql],
+                           capture_output=True, text=True, check=True, env={**os.environ, "MYSQL_PWD": segredos["MYSQL_CONSULTA_SENHA"]})
+    return [x.split("\t") for x in saida.stdout.splitlines()]
+
+
+def conferir_banco(host):
+    """O coletor roda à parte, então espera até 90 segundos por ele."""
+    for _ in range(30):
+        execucoes = banco(f"select capacidade, resultado, estado_gravado_em is not null from {T}__base_execucoes where entradas like '%{host}%' order by inicio")
+        if execucoes == [["adicionar-url", "aplicado", "1"], ["remover-url", "aplicado", "1"]]:
+            break
+        time.sleep(3)
+    else:
+        raise AssertionError(f"execuções no banco: {execucoes}")
+    acoes = {x[0] for x in banco(f"select acao from {T}__base_historico where coalesce(depois, antes) like '%{host}%'")}
+    assert {"criado", "removido"} <= acoes, f"histórico do host: {acoes}"
+
+
 def publicar_e_remover():
     host = f"teste-{secrets.token_hex(3)}.exemplo.com.br"
     p = pedir("adicionar-url", host=host, ip_backend="10.20.3.11", porta_backend="8080", certificado="cert-exemplo")
@@ -78,6 +99,7 @@ def publicar_e_remover():
     decidir("remover-url", "approve")
     esperar(p, "concluido")
     assert trafego(host) == "sem_rota", "aprovado e não removeu"
+    conferir_banco(host)
 
 
 def recusar():
@@ -88,8 +110,11 @@ def recusar():
 
 
 def barrar():
+    conta = f"select count(*) from {T}__base_execucoes where resultado = 'recusado' and motivo like '%10.20.1.999%'"
+    antes = int(banco(conta)[0][0])
     p = pedir("adicionar-servidor", backend_pool="pool-loja", endereco="10.20.1.999")
     assert "Por que falhou" in esperar(p, "falhou"), "a tela não mostra o motivo"
+    assert int(banco(conta)[0][0]) == antes + 1, "a recusa não ficou no banco"
 
 
 if __name__ == "__main__":

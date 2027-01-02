@@ -2,36 +2,36 @@
 # Roda dentro do container cortex-backup. Copia o banco de estado e prova que a cópia volta.
 #   diario   copia agora e a cada 24 horas
 #   copiar   copia agora
-#   provar   restaura a cópia mais nova em um banco à parte e compara linha por linha
+#   provar   restaura a cópia mais nova em um banco à parte, copia esse banco e compara as duas cópias
 set -euo pipefail
 BANCO=cortex_tst PROVA=cortex_prova GUARDAR=14
 sql() { mysql -h mysql -u root -N -B "$@"; }
+despejar() { mysqldump -h mysql -u root --single-transaction --triggers --routines --no-tablespaces --set-gtid-purged=OFF "$1"; }
+# Duas cópias do mesmo conteúdo são idênticas, fora os comentários (data e nome do banco) e o conjunto de
+# caracteres das colunas, que o MySQL passa a escrever por extenso depois de restaurar.
+resumo() { grep -v '^-- ' | sed 's/ CHARACTER SET utf8mb4//g' | sha256sum; }
 
 copiar() {
   local nome
   nome=/copias/$BANCO-$(date -u +%Y%m%dT%H%M%SZ).sql.gz
   umask 077
-  mysqldump -h mysql -u root --single-transaction --triggers --routines --no-tablespaces --set-gtid-purged=OFF "$BANCO" | gzip > "$nome.parcial"
+  despejar "$BANCO" | gzip > "$nome.parcial"
   gzip -dc "$nome.parcial" | tail -1 | grep -q 'Dump completed'
   mv "$nome.parcial" "$nome"
   find /copias -name "$BANCO-*.sql.gz" -printf '%T@ %p\n' | sort -rn | tail -n +$((GUARDAR + 1)) | cut -d' ' -f2- | xargs -r rm --
   echo "cópia pronta: $nome ($(stat -c %s "$nome") bytes)"
 }
 
-somas() {
-  sql -e "select table_name from information_schema.tables where table_schema = '$1' and table_type = 'BASE TABLE' order by 1" \
-    | sed "s/.*/checksum table $1.\`&\`;/" | sql | sed "s/^$1\.//"
-}
-
 provar() {
-  local nome antes depois
+  local nome antes depois tabelas
   nome=$(ls -1t /copias/$BANCO-*.sql.gz | head -1)
   sql -e "drop database if exists $PROVA; create database $PROVA character set utf8mb4 collate utf8mb4_0900_bin"
   gzip -dc "$nome" | mysql -h mysql -u root "$PROVA"
-  antes=$(somas $BANCO) depois=$(somas $PROVA)
+  antes=$(gzip -dc "$nome" | resumo) depois=$(despejar "$PROVA" | resumo)
+  tabelas=$(sql -e "select count(*) from information_schema.tables where table_schema = '$PROVA' and table_type = 'BASE TABLE'")
   sql -e "drop database $PROVA"
-  if [ "$antes" = "$depois" ]; then echo "restauração conferida: $(wc -l <<< "$depois") tabelas iguais, de $nome"
-  else diff <(echo "$antes") <(echo "$depois") || true; echo "a restauração não bate. Se algo foi gravado depois da cópia, copie de novo." >&2; return 1; fi
+  if [ "$antes" = "$depois" ] && [ "$tabelas" -gt 0 ]; then echo "restauração conferida: $tabelas tabelas iguais às da cópia $nome"
+  else echo "o banco restaurado difere da cópia $nome" >&2; return 1; fi
 }
 
 case "${1:-}" in

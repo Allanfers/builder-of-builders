@@ -12,7 +12,7 @@ Verificar: Segunda execução em ambiente de teste sem nenhuma mudança; check m
 
 Em rascunho · Prioridade alta · Princípio · Fase: Depois · Origem: Conversa
 
-Toda tecnologia declara o que deveria existir. O discovery compara com o que existe, e a diferença é o drift.
+Toda tecnologia declara o que deveria existir. O discovery compara com o que existe, e a diferença é o drift. O piloto grava o esperado depois de cada execução, na tabela `base_drift_esperado` de cada tecnologia. Ver o ADR 0016.
 
 Verificar: Existe declaração de estado desejado e regra de comparação para cada tecnologia
 
@@ -92,7 +92,7 @@ Verificar: ansible-lint no pull request com o perfil escolhido
 
 Em rascunho · Prioridade alta · Modelagem de dados · Fase: Núcleo Azure · Origem: Conversa
 
-Identificador, origem do dado, última vez visto, dono e status de drift.
+Identificador, origem do dado, última vez visto, dono e status de drift. Desde o ADR 0016, também ambiente, escopo, raiz e data de remoção.
 
 Verificar: Validador compara o schema da tecnologia com os campos obrigatórios da base
 
@@ -100,7 +100,7 @@ Verificar: Validador compara o schema da tecnologia com os campos obrigatórios 
 
 Em rascunho · Prioridade alta · Modelagem de dados · Fase: Depois · Origem: Sugestão
 
-Padrão único para nomes de tabelas, colunas, chaves e relacionamentos.
+Padrão único para nomes de tabelas, colunas, chaves e relacionamentos. Padrão proposto no ADR 0016 e cobrado pela regra R24.
 
 Verificar: Validador confere os nomes no schema
 
@@ -108,7 +108,7 @@ Verificar: Validador confere os nomes no schema
 
 Em rascunho · Prioridade alta · Modelagem de dados · Fase: Núcleo Azure · Origem: Conversa
 
-Estrutura comum para registrar o que mudou, quando, por quem e qual foi o desvio.
+Estrutura comum para registrar o que mudou, quando, por quem e qual foi o desvio. O formato vem da base, e cada tecnologia tem as próprias tabelas. Ver o ADR 0016.
 
 Verificar: Toda tecnologia grava no mesmo formato de histórico
 

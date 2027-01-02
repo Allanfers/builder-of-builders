@@ -1,11 +1,11 @@
 # Plataforma local
 
-Um portal para pedir capacidades, o AWX para aprovar e executar, e um MySQL que guarda os pedidos. Tudo nesta máquina, com dados fictícios: as execuções falam com o simulador, nunca com a Azure.
+Um portal para pedir capacidades, o AWX para aprovar e executar, e um MySQL que guarda pedidos, execuções e estado. Tudo nesta máquina, com dados fictícios: as execuções falam com o simulador, nunca com a Azure.
 
 ```text
 Navegador > portal (Docker) > AWX (Minikube) > roles > simulador (Minikube)
-                 |
-               MySQL (Docker)
+                 |                        |               |
+                 +------- MySQL (Docker) -+--- coletor ---+
 ```
 
 ## Usar
@@ -18,6 +18,10 @@ plataforma/plataforma.sh ligar
 plataforma/plataforma.sh desligar     # libera a memória e mantém os dados
 plataforma/plataforma.sh estado       # memória, pods e containers
 plataforma/plataforma.sh senha        # senha do usuário admin do AWX
+plataforma/plataforma.sh senha MYSQL_CONSULTA   # senha para ver o banco
+plataforma/plataforma.sh backup       # copia o banco agora; já há uma cópia por dia
+plataforma/plataforma.sh provar-backup          # restaura a última cópia à parte e compara
+plataforma/plataforma.sh destravar ID MOTIVO    # fecha uma execução que parou no meio
 python3 plataforma/fim_a_fim.py       # testa tudo ligado, em uns 4 minutos
 ```
 
@@ -25,7 +29,7 @@ python3 plataforma/fim_a_fim.py       # testa tudo ligado, em uns 4 minutos
 |---|---|
 | Portal | http://127.0.0.1:8080 |
 | AWX | http://127.0.0.1:8081, usuário `admin` |
-| MySQL | `127.0.0.1:3307`, banco e usuário `portal` |
+| MySQL | `127.0.0.1:3307`, banco `cortex_tst`, usuário `consulta`, que só lê |
 
 As senhas são geradas em `plataforma/.local/segredos.env`, fora do Git.
 
@@ -34,7 +38,10 @@ As senhas são geradas em `plataforma/.local/segredos.env`, fora do Git.
 1. O portal monta o formulário a partir do `contract.yaml` e confere os valores.
 2. O AWX simula com `--check` e para, esperando aprovação.
 3. Uma pessoa confere as mudanças e aprova no AWX. O usuário que o portal usa não pode aprovar.
-4. O role executa, confere e desfaz se falhar.
+4. O role abre o registro no banco, com a cópia de antes, e trava o gateway. Depois executa, confere e desfaz se falhar.
+5. O coletor leva o resultado para as tabelas de estado e, em cada leitura, compara o gateway com o esperado.
+
+Se uma execução cair no meio, o gateway fica travado. Confira o gateway antes de usar `destravar`.
 
 Mudou contrato ou role: envie ao GitHub e rode `plataforma.sh configurar`. O AWX baixa os roles do repositório, no ramo de `CORTEX_RAMO` (padrão `plataforma-local`). O portal lê os contratos ao iniciar: reinicie com `docker restart cortex-portal`.
 
@@ -42,4 +49,5 @@ Mudou contrato ou role: envie ao GitHub e rode `plataforma.sh configurar`. O AWX
 
 - O AWX está parado na versão 24.6.1, de julho de 2024. Motivos e consequências no [ADR 0015](../cortex/docs/adr/0015-plataforma-local-awx-e-portal.md).
 - O portal não tem login.
-- O simulador guarda tudo na memória. Ao reiniciar, volta ao gateway de exemplo.
+- As cópias do banco ficam em `plataforma/.local/backup`, neste computador. Se o disco se perder, elas se perdem junto.
+- O simulador guarda tudo na memória. Ao reiniciar, volta ao gateway de exemplo, e o que foi publicado antes aparece como drift.

@@ -49,7 +49,7 @@ A marca cobre os valores que dependem da empresa. O texto dos contratos, como pr
 | dns-externo | bind | 10 | 2 | 0 |
 | gcp | vpc | 18 | 2 | 0 |
 
-Também: validador, conferidor de fontes, repositório Ansible com simulador da API da Azure e banco local.
+Também: validador, conferidor de fontes, repositório Ansible com simulador da API da Azure e banco de estado em MySQL.
 
 ## O que foi testado
 

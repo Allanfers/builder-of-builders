@@ -100,6 +100,6 @@ Verificar: IA consulta uma execução e não consegue disparar outra
 
 Em rascunho · Prioridade média · Origem: Conversa
 
-Uma pessoa pede a capacidade em um portal que lê o contrato, outra aprova no AWX, e o role executa. Hoje existe só em uma máquina, contra o simulador. Ver o ADR 0015.
+Uma pessoa pede a capacidade em um portal que lê o contrato, outra aprova no AWX, e o role executa. Hoje existe só em uma máquina, contra o simulador. Cada execução, aplicada ou recusada, fica no banco de estado. Ver os ADRs 0015 e 0016.
 
 Verificar: O pedido só muda o ambiente depois da aprovação, e quem pede pelo portal não consegue aprovar
