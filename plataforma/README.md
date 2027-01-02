@@ -10,7 +10,7 @@ Navegador > portal (Docker) > AWX (Minikube) > roles > simulador (Minikube)
 
 ## Usar
 
-Precisa de Docker, Minikube, Python com PyYAML, 7 GB de memória livre e 15 GB de disco.
+Precisa de Docker, Minikube, Python com PyYAML, 7 GB de memória livre e 15 GB de disco. Em uso normal, medimos cerca de 3,5 GB no total.
 
 ```bash
 plataforma/plataforma.sh instalar     # primeira vez; pode repetir
@@ -18,6 +18,7 @@ plataforma/plataforma.sh ligar
 plataforma/plataforma.sh desligar     # libera a memória e mantém os dados
 plataforma/plataforma.sh estado       # memória, pods e containers
 plataforma/plataforma.sh senha        # senha do usuário admin do AWX
+python3 plataforma/fim_a_fim.py       # testa tudo ligado, em uns 3 minutos
 ```
 
 | O quê | Onde |

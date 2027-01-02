@@ -2,7 +2,7 @@
 :root { --tinta: #14233a; --apagada: #55647a; --fundo: #fff; --rack: #e6ebf1; --linha: #c3cdd9;
   --cobre: #1450b4; --fibra: #f0b400; --aqua: #0b7f79; --falha: #b3261e;
   font: 16px/1.5 Ubuntu, "Segoe UI", system-ui, sans-serif; color: var(--tinta); background: var(--fundo); }
-* { box-sizing: border-box; }
+*, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; }
 a { color: var(--cobre); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--fibra); outline-offset: 2px; }
@@ -53,7 +53,7 @@ button:hover { background: #0d3d8c; }
 
 /* O pedido percorre o cabo: cada trecho acende quando a etapa termina. */
 .cabo { display: flex; margin: 32px 0; padding: 0; list-style: none; }
-.cabo li { position: relative; flex: 1; padding-top: 30px; --cor: var(--linha); }
+.cabo li { position: relative; flex: 1; padding-top: 32px; --cor: var(--linha); }
 .cabo li::before { content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 6px; background: var(--cor); }
 .cabo li::after { content: ""; position: absolute; top: 0; left: 0; width: 22px; height: 22px; background: #fff; border: 6px solid var(--cor); border-radius: 4px; }
 .cabo li:last-child::before { right: auto; width: 22px; }
@@ -65,6 +65,8 @@ button:hover { background: #0d3d8c; }
 .situacao.concluido { color: var(--aqua); } .situacao.aprovar { color: #7a5900; } .situacao:is(.falhou, .recusado) { color: var(--falha); }
 .mudancas { list-style: none; padding: 0 !important; }
 .mudancas li { padding: 10px 0; border-bottom: 1px solid var(--rack); overflow-wrap: anywhere; }
+summary { color: var(--cobre); font-size: 15px; cursor: pointer; }
+pre { margin: 0; font-size: 13px; white-space: pre-wrap; }
 dl { display: grid; grid-template-columns: minmax(90px, auto) 1fr; gap: 4px 16px; margin: 0; }
 dt { color: var(--apagada); } dd { margin: 0; overflow-wrap: anywhere; }
 .rola { overflow-x: auto; }

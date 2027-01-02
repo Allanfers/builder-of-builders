@@ -51,7 +51,7 @@ class Awx:
             if e["event"] == "runner_on_ok":
                 if e["task"] == "Mostrar a mudança" and isinstance(res.get("msg"), dict):
                     saida.update({k: res["msg"].get(k) or saida[k] for k in ("mudancas", "motivo", "avisos")})
-            elif isinstance(res.get("msg"), str) and res["msg"] not in saida["falhas"]:
+            elif isinstance(res.get("msg"), str) and res["msg"] not in (*saida["falhas"], "One or more items failed"):
                 saida["falhas"].append(res["msg"])
         return saida
 

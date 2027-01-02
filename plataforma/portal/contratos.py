@@ -7,6 +7,24 @@ import yaml
 SIMULADO = {"gateway": "agw-portal-tst-brs-001"}   # o gateway que existe no simulador
 
 
+# Os nomes dos contratos não têm acento. Aqui só muda o que a pessoa lê.
+ESCRITA = {"url": "URL", "ip": "IP", "tls": "TLS", "waf": "WAF", "dns": "DNS", "http": "HTTP", "ttl": "TTL", "sku": "SKU", "cdn": "CDN",
+           "comunicacao": "comunicação", "politica": "política", "saude": "saúde", "pagina": "página", "requisicao": "requisição",
+           "codigo": "código", "cabecalho": "cabeçalho", "configuracao": "configuração", "regiao": "região", "versao": "versão",
+           "minimo": "mínimo", "maximo": "máximo", "endereco": "endereço", "enderecos": "endereços", "acao": "ação", "publico": "público",
+           "confirmacao": "confirmação", "referencia": "referência"}
+TIPOS = {"raiz": "gateway", "properties": "gateway", "tags": "tag",
+         "httpListeners": "listener", "requestRoutingRules": "regra", "backendAddressPools": "grupo de destino",
+         "backendHttpSettingsCollection": "configuração HTTP", "probes": "probe", "sslCertificates": "certificado",
+         "urlPathMaps": "mapa de caminhos", "redirectConfigurations": "redirecionamento", "rewriteRuleSets": "regra de reescrita",
+         "frontendPorts": "porta de entrada"}
+
+
+def legivel(nome):
+    texto = " ".join(ESCRITA.get(p, p) for p in nome.replace("-", "_").split("_") if p)
+    return texto[:1].upper() + texto[1:]
+
+
 class Invalido(Exception):
     def __init__(self, erros):
         super().__init__("pedido inválido")
@@ -18,7 +36,7 @@ def carregar(raiz):
     for p in sorted((raiz / "2-tecnologias").glob("*/*/capacidades/*/contract.yaml")):
         c = yaml.safe_load(p.read_text())
         c["chave"] = f"{c['dominio']}/{c['tecnologia']}/{c['nome']}"
-        c["titulo"] = c["nome"].replace("-", " ").capitalize()
+        c["titulo"] = legivel(c["nome"])
         c["pronta"] = (pathlib.Path(raiz) / "roles" / c["execucao"]["role"]).is_dir()
         c["dado_de_fora"] = any(e["fonte"] == "fora_da_fronteira" for e in c["entradas"])
         contratos[c["chave"]] = c

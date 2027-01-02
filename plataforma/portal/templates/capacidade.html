@@ -21,7 +21,7 @@
   {% if c.pronta %}
   <form method="post">
     {% if erros %}<p class="aviso" role="alert">Corrija os campos marcados e peça de novo.</p>{% endif %}
-    {% for e in c.entradas %}{{ campo(e.nome, e.nome | replace('_', ' ') | capitalize, e.descricao, e.obrigatoria, e.tipo) }}{% endfor %}
+    {% for e in c.entradas %}{{ campo(e.nome, e.nome | legivel, e.descricao, e.obrigatoria, e.tipo) }}{% endfor %}
     {{ campo('_solicitante', 'Quem está pedindo', 'Fica registrado na execução', true) }}
     {% if c.dado_de_fora %}{{ campo('_informado_por', 'Quem informou o dado de outro time', 'Pessoa ou time que passou o valor', true) }}{% endif %}
     <button>Pedir simulação</button>

@@ -38,7 +38,8 @@ app = FastAPI(lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 app.mount("/static", StaticFiles(directory=AQUI / "static"), name="static")
 telas = Jinja2Templates(directory=AQUI / "templates")
-telas.env.globals.update(ESTADOS=ESTADOS, TELA_AWX=TELA_AWX)
+telas.env.filters["legivel"] = ct.legivel
+telas.env.globals.update(TIPOS=ct.TIPOS, ESTADOS=ESTADOS, TELA_AWX=TELA_AWX)
 
 
 def contrato(chave):

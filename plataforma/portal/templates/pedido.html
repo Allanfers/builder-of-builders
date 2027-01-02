@@ -16,13 +16,17 @@
   <section>
     {% if resultado %}
       {% if resultado.falhas %}<h2>Por que falhou</h2><ul>{% for f in resultado.falhas %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+      {% if resultado.mudancas or not resultado.falhas %}
       <h2>Mudanças</h2>
       {% if resultado.motivo %}<p>{{ resultado.motivo }}</p>{% endif %}
-      {% if resultado.mudancas %}<ul class="mudancas">{% for m in resultado.mudancas %}<li>{% if m is mapping %}<dl>{% for k, v in m.items() %}<dt>{{ k | replace('_', ' ') }}</dt><dd>{{ v if v is string else v | tojson }}</dd>{% endfor %}</dl>{% else %}{{ m }}{% endif %}</li>{% endfor %}</ul>
-      {% else %}<p>Nenhuma mudança a fazer.</p>{% endif %}
+      {% if resultado.mudancas %}<ul class="mudancas">{% for m in resultado.mudancas %}<li>
+        <strong>{{ TIPOS.get(m.onde, m.onde) | legivel }}{% if m.nome %} {{ m.nome }}{% endif %}</strong> {{ m.acao }}{% if m.campo %}: {{ m.campo }}{% endif %}
+        <details><summary>Ver valores</summary><dl>{% for k in ('antes', 'depois') %}{% if m.get(k) is not none %}<dt>{{ k | legivel }}</dt><dd><pre>{{ m[k] | tojson(indent=2) }}</pre></dd>{% endif %}{% endfor %}</dl></details></li>{% endfor %}</ul>
+      {% elif not resultado.motivo %}<p>Nenhuma mudança a fazer.</p>{% endif %}
+      {% endif %}
       {% if resultado.avisos %}<h2>Avisos</h2><ul>{% for a in resultado.avisos %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
     {% elif aberto %}<p>As mudanças aparecem aqui quando a simulação terminar.</p>{% endif %}
   </section>
-  <aside><h2>O que foi pedido</h2><dl>{% for k, v in p.entradas.items() %}<dt>{{ k | replace('_', ' ') }}</dt><dd>{{ v | join(', ') if v is sequence and v is not string else ('sim' if v is true else 'não' if v is false else v) }}</dd>{% endfor %}</dl></aside>
+  <aside><h2>O que foi pedido</h2><dl>{% for k, v in p.entradas.items() %}<dt>{{ k | legivel }}</dt><dd>{{ v | join(', ') if v is sequence and v is not string else ('sim' if v is true else 'não' if v is false else v) }}</dd>{% endfor %}</dl></aside>
 </div>
 {% endblock %}
