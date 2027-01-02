@@ -262,7 +262,7 @@ def semear(nuvem, nome):
     return rid
 
 
-def servidor(nuvem, porta=0):
+def servidor(nuvem, porta=0, anfitriao="127.0.0.1"):
     class Pedido(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -324,6 +324,6 @@ def servidor(nuvem, porta=0):
 
         do_PUT = do_POST = do_PATCH = do_DELETE = do_GET
 
-    s = ThreadingHTTPServer(("127.0.0.1", porta), Pedido)
+    s = ThreadingHTTPServer((anfitriao, porta), Pedido)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s, f"http://127.0.0.1:{s.server_address[1]}"

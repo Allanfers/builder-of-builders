@@ -1,0 +1,3 @@
+*
+!ansible-redes/tests/simulador/arm.py
+!plataforma/simulador/*.py

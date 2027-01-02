@@ -1,0 +1,47 @@
+# O simulador da Azure e a pasta onde cada execução grava o registro e a cópia de antes.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cortex-registro
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 1Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cortex-simulador
+spec:
+  replicas: 1   # o estado fica na memória: uma cópia só
+  selector:
+    matchLabels: { app: cortex-simulador }
+  template:
+    metadata:
+      labels: { app: cortex-simulador }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: simulador
+          image: cortex-simulador:local
+          imagePullPolicy: Never
+          args: [simulador.py]
+          ports: [{ containerPort: 8000 }]
+          readinessProbe:
+            tcpSocket: { port: 8000 }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cortex-simulador
+spec:
+  selector: { app: cortex-simulador }
+  ports: [{ port: 8000 }]
