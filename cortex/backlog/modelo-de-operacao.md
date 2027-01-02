@@ -95,3 +95,11 @@ A detalhar · Prioridade média · Origem: Conversa
 Definir qual servidor usar e o que a IA pode fazer com ele: só consultar ou também disparar execução. Começar só com consulta.
 
 Verificar: IA consulta uma execução e não consegue disparar outra
+
+### MO-13 Portal e plataforma de execução
+
+Em rascunho · Prioridade média · Origem: Conversa
+
+Uma pessoa pede a capacidade em um portal que lê o contrato, outra aprova no AWX, e o role executa. Hoje existe só em uma máquina, contra o simulador. Ver o ADR 0015.
+
+Verificar: O pedido só muda o ambiente depois da aprovação, e quem pede pelo portal não consegue aprovar

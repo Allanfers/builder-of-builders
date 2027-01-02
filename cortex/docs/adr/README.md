@@ -28,3 +28,4 @@ Um arquivo por decisão, numerado na ordem em que foi registrada. A pasta é ún
 | [0012](0012-ansible-roles-e-filter-plugins.md) | Ansible com roles e filter plugins | 3 | aceita |
 | [0013](0013-teste-da-fabrica-com-vnet.md) | Teste da fábrica com VNet e validador depois das skills | todas | aceita |
 | [0014](0014-definicoes-0-9-achados-do-piloto.md) | Definições 0.9, com o que o piloto mostrou que faltava | todas | proposta |
+| [0015](0015-plataforma-local-awx-e-portal.md) | Plataforma local do piloto, com AWX, portal e MySQL | 0 e 3 | proposta |

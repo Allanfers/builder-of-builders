@@ -20,6 +20,7 @@ jobs:
       - run: python cortex/ferramentas/validar.py
       - run: python cortex/ferramentas/validar.py --como-definido
       - run: python -m pytest -q cortex/ferramentas piloto
+      - run: python -m pytest -q plataforma/portal
       - run: python piloto/inferencias.py conferir
       - run: python banco/cortex_banco.py ddl --conferir
 
