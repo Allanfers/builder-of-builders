@@ -40,7 +40,9 @@ awx() {
 esperar() {
   echo "Esperando o AWX responder. Na primeira vez leva alguns minutos."
   for _ in $(seq 120); do
-    curl -fs -m 5 http://127.0.0.1:8081/api/v2/ping/ >/dev/null && return
+    # Durante a migração do banco o AWX redireciona; pronto é quando há um nó registrado e o pod de tarefas está de pé.
+    if curl -fs -m 5 http://127.0.0.1:8081/api/v2/ping/ | grep -q '"instances":\[{' \
+      && k get pods --no-headers 2>/dev/null | grep -qE 'awx-task.* 4/4 '; then return; fi
     sleep 10
   done
   echo "O AWX não respondeu em 20 minutos. Veja: $0 estado" >&2; return 1
