@@ -18,7 +18,7 @@ plataforma/plataforma.sh ligar
 plataforma/plataforma.sh desligar     # libera a memória e mantém os dados
 plataforma/plataforma.sh estado       # memória, pods e containers
 plataforma/plataforma.sh senha        # senha do usuário admin do AWX
-python3 plataforma/fim_a_fim.py       # testa tudo ligado, em uns 3 minutos
+python3 plataforma/fim_a_fim.py       # testa tudo ligado, em uns 4 minutos
 ```
 
 | O quê | Onde |

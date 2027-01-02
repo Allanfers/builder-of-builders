@@ -7,6 +7,7 @@ que pede execuções e não consegue aprovar.
 """
 import argparse
 import base64
+import datetime
 import json
 import pathlib
 import time
@@ -115,13 +116,31 @@ def fluxo(awx, c, simular, executar, org):
     return f
 
 
+def esperar_awx(awx):
+    """Pronto é quando o nó de tarefas dá sinal depois de agora. Antes disso o AWX responde, mas recusa execuções."""
+    agora = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    print("Esperando o AWX. Na primeira vez leva uns 10 minutos; depois, uns 2.", flush=True)
+    for _ in range(240):
+        try:
+            nos = awx.chamar("GET", "instances/?node_type=control")["results"]
+            if any(n["node_state"] == "ready" and n["capacity"] and (n["last_seen"] or "") > agora for n in nos):
+                return
+        except (OSError, ValueError, KeyError, SystemExit):
+            pass   # ainda subindo ou migrando o banco
+        time.sleep(5)
+    raise SystemExit("O AWX não ficou pronto em 20 minutos. Veja: plataforma/plataforma.sh estado")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8081")
     p.add_argument("--ramo", default="plataforma-local")
+    p.add_argument("--so-esperar", action="store_true", help="só espera o AWX aceitar execuções")
     a = p.parse_args()
     segredos = dict(linha.split("=", 1) for linha in SEGREDOS.read_text().split())
     awx = Awx(a.url, "admin", segredos["AWX_ADMIN_SENHA"])
+    if a.so_esperar:
+        return esperar_awx(awx)
 
     awx.chamar("PATCH", "settings/jobs/", {"AWX_TASK_ENV": {
         "ANSIBLE_ROLES_PATH": PROJETO + "/roles", "ANSIBLE_FILTER_PLUGINS": PROJETO + "/plugins/filter"}})

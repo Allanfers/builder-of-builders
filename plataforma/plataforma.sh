@@ -26,6 +26,7 @@ imagens() {
   docker build -q -f plataforma/simulador/Dockerfile -t cortex-simulador:local .
   docker build -q -f plataforma/execucao/Dockerfile -t cortex-execucao:local .
   minikube -p cortex image load cortex-simulador:local cortex-execucao:local
+  docker image rm cortex-simulador:local cortex-execucao:local >/dev/null   # o cluster já tem a cópia dele
 }
 
 awx() {
@@ -37,16 +38,7 @@ awx() {
   k apply -k plataforma/awx || { k wait --for=condition=Established crd/awxs.awx.ansible.com --timeout=60s; k apply -k plataforma/awx; }
 }
 
-esperar() {
-  echo "Esperando o AWX responder. Na primeira vez leva alguns minutos."
-  for _ in $(seq 120); do
-    # Durante a migração do banco o AWX redireciona; pronto é quando há um nó registrado e o pod de tarefas está de pé.
-    if curl -fs -m 5 http://127.0.0.1:8081/api/v2/ping/ | grep -q '"instances":\[{' \
-      && k get pods --no-headers 2>/dev/null | grep -qE 'awx-task.* 4/4 '; then return; fi
-    sleep 10
-  done
-  echo "O AWX não respondeu em 20 minutos. Veja: $0 estado" >&2; return 1
-}
+esperar() { python3 plataforma/awx/configurar.py --so-esperar; }
 
 configurar() { python3 plataforma/awx/configurar.py --ramo "$RAMO"; }
 
