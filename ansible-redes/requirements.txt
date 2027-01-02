@@ -4,6 +4,6 @@ yamllint==1.38.0
 pytest==9.2.0
 jsonschema==4.26.0
 PyYAML==6.0.5
-psycopg2-binary==2.9.13
+PyMySQL==1.2.4
 cryptography==51.0.1
 openpyxl==3.1.5

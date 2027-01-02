@@ -1,5 +1,4 @@
 """Portal de capacidades do córtex. Só para uso local: não tem login."""
-import contextlib
 import os
 import pathlib
 from urllib.parse import urlparse
@@ -27,13 +26,7 @@ awx = Awx(os.environ.get("AWX_URL", "http://cortex:30080"), os.environ.get("AWX_
 CONTRATOS = ct.carregar(pathlib.Path(os.environ.get("DADOS", "/dados")))
 
 
-@contextlib.asynccontextmanager
-async def vida(_app):
-    banco.preparar()
-    yield
-
-
-app = FastAPI(lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 # Sem login, quem protege é o endereço: recusa nome de site apontado para 127.0.0.1.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 app.mount("/static", StaticFiles(directory=AQUI / "static"), name="static")
@@ -69,12 +62,14 @@ def catalogo(request: Request):
 
 
 def formulario(request, c, valores, erros, codigo=200, aviso=""):
-    return telas.TemplateResponse(request, "capacidade.html", {"c": c, "valores": valores, "erros": erros, "aviso": aviso}, status_code=codigo)
+    conhecidos = banco.gateways(c) if any(e["nome"] == "gateway" for e in c["entradas"]) else []
+    return telas.TemplateResponse(request, "capacidade.html", {"c": c, "valores": valores, "erros": erros, "aviso": aviso, "conhecidos": conhecidos},
+                                  status_code=codigo)
 
 
 @app.get("/capacidades/{chave:path}")
 def ver(request: Request, chave: str):
-    return formulario(request, contrato(chave), ct.SIMULADO, {})
+    return formulario(request, contrato(chave), {}, {})
 
 
 @app.post("/capacidades/{chave:path}")

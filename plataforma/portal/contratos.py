@@ -4,9 +4,6 @@ import re
 
 import yaml
 
-SIMULADO = {"gateway": "agw-portal-tst-brs-001"}   # o gateway que existe no simulador
-
-
 # Os nomes dos contratos não têm acento. Aqui só muda o que a pessoa lê.
 ESCRITA = {"url": "URL", "ip": "IP", "tls": "TLS", "waf": "WAF", "dns": "DNS", "http": "HTTP", "ttl": "TTL", "sku": "SKU", "cdn": "CDN",
            "comunicacao": "comunicação", "politica": "política", "saude": "saúde", "pagina": "página", "requisicao": "requisição",

@@ -1,0 +1,55 @@
+---
+# Formato da tabela em campos-obrigatorios.yaml, no córtex. Se o banco recusar, a tarefa falha e nada mais acontece.
+# O índice único da tabela impede duas execuções abertas no mesmo gateway: é a trava.
+- name: Abrir o registro da execução no banco
+  ansible.mysql.mysql_query: &banco
+    login_host: "{{ azure_app_gateway_comum_banco.host }}"
+    login_port: "{{ azure_app_gateway_comum_banco.porta | int }}"
+    login_user: "{{ azure_app_gateway_comum_banco.usuario }}"
+    login_password: "{{ azure_app_gateway_comum_banco_senha }}"
+    login_db: "{{ azure_app_gateway_comum_banco.nome }}"
+    query: >-
+      insert into tb_azure__app_gateway__base_execucoes
+      (id, capacidade, ambiente, escopo, id_raiz, solicitante, informado_por, trabalho_awx, inicio, fim, resultado, motivo,
+      entradas, mudancas, copia_de_antes)
+      values (%s, %s, %s, %s, %s, %s, %s, %s, %s, if(%s = 'em_andamento', null, utc_timestamp(6)), %s, %s, %s, %s, %s)
+    positional_args:
+      - "{{ azure_app_gateway_comum_execucao }}"
+      - "{{ azure_app_gateway_comum_capacidade }}"
+      - "{{ azure_app_gateway_comum_ambiente }}"
+      - "/subscriptions/{{ azure_app_gateway_comum_assinatura | lower }}"
+      - "{{ azure_app_gateway_comum_id | lower }}"
+      - "{{ azure_app_gateway_comum_solicitante }}"
+      - "{{ azure_app_gateway_comum_informado_por | default(none, true) }}"
+      - "{{ awx_job_id | default(none) }}"
+      - "{{ azure_app_gateway_comum_inicio }}"
+      - "{{ azure_app_gateway_comum_resultado }}"
+      - "{{ azure_app_gateway_comum_resultado }}"
+      - "{{ azure_app_gateway_comum_motivo | default(none, true) }}"
+      - "{{ azure_app_gateway_comum_entradas | to_json }}"
+      - "{{ azure_app_gateway_comum_plano.mudancas | to_json }}"
+      - "{{ azure_app_gateway_comum_antes | to_json }}"
+  changed_when: false
+  check_mode: false   # a recusa na simulação também fica registrada
+  when: not (azure_app_gateway_comum_aberta | default(false))
+
+- name: Fechar o registro da execução no banco
+  ansible.mysql.mysql_query:
+    <<: *banco
+    query: >-
+      update tb_azure__app_gateway__base_execucoes
+      set resultado = %s, motivo = %s, copia_de_depois = %s, fim = utc_timestamp(6)
+      where id = %s and resultado = 'em_andamento'
+    positional_args:
+      - "{{ azure_app_gateway_comum_resultado }}"
+      - "{{ azure_app_gateway_comum_motivo | default(none, true) }}"
+      - "{{ azure_app_gateway_comum_depois | to_json if azure_app_gateway_comum_resultado == 'aplicado' else none }}"
+      - "{{ azure_app_gateway_comum_execucao }}"
+  register: azure_app_gateway_comum_fechamento
+  changed_when: false
+  failed_when: azure_app_gateway_comum_fechamento is failed or azure_app_gateway_comum_fechamento.rowcount[0] != 1
+  when: azure_app_gateway_comum_aberta | default(false)
+
+- name: Lembrar se a execução está aberta
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_aberta: "{{ azure_app_gateway_comum_resultado == 'em_andamento' }}"

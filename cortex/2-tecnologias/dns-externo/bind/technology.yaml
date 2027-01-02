@@ -21,7 +21,7 @@ plataforma:
   ferramenta: community.general.nsupdate
 
 modelo:
-  tabela: dns_externo_bind_zonas
+  tabela: tb_dns_externo__bind
   campos_proprios:
     - nome: nome
       tipo: texto
@@ -64,7 +64,7 @@ modelo:
 sub_recursos:
   - nome: conjunto_de_registros
     descricao: Registros de mesmo nome e tipo, gravados juntos
-    tabela: dns_externo_bind_conjuntos_de_registros
+    tabela: tb_dns_externo__bind__rec_conjuntos_de_registros
     campos_proprios:
       - nome: nome
         tipo: texto

@@ -13,7 +13,7 @@ integracao:
 ciclo_de_mudanca: efeito_imediato
 
 modelo:
-  tabela: gcp_vpc
+  tabela: tb_gcp__vpc
   campos_proprios:
     - nome: nome
       tipo: texto
@@ -51,7 +51,7 @@ modelo:
 sub_recursos:
   - nome: subnet
     descricao: Bloco de endereços da VPC em uma região
-    tabela: gcp_vpc_subnets
+    tabela: tb_gcp__vpc__rec_subnets
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -92,7 +92,7 @@ sub_recursos:
       comparar: [prefixo, prefixos_secundarios, acesso_privado_google, finalidade, log_de_fluxo]
   - nome: regra_de_firewall
     descricao: Regra de acesso da VPC
-    tabela: gcp_vpc_regras_de_firewall
+    tabela: tb_gcp__vpc__rec_regras_de_firewall
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -153,7 +153,7 @@ sub_recursos:
       comparar: [direcao, prioridade, permite, bloqueia, origens, destinos, tags_alvo, contas_alvo, desligada, log]
   - nome: rota
     descricao: Rota estática da VPC. As dinâmicas vêm do Cloud Router
-    tabela: gcp_vpc_rotas
+    tabela: tb_gcp__vpc__rec_rotas
     campos_proprios:
       - nome: nome
         tipo: texto
@@ -204,7 +204,7 @@ sub_recursos:
       comparar: [destino, prioridade, proximo_ip, proximo_gateway, proximo_tunel, proximo_balanceador, tags]
   - nome: peering
     descricao: Ligação com outra VPC. Cada lado cria o seu
-    tabela: gcp_vpc_peerings
+    tabela: tb_gcp__vpc__rec_peerings
     campos_proprios:
       - nome: nome
         tipo: texto

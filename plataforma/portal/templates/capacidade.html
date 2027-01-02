@@ -8,7 +8,7 @@
   {% if tipo == 'lista' %}<textarea {{ comum | safe }} rows="3" placeholder="Um por linha">{{ valores.get(nome, '') }}</textarea>
   {% elif tipo == 'booleano' %}<select {{ comum | safe }}>
     <option value="">Escolha</option><option value="sim" {{ 'selected' if valores.get(nome) == 'sim' }}>Sim</option><option value="nao" {{ 'selected' if valores.get(nome) == 'nao' }}>Não</option></select>
-  {% else %}<input {{ comum | safe }} {{ 'inputmode=numeric' if tipo == 'numero' }} value="{{ valores.get(nome, '') }}" autocomplete="off">{% endif %}
+  {% else %}<input {{ comum | safe }} {{ 'inputmode=numeric' if tipo == 'numero' }} value="{{ valores.get(nome, conhecidos[0] if nome == 'gateway' and conhecidos | length == 1 else '') }}" autocomplete="off" {{ 'list=gateways' if nome == 'gateway' }}>{% endif %}
   {% if erros.get(nome) %}<p class="erro" id="{{ nome }}-erro">{{ erros[nome] }}</p>{% endif %}
 </div>
 {% endmacro %}
@@ -22,6 +22,7 @@
   <form method="post">
     {% if erros %}<p class="aviso" role="alert">Corrija os campos marcados e peça de novo.</p>{% endif %}
     {% for e in c.entradas %}{{ campo(e.nome, e.nome | legivel, e.descricao, e.obrigatoria, e.tipo) }}{% endfor %}
+    <datalist id="gateways">{% for n in conhecidos %}<option value="{{ n }}">{% endfor %}</datalist>
     {{ campo('_solicitante', 'Quem está pedindo', 'Fica registrado na execução', true) }}
     {% if c.dado_de_fora %}{{ campo('_informado_por', 'Quem informou o dado de outro time', 'Pessoa ou time que passou o valor', true) }}{% endif %}
     <button>Pedir simulação</button>

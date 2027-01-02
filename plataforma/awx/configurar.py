@@ -26,8 +26,7 @@ POD = {
     "apiVersion": "v1", "kind": "Pod", "metadata": {"namespace": "awx"},
     "spec": {
         "serviceAccountName": "default", "automountServiceAccountToken": False,
-        "securityContext": {"runAsUser": 1000, "fsGroup": 0},
-        "volumes": [{"name": "registro", "persistentVolumeClaim": {"claimName": "cortex-registro"}}],
+        "securityContext": {"runAsUser": 1000},
         # Sobe antes do role e cai junto com o pod. Os roles só aceitam simulador em 127.0.0.1.
         "initContainers": [{
             "name": "encaminhador", "image": "cortex-simulador:local", "imagePullPolicy": "Never",
@@ -38,7 +37,6 @@ POD = {
         "containers": [{
             "name": "worker", "image": "cortex-execucao:local", "imagePullPolicy": "Never",
             "args": ["ansible-runner", "worker", "--private-data-dir=/runner"],
-            "volumeMounts": [{"name": "registro", "mountPath": "/registro"}],
             "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"memory": "768Mi"}}}]}}
 
 
@@ -165,13 +163,21 @@ def main():
 
     comum = "azure_app_gateway_comum_"
     variaveis = json.dumps({comum + "transporte": "simulado", comum + "endereco_simulador": "http://127.0.0.1:18080",
-                            comum + "espera_segundos": 1, comum + "pasta_registro": "/registro"})
+                            comum + "espera_segundos": 1})
+    # A senha do banco fica cifrada no AWX e chega ao role só como variável de ambiente.
+    campos = [{"id": n, "label": n, "type": "string", "secret": n == "senha"} for n in ("host", "porta", "nome", "usuario", "senha")]
+    tipo = awx.garantir("credential_types", {"name": "Banco do córtex"}, kind="cloud", inputs={"fields": campos},
+                        injectors={"env": {f"CORTEX_BANCO_{n.upper()}": "{{ %s }}" % n for n in ("host", "porta", "nome", "usuario", "senha")}})["id"]
+    banco = awx.garantir("credentials", {"name": "Banco de estado"}, organization=org, credential_type=tipo, inputs={
+        "host": "cortex-mysql", "porta": "3306", "nome": "cortex_tst", "usuario": "execucao", "senha": segredos["MYSQL_EXECUCAO_SENHA"]})["id"]
     modelos = {}
     for nome, tipo in (("Simular", "check"), ("Executar", "run")):
         m = awx.garantir("job_templates", {"name": f"{nome} app-gateway"}, job_type=tipo, organization=org, project=projeto,
                          inventory=inventario, playbook="ansible-redes/playbooks/azure_app_gateway.yml", execution_environment=imagem,
                          ask_variables_on_launch=True, extra_vars=variaveis)
         awx.ligar(f"job_templates/{m['id']}/instance_groups/", grupo)
+        if banco not in [x["id"] for x in m["summary_fields"]["credentials"]]:
+            awx.ligar(f"job_templates/{m['id']}/credentials/", banco)
         modelos[nome] = m
 
     portal = awx.garantir("users", {"username": "portal"}, password=segredos["AWX_PORTAL_SENHA"], is_superuser=False)["id"]

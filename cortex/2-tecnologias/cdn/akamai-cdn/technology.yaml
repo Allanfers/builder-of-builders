@@ -22,7 +22,7 @@ plataforma:
   ferramenta: PAPI v1 e CCU v3 por role
 
 modelo:
-  tabela: cdn_akamai_propriedades
+  tabela: tb_cdn__akamai_cdn
   campos_proprios:
     - nome: nome
       tipo: texto
@@ -60,7 +60,7 @@ modelo:
 sub_recursos:
   - nome: versao
     descricao: Fotografia das regras. Depois de ativada não muda mais
-    tabela: cdn_akamai_versoes
+    tabela: tb_cdn__akamai_cdn__rec_versoes
     campos_proprios:
       - nome: numero
         tipo: numero
@@ -96,7 +96,7 @@ sub_recursos:
       comparar: [regras, formato_das_regras]
   - nome: hostname
     descricao: Nome atendido pela propriedade em uma versão
-    tabela: cdn_akamai_hostnames
+    tabela: tb_cdn__akamai_cdn__rec_hostnames
     campos_proprios:
       - nome: nome
         tipo: texto

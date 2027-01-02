@@ -57,7 +57,7 @@ class Bancada:
     def rodar(self, cap, entradas, *extra):
         papel = "azure_app_gateway_" + cap.replace("-", "_") + "_"
         variaveis = {"capacidade": cap, COMUM + "transporte": "simulado", COMUM + "endereco_simulador": self.endereco,
-                     COMUM + "pasta_registro": str(self.registro), COMUM + "solicitante": "pessoa.ficticia",
+                     COMUM + "registro_em": "arquivo", COMUM + "pasta_registro": str(self.registro), COMUM + "solicitante": "pessoa.ficticia",
                      COMUM + "informado_por": "time.ficticio", COMUM + "espera_segundos": 0,
                      **{papel + k: v for k, v in entradas.items() if v is not None}}
         with tempfile.NamedTemporaryFile("w", suffix=".json") as f:

@@ -22,7 +22,7 @@ plataforma:
   ferramenta: Edge DNS API v2 por role
 
 modelo:
-  tabela: dns_externo_akamai_zonas
+  tabela: tb_dns_externo__akamai_dns
   campos_proprios:
     - nome: nome
       tipo: texto
@@ -75,7 +75,7 @@ modelo:
 sub_recursos:
   - nome: conjunto_de_registros
     descricao: Registros de mesmo nome e tipo, gravados juntos
-    tabela: dns_externo_akamai_conjuntos_de_registros
+    tabela: tb_dns_externo__akamai_dns__rec_conjuntos_de_registros
     campos_proprios:
       - nome: nome
         tipo: texto

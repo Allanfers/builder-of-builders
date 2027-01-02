@@ -282,6 +282,9 @@ def servidor(nuvem, porta=0, anfitriao="127.0.0.1"):
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             if url.path == "/_trafego":
                 return self.responde(200, nuvem.trafego(q["gateway"], q["esquema"], q["host"], q["caminho"]))
+            if self.command == "GET" and (todos := re.fullmatch(r"(/subscriptions/[^/]+)/providers/Microsoft\.Network/applicationGateways", url.path)):
+                ids = [r["id"] for r in list(nuvem.recursos.values()) if r["id"].lower().startswith(todos[1].lower() + "/")]
+                return self.responde(200, {"value": [r for r in map(nuvem.ler, ids) if r]})
             m = re.fullmatch(r"(/subscriptions/[^/]+/resourceGroups/[^/]+/providers/Microsoft\.Network/applicationGateways/[^/]+)(/\w+)?", url.path)
             if not m:
                 return self.responde(404, {"error": {"code": "NotFound"}})

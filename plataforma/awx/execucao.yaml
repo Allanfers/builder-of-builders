@@ -1,13 +1,4 @@
-# O simulador da Azure e a pasta onde cada execução grava o registro e a cópia de antes.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: cortex-registro
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests: { storage: 1Gi }
----
+# O simulador da Azure. O coletor, que fica fora do cluster, chega nele pela porta 30081 do nó.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -43,5 +34,6 @@ kind: Service
 metadata:
   name: cortex-simulador
 spec:
+  type: NodePort
   selector: { app: cortex-simulador }
-  ports: [{ port: 8000 }]
+  ports: [{ port: 8000, nodePort: 30081 }]

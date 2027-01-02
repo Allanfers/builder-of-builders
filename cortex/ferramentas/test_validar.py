@@ -61,6 +61,7 @@ CASOS = {
     "R17": (TEC, lambda t: [c.update(sub_recursos=["regra"]) for c in t["capacidades"] if "sub_recursos" in c]),
     "R18": (TEC, lambda t: cap(t, "remover-url").update(falta_modelar=["perfil_tls"])),
     "R19": (TEC, lambda t: cap(t, "remover-url").update(falta_modelar=["perfil_tls"])),
+    "R24": (TEC, lambda t: t["sub_recursos"][0].update(tabela="tb_azure__app_gateway__listeners")),
     "SCHEMA": (CON, lambda c: c.pop("rollback")),
     "ROLE": (CON, lambda c: c["execucao"].update(role="outro")),
     "SEGREDO": (CON, lambda c: c.update(descricao="senha: abc12345xyz")),

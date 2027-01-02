@@ -1,98 +1,45 @@
--- Tabelas que valem para todas as tecnologias. Escritas à mão; as das tecnologias são geradas.
+-- Tabelas que não pertencem a uma tecnologia. Escritas à mão; as outras são geradas das definições.
 -- INFERIDO INF-BAN-02: o banco real já existe e pode ter outros nomes. Cruzar antes de usar.
 
-create table catalogo_dominios (
-  nome text primary key,
-  tipo text not null check (tipo in ('cloud', 'funcao')),
+create table tb_base__catalogo_dominios (
+  nome varchar(64) primary key,
+  tipo varchar(16) not null check (tipo in ('cloud', 'funcao')),
   dono text not null,
-  status text not null
+  status varchar(32) not null
 );
 
-create table catalogo_tecnologias (
-  dominio text not null references catalogo_dominios,
-  nome text not null,
-  status text not null check (status in ('a_confirmar', 'planejada', 'em_construcao', 'habilitada')),
+create table tb_base__catalogo_tecnologias (
+  dominio varchar(64) not null,
+  nome varchar(64) not null,
+  status varchar(32) not null check (status in ('a_confirmar', 'planejada', 'em_construcao', 'habilitada')),
   limite text not null,
-  primary key (dominio, nome)
+  primary key (dominio, nome),
+  foreign key (dominio) references tb_base__catalogo_dominios (nome)
 );
 
-create table catalogo_capacidades (
-  dominio text not null,
-  tecnologia text not null,
-  nome text not null,
-  status text not null check (status in ('a_confirmar', 'planejada', 'em_construcao', 'habilitada')),
-  tipo text not null,
+create table tb_base__catalogo_capacidades (
+  dominio varchar(64) not null,
+  tecnologia varchar(64) not null,
+  nome varchar(64) not null,
+  status varchar(32) not null check (status in ('a_confirmar', 'planejada', 'em_construcao', 'habilitada')),
+  tipo varchar(32) not null,
   intencao text not null,
-  role text,
+  role varchar(200),
   primary key (dominio, tecnologia, nome),
-  foreign key (dominio, tecnologia) references catalogo_tecnologias
+  foreign key (dominio, tecnologia) references tb_base__catalogo_tecnologias (dominio, nome)
 );
 
--- Uma linha por execução de capacidade: quem pediu, com que dados e no que deu (B0-14 e B0-27)
-create table execucoes (
-  id text primary key,
-  dominio text not null,
-  tecnologia text not null,
-  capacidade text not null,
-  id_recurso text not null,
-  solicitante text not null check (solicitante <> ''),
-  informado_por text,
-  inicio timestamptz not null,
-  fim timestamptz not null,
-  resultado text not null check (resultado in ('em_andamento', 'aplicado', 'sem_mudanca', 'desfeito', 'recusado')),
-  motivo text,
-  entradas jsonb not null,
-  mudancas jsonb not null,
-  copia_de_antes jsonb,
-  foreign key (dominio, tecnologia, capacidade) references catalogo_capacidades
+-- Pedidos feitos no portal. A execução de cada um fica na tabela base_execucoes da tecnologia.
+create table tb_portal__pedidos (
+  id int unsigned auto_increment primary key,
+  capacidade varchar(200) not null,
+  solicitante varchar(80) not null,
+  informado_por varchar(80) not null default '',
+  entradas json not null,
+  fluxo_awx int unsigned null,
+  estado varchar(20) not null default 'enviando',
+  erro varchar(500) not null default '',
+  criado_em timestamp not null default current_timestamp,
+  atualizado_em timestamp not null default current_timestamp on update current_timestamp,
+  index por_estado (estado)
 );
-
--- O que deveria existir: gravado depois de uma execução conferida (B0-02)
-create table declarado (
-  tabela text not null,
-  id_recurso text not null,
-  campo text not null,
-  valor jsonb,
-  execucao text references execucoes,
-  desde timestamptz not null default now(),
-  primary key (tabela, id_recurso, campo)
-);
-
--- O que está diferente do declarado
-create table desvios (
-  id bigint generated always as identity primary key,
-  tabela text not null,
-  id_recurso text not null,
-  tipo text not null check (tipo in ('alterado', 'removido', 'criado_por_fora')),
-  campo text,
-  declarado jsonb,
-  encontrado jsonb,
-  visto_em timestamptz not null,
-  resolvido_em timestamptz
-);
-create unique index desvios_abertos on desvios (tabela, id_recurso, coalesce(campo, '')) where resolvido_em is null;
-
--- Toda mudança em qualquer tabela de recurso, no mesmo formato (B0-14)
-create table historico (
-  id bigint generated always as identity primary key,
-  tabela text not null,
-  id_recurso text not null,
-  acao text not null,
-  antes jsonb,
-  depois jsonb,
-  quando timestamptz not null default now()
-);
-create index historico_recurso on historico (id_recurso, quando);
-
-create function gravar_historico() returns trigger language plpgsql as $$
-declare
-  ignorar text[] := array['visto_por_ultimo', 'status_drift'];
-begin
-  if tg_op = 'UPDATE' and to_jsonb(old) - ignorar = to_jsonb(new) - ignorar then
-    return new;
-  end if;
-  insert into historico (tabela, id_recurso, acao, antes, depois)
-  values (tg_table_name, coalesce(new.id_recurso, old.id_recurso), lower(tg_op),
-          case when tg_op <> 'INSERT' then to_jsonb(old) end, case when tg_op <> 'DELETE' then to_jsonb(new) end);
-  return coalesce(new, old);
-end $$;

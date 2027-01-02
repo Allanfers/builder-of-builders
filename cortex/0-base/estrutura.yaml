@@ -83,3 +83,5 @@ regras_cruzadas:
     regra: O fornecedor citado por uma tecnologia existe em 1-dominios/fornecedores/, e o arquivo dele lista essa tecnologia em usado_por.
   - id: R23
     regra: Todo domínio com ao menos um contract.yaml tem repositório declarado em conexoes.yaml.
+  - id: R24
+    regra: "A tabela do recurso principal se chama tb_<domínio>__<tecnologia>, e a de sub-recurso, tb_<domínio>__<tecnologia>__rec_<nome>, com até 60 caracteres. Hífen vira sublinhado."

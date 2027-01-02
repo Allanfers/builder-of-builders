@@ -1,8 +1,19 @@
-# Portal e o banco dele. O AWX fica no Minikube, que cria a rede "cortex" usada aqui.
+# Banco de estado, portal, coletor e backup. O AWX fica no Minikube, que cria a rede "cortex" usada aqui.
 # Use plataforma/plataforma.sh: ele gera as senhas em plataforma/.local/segredos.env.
 name: cortex-plataforma
+
+x-comum: &comum
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  depends_on:
+    mysql: { condition: service_healthy }
+
 services:
   portal:
+    <<: *comum
     build:
       context: ..
       dockerfile: plataforma/portal/Dockerfile
@@ -17,33 +28,61 @@ services:
       - ../ansible-redes/roles:/dados/roles:ro
     ports: ["127.0.0.1:8080:8000"]
     networks: [default, cortex]
-    depends_on:
-      mysql: { condition: service_healthy }
-    read_only: true
-    tmpfs: [/tmp]
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     mem_limit: 256m
-    restart: unless-stopped
+
+  # Usa a imagem do portal, que já tem Python e o cliente do MySQL.
+  coletor:
+    <<: *comum
+    image: cortex-portal:local
+    container_name: cortex-coletor
+    command: [python, -u, /banco/coletor.py]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      CORTEX_DEFINICOES: /cortex
+      CORTEX_BANCO_HOST: mysql
+      CORTEX_BANCO_PORTA: "3306"
+      CORTEX_BANCO_USUARIO: coletor
+      CORTEX_BANCO_SENHA: ${MYSQL_COLETOR_SENHA:?}
+      COLETOR_FONTE: http://cortex:30081
+      COLETOR_ESCOPOS: /subscriptions/00000000-0000-0000-0000-000000000000
+    volumes:
+      - ../banco:/banco:ro
+      - ../cortex:/cortex:ro
+    networks: [default, cortex]
+    mem_limit: 128m
 
   mysql:
-    image: mysql:8.4.13-oraclelinux9
+    image: mysql:8.4.13-oraclelinux9   # INFERIDO INF-BAN-01
     container_name: cortex-mysql
-    command: [--performance-schema=OFF, --innodb-buffer-pool-size=64M]
+    command: [--performance-schema=OFF, --innodb-buffer-pool-size=64M, "--default-time-zone=+00:00", --log-bin-trust-function-creators=ON]
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_SENHA:?}
-      MYSQL_DATABASE: portal
-      MYSQL_USER: portal
-      MYSQL_PASSWORD: ${MYSQL_PORTAL_SENHA:?}
     volumes: ["mysql:/var/lib/mysql"]
     ports: ["127.0.0.1:3307:3306"]
-    networks: [default]
+    networks: [default, cortex]   # os roles gravam daqui de dentro do cluster
     healthcheck:
       # Por TCP: durante a criação do banco o MySQL só atende pelo socket.
-      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -u portal -p"$$MYSQL_PASSWORD" --silent']
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']
       interval: 5s
       retries: 30
     mem_limit: 768m
+    restart: unless-stopped
+
+  # Uma cópia por dia e uma ao ligar. Fica neste computador: falta escolher um destino fora dele.
+  backup:
+    image: mysql:8.4.13-oraclelinux9
+    container_name: cortex-backup
+    user: "${CORTEX_UID:-1000}:${CORTEX_GID:-1000}"
+    entrypoint: [bash, /backup.sh, diario]
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_SENHA:?}
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - ./.local/backup:/copias
+    networks: [default]
+    depends_on:
+      mysql: { condition: service_healthy }
+    mem_limit: 128m
     restart: unless-stopped
 
 networks:

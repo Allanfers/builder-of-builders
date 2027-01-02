@@ -182,6 +182,10 @@ class Cortex:
             onde = item.get("nome", "modelo")
             nomes = [c["nome"] for c in item["campos_proprios"]]
             tabelas[item["tabela"]] += 1
+            raiz = f"tb_{dom}__{tec}".replace("-", "_")
+            certo = rf"{raiz}__rec_[a-z][a-z0-9]*(_[a-z0-9]+)*" if "nome" in item else raiz
+            self.exige(re.fullmatch(certo, item["tabela"]) is not None and len(item["tabela"]) <= 60, "R24", p,
+                       f"{onde}: tabela {item['tabela']} fora do padrão {raiz}{'__rec_<nome>' if 'nome' in item else ''}")
             self.exige(len(nomes) == len(set(nomes)), "R05", p, f"{onde}: campo repetido")
             for c in item["campos_proprios"]:
                 self.exige(c["nome"] not in self.base, "R05", p, f"{onde}: {c['nome']} já é campo obrigatório da base")

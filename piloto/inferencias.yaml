@@ -1273,11 +1273,11 @@ inferencias:
   pergunta: Qual banco guarda o estado hoje?
   responde: quem opera o banco
   valor_anterior: não existia
-  valor_ficticio: postgres:17-alpine
+  valor_ficticio: mysql:8.4.13-oraclelinux9
   valor_real: null
-  motivo: PostgreSQL aceita JSON e regras de integridade; o banco real pode ser outro
+  motivo: Allan escolheu o MySQL para o piloto em 02/01/2027; o banco da empresa pode ser outro
   assunto: Escolha técnica
-  referencia: Nenhuma. Escolha minha para o banco local
+  referencia: cortex/docs/adr/0016-banco-de-estado-em-mysql.md
   exemplo: Banco e versão
   converter: true
 - id: INF-BAN-02

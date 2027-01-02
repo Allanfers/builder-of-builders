@@ -27,6 +27,11 @@ argument_specs:
         type: str
         required: true
         description: Quem pediu a mudança
+      azure_app_gateway_comum_registro_em:
+        type: str
+        choices: [banco, arquivo]
+        default: banco
+        description: Destino do registro. O arquivo só serve para teste
       azure_app_gateway_comum_transporte:
         type: str
         choices: [azure, simulado]

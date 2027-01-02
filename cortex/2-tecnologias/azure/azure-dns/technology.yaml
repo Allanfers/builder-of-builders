@@ -13,7 +13,7 @@ integracao:
 ciclo_de_mudanca: efeito_imediato
 
 modelo:
-  tabela: azure_dns_zonas
+  tabela: tb_azure__azure_dns
   campos_proprios:
     - nome: nome
       tipo: texto
@@ -46,7 +46,7 @@ modelo:
 sub_recursos:
   - nome: conjunto_de_registros
     descricao: Registros de mesmo nome e tipo, gravados juntos
-    tabela: azure_dns_conjuntos_de_registros
+    tabela: tb_azure__azure_dns__rec_conjuntos_de_registros
     campos_proprios:
       - nome: nome
         tipo: texto

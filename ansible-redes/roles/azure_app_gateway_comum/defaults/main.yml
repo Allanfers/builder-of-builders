@@ -2,6 +2,15 @@
 azure_app_gateway_comum_versao_api: "2026-07-01"
 azure_app_gateway_comum_transporte: azure
 azure_app_gateway_comum_endereco_simulador: ""
+# Onde fica o registro de cada execução: banco, ou arquivo para teste sem banco
+azure_app_gateway_comum_registro_em: banco
+azure_app_gateway_comum_ambiente: tst
+azure_app_gateway_comum_banco:
+  host: "{{ lookup('ansible.builtin.env', 'CORTEX_BANCO_HOST') }}"
+  porta: "{{ lookup('ansible.builtin.env', 'CORTEX_BANCO_PORTA', default='3306') }}"
+  usuario: "{{ lookup('ansible.builtin.env', 'CORTEX_BANCO_USUARIO') }}"
+  nome: "{{ lookup('ansible.builtin.env', 'CORTEX_BANCO_NOME') }}"
+azure_app_gateway_comum_banco_senha: "{{ lookup('ansible.builtin.env', 'CORTEX_BANCO_SENHA') }}"
 azure_app_gateway_comum_pasta_registro: "{{ playbook_dir }}/../.registro"   # INFERIDO INF-ANS-24
 azure_app_gateway_comum_espera_tentativas: 60
 azure_app_gateway_comum_espera_segundos: 20
