@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.titulo }}{% endblock %}
+{% macro campo(nome, rotulo, ajuda, obrigatoria, tipo='texto') %}
+<div class="campo {{ 'com-erro' if erros.get(nome) }}">
+  <label for="{{ nome }}">{{ rotulo }}{% if not obrigatoria %} <small>(opcional)</small>{% endif %}</label>
+  <p id="{{ nome }}-ajuda">{{ ajuda }}</p>
+  {% set comum %}id="{{ nome }}" name="{{ nome }}" aria-describedby="{{ nome }}-ajuda {{ nome }}-erro" {{ 'required' if obrigatoria }} {{ 'aria-invalid=true' if erros.get(nome) }}{% endset %}
+  {% if tipo == 'lista' %}<textarea {{ comum | safe }} rows="3" placeholder="Um por linha">{{ valores.get(nome, '') }}</textarea>
+  {% elif tipo == 'booleano' %}<select {{ comum | safe }}>
+    <option value="">Escolha</option><option value="sim" {{ 'selected' if valores.get(nome) == 'sim' }}>Sim</option><option value="nao" {{ 'selected' if valores.get(nome) == 'nao' }}>Não</option></select>
+  {% else %}<input {{ comum | safe }} {{ 'inputmode=numeric' if tipo == 'numero' }} value="{{ valores.get(nome, '') }}" autocomplete="off">{% endif %}
+  {% if erros.get(nome) %}<p class="erro" id="{{ nome }}-erro">{{ erros[nome] }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% block corpo %}
+<p class="volta"><a href="/">Todas as capacidades</a></p>
+<h1>{{ c.titulo }}</h1>
+<p class="apoio">{{ c.descricao }}</p>
+{% if aviso %}<p class="aviso" role="alert">{{ aviso }}</p>{% endif %}
+<div class="duas">
+  {% if c.pronta %}
+  <form method="post">
+    {% if erros %}<p class="aviso" role="alert">Corrija os campos marcados e peça de novo.</p>{% endif %}
+    {% for e in c.entradas %}{{ campo(e.nome, e.nome | replace('_', ' ') | capitalize, e.descricao, e.obrigatoria, e.tipo) }}{% endfor %}
+    {{ campo('_solicitante', 'Quem está pedindo', 'Fica registrado na execução', true) }}
+    {% if c.dado_de_fora %}{{ campo('_informado_por', 'Quem informou o dado de outro time', 'Pessoa ou time que passou o valor', true) }}{% endif %}
+    <button>Pedir simulação</button>
+    <p class="nota">Primeiro roda uma simulação, que não muda nada. A mudança só acontece depois que alguém aprovar no AWX.</p>
+  </form>
+  {% else %}
+  <div class="so-definicao"><h2>Ainda não dá para pedir</h2><p>Esta capacidade tem contrato, mas ainda não tem o role Ansible que a executa.</p></div>
+  {% endif %}
+  <aside>
+    {% for titulo, itens in [('O que muda', c.execucao.altera), ('O que não muda', c.execucao.nao_altera), ('Conferido antes', c.pre_checagens), ('Conferido depois', c.conferencia_final)] %}
+    <h2>{{ titulo }}</h2><ul>{% for i in itens %}<li>{{ i }}</li>{% endfor %}</ul>
+    {% endfor %}
+    <h2>Se algo falhar</h2><p>{{ c.rollback.como }}</p>
+  </aside>
+</div>
+{% endblock %}

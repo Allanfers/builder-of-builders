@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block corpo %}
+<h1>O que você precisa mudar na rede?</h1>
+<p class="apoio">Escolha uma capacidade, preencha o pedido e acompanhe até a aprovação. Porta acesa já executa; porta apagada só tem definição.</p>
+<label class="busca">Procurar <input type="search" id="busca" placeholder="certificado, url, subnet" autocomplete="off"></label>
+{% for (dominio, tecnologia), itens in grupos %}
+<section class="painel">
+  <div class="regua">
+    <h2>{{ tecnologia }}</h2><span>{{ dominio }}</span>
+    <div class="portas" aria-hidden="true">{% for c in itens %}<i class="{{ 'acesa' if c.pronta }}"></i>{% endfor %}</div>
+    <span>{{ itens | selectattr('pronta') | list | length }} de {{ itens | length }} prontas</span>
+  </div>
+  <ul>
+    {% for c in itens %}
+    <li data-texto="{{ (c.titulo ~ ' ' ~ c.descricao ~ ' ' ~ tecnologia) | lower }}">
+      <a href="/capacidades/{{ c.chave }}"><strong>{{ c.titulo }}</strong><span>{{ c.descricao }}</span>{% if not c.pronta %}<em>Só definição</em>{% endif %}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+<p id="vazio" hidden>Nenhuma capacidade com esse texto. Tente uma palavra mais curta.</p>
+<script src="/static/busca.js"></script>
+{% endblock %}

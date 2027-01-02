@@ -25,7 +25,7 @@ cluster() {
 imagens() {
   docker build -q -f plataforma/simulador/Dockerfile -t cortex-simulador:local .
   docker build -q -f plataforma/execucao/Dockerfile -t cortex-execucao:local .
-  minikube -p cortex image load --overwrite=true cortex-simulador:local cortex-execucao:local
+  minikube -p cortex image load cortex-simulador:local cortex-execucao:local
 }
 
 awx() {

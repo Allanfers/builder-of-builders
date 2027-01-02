@@ -109,10 +109,7 @@ def fluxo(awx, c, simular, executar, org):
                             "description": "Veja na simulação o que vai mudar antes de aprovar."})
         return nos[ident]
 
-    passos = [no("simular", simular)]
-    if c["execucao"]["aprovacao"] != "nenhuma":
-        passos.append(no("aprovar"))
-    passos.append(no("executar", executar))
+    passos = [no("simular", simular), no("aprovar"), no("executar", executar)]   # o schema só aceita aprovação humana
     for a, b in zip(passos, passos[1:]):
         awx.ligar(f"workflow_job_template_nodes/{a}/success_nodes/", b)
     return f

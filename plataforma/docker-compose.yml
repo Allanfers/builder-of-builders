@@ -1,0 +1,53 @@
+# Portal e o banco dele. O AWX fica no Minikube, que cria a rede "cortex" usada aqui.
+# Use plataforma/plataforma.sh: ele gera as senhas em plataforma/.local/segredos.env.
+name: cortex-plataforma
+services:
+  portal:
+    build:
+      context: ..
+      dockerfile: plataforma/portal/Dockerfile
+    image: cortex-portal:local
+    container_name: cortex-portal
+    environment:
+      AWX_URL: http://cortex:30080
+      AWX_SENHA: ${AWX_PORTAL_SENHA:?}
+      MYSQL_SENHA: ${MYSQL_PORTAL_SENHA:?}
+    volumes:
+      - ../cortex/2-tecnologias:/dados/2-tecnologias:ro
+      - ../ansible-redes/roles:/dados/roles:ro
+    ports: ["127.0.0.1:8080:8000"]
+    networks: [default, cortex]
+    depends_on:
+      mysql: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4.13-oraclelinux9
+    container_name: cortex-mysql
+    command: [--performance-schema=OFF, --innodb-buffer-pool-size=64M]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_SENHA:?}
+      MYSQL_DATABASE: portal
+      MYSQL_USER: portal
+      MYSQL_PASSWORD: ${MYSQL_PORTAL_SENHA:?}
+    volumes: ["mysql:/var/lib/mysql"]
+    ports: ["127.0.0.1:3307:3306"]
+    networks: [default]
+    healthcheck:
+      # Por TCP: durante a criação do banco o MySQL só atende pelo socket.
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -u portal -p"$$MYSQL_PASSWORD" --silent']
+      interval: 5s
+      retries: 30
+    mem_limit: 768m
+    restart: unless-stopped
+
+networks:
+  cortex:
+    external: true
+volumes:
+  mysql:

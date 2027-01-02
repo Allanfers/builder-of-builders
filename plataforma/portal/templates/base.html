@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% block cabeca %}{% endblock %}
+<title>{% block titulo %}Capacidades{% endblock %} | Córtex</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/">Córtex</a>
+  <nav><a href="/">Capacidades</a><a href="/pedidos">Pedidos</a><a href="{{ TELA_AWX }}" target="_blank" rel="noopener">Abrir o AWX</a></nav>
+  <p class="ambiente">Piloto com dados fictícios. Nada aqui chega à Azure.</p>
+</header>
+<main>{% block corpo %}{% endblock %}</main>
+</body>
+</html>
