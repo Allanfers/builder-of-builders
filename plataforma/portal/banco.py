@@ -27,6 +27,16 @@ class Banco:
         linhas = self.rodar("select contrato, fluxo_awx, versao from tb_base__catalogo_publicacoes")
         return [{**x, "contrato": json.loads(x["contrato"])} for x in linhas]
 
+    def pendentes(self):
+        """Pedidos parados na aprovação, pela última situação conhecida."""
+        return self.rodar("select id, capacidade from tb_portal__pedidos where estado = 'aprovar' order by id desc")
+
+    def comprovadas(self):
+        return {x["capacidade"] for x in self.rodar("select distinct capacidade from tb_portal__pedidos where estado = 'concluido'")}
+
+    def abertos(self):
+        return self.rodar("select * from tb_portal__pedidos where estado in ('enviando', 'andando', 'aprovar') order by id desc limit 20")
+
     def criar(self, capacidade, solicitante, informado_por, entradas):
         return self.rodar("insert into tb_portal__pedidos (capacidade, solicitante, informado_por, entradas) values (%s, %s, %s, %s)",
                           capacidade, solicitante, informado_por, json.dumps(entradas, ensure_ascii=False))

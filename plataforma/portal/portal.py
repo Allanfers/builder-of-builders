@@ -32,7 +32,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost
 app.mount("/static", StaticFiles(directory=AQUI / "static"), name="static")
 telas = Jinja2Templates(directory=AQUI / "templates")
 telas.env.filters["legivel"] = ct.legivel
-telas.env.globals.update(TIPOS=ct.TIPOS, ESTADOS=ESTADOS, TELA_AWX=TELA_AWX)
+telas.env.globals.update(TIPOS=ct.TIPOS, ESTADOS=ESTADOS, TELA_AWX=TELA_AWX, pendentes=banco.pendentes)
 
 
 def contratos():
@@ -60,11 +60,16 @@ def atualizar(pedido):
 
 @app.get("/")
 def catalogo(request: Request):
+    for p in banco.abertos():
+        try:
+            atualizar(p)
+        except httpx.HTTPError:
+            break   # sem o AWX, vale a última situação conhecida
     grupos = {}
     for c in contratos().values():
         grupos.setdefault((c["dominio"], c["tecnologia"]), []).append(c)
     ordenados = sorted(grupos.items(), key=lambda g: (not any(c["pronta"] for c in g[1]), g[0]))
-    return telas.TemplateResponse(request, "catalogo.html", {"grupos": ordenados})
+    return telas.TemplateResponse(request, "catalogo.html", {"grupos": ordenados, "comprovadas": banco.comprovadas()})
 
 
 def formulario(request, c, valores, erros, codigo=200, aviso=""):

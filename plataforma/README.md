@@ -27,7 +27,7 @@ python3 plataforma/fim_a_fim.py       # testa tudo ligado, em uns 4 minutos
 
 | O quê | Onde |
 |---|---|
-| Portal | http://127.0.0.1:8080 |
+| Portal | http://127.0.0.1:8080, com a identidade descrita em [DESIGN.md](portal/DESIGN.md) |
 | AWX | http://127.0.0.1:8081, usuário `admin` |
 | MySQL | `127.0.0.1:3307`, banco `cortex_tst`, usuário `consulta`, que só lê |
 
@@ -58,6 +58,7 @@ O AWX e o portal usam o que está no GitHub, no ramo de `CORTEX_RAMO` (padrão `
 ## Limites
 
 - O AWX está parado na versão 24.6.1, de julho de 2024. Motivos e consequências no [ADR 0015](../cortex/docs/adr/0015-plataforma-local-awx-e-portal.md).
+- Pedidos da mesma capacidade andam um por vez, até na simulação. Enquanto um espera aprovação, o próximo fica na fila do AWX.
 - O portal não tem login.
 - As cópias do banco ficam em `plataforma/.local/backup`, neste computador. Se o disco se perder, elas se perdem junto.
 - O simulador guarda tudo na memória. Ao reiniciar, volta ao gateway de exemplo, e o que foi publicado antes aparece como drift.

@@ -48,6 +48,12 @@ def esperar(pedido, *estados):
     raise AssertionError(f"pedido {pedido} não chegou a {estados}")
 
 
+def livre(*caps):
+    """Há pedido de uma pessoa esperando? O AWX enfileira os da mesma capacidade, e o teste não pode decidir por ela."""
+    for cap in caps:
+        assert not admin.achar("workflow_approvals", status="pending", name=f"Aprovar {cap}"), f"não rodou: decida antes o pedido de {cap} que espera aprovação"
+
+
 def decidir(cap, acao):
     a = admin.achar("workflow_approvals", status="pending", name=f"Aprovar {cap}")
     try:
@@ -103,6 +109,7 @@ def todos_com_gmud():
 
 
 def publicar_e_remover():
+    livre("adicionar-url", "remover-url")
     host = f"teste-{secrets.token_hex(3)}.exemplo.com.br"
     p = pedir("adicionar-url", host=host, ip_backend="10.20.3.11", porta_backend="8080", certificado="cert-exemplo")
     assert host in esperar(p, "aprovar"), "a simulação não mostrou a mudança"
@@ -119,6 +126,7 @@ def publicar_e_remover():
 
 
 def recusar():
+    livre("ligar-ou-desligar-http2")
     p = pedir("ligar-ou-desligar-http2", acao="desligar")
     html = esperar(p, "aprovar")
     assert "GMUD-SIMULADA-" in html, "chegou à aprovação sem GMUD"

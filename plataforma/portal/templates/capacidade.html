@@ -13,7 +13,7 @@
 </div>
 {% endmacro %}
 {% block corpo %}
-<p class="volta"><a href="/">Todas as capacidades</a></p>
+<p class="volta"><a href="/">Voltar ao catálogo</a></p>
 <h1>{{ c.titulo }}</h1>
 <p class="apoio">{{ c.descricao }}</p>
 {% if aviso %}<p class="aviso" role="alert">{{ aviso }}</p>{% endif %}
@@ -32,10 +32,12 @@
   <div class="so-definicao"><h2>Ainda não dá para pedir</h2><p>Esta capacidade tem contrato, mas ainda não foi publicada no AWX.</p></div>
   {% endif %}
   <aside>
+    <h2>O que o contrato garante</h2>
     {% for titulo, itens in [('O que muda', c.execucao.altera), ('O que não muda', c.execucao.nao_altera), ('Conferido antes', c.pre_checagens), ('Conferido depois', c.conferencia_final)] %}
-    <h2>{{ titulo }}</h2><ul>{% for i in itens %}<li>{{ i }}</li>{% endfor %}</ul>
+    <details {{ 'open' if loop.index <= 2 }}><summary>{{ titulo }}</summary><ul>{% for i in itens %}<li>{{ i }}</li>{% endfor %}</ul></details>
     {% endfor %}
-    <h2>Se algo falhar</h2><p>{{ c.rollback.como }}</p>
+    <details><summary>Se algo falhar</summary><p>{{ c.rollback.como }}</p></details>
+    {% if c.versao %}<p class="nota">Versão publicada: {{ c.versao[:8] }}</p>{% endif %}
   </aside>
 </div>
 {% endblock %}

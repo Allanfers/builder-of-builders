@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block titulo %}Pedido {{ p.id }}{% endblock %}
-{% block cabeca %}{% if aberto %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block cabeca %}{% if aberto %}<noscript><meta http-equiv="refresh" content="5"></noscript>{% endif %}{% endblock %}
 {% set NOMES = {'esperando': 'Na fila', 'andando': 'Rodando', 'aprovar': 'Esperando aprovação', 'concluida': 'Concluída', 'falhou': 'Falhou', 'recusada': 'Não aprovada', 'nao_rodou': 'Não rodou'} %}
 {% block corpo %}
+<div class="pedido" {{ 'data-aberto' if aberto }}>
 <p class="volta"><a href="/pedidos">Todos os pedidos</a></p>
 <h1>{{ c.titulo if c else p.capacidade }}</h1>
 <p class="apoio">Pedido {{ p.id }}, de {{ p.solicitante }}. <span class="situacao {{ p.estado }}">{{ ESTADOS[p.estado] }}</span></p>
 {% if fora %}<p class="aviso" role="alert">O AWX não respondeu. Confira se ele está ligado; esta página tenta de novo sozinha.</p>{% endif %}
 {% if p.erro %}<p class="aviso">{{ p.erro }}</p>{% endif %}
 {% if andamento %}
-<ol class="cabo">{% for e in andamento.etapas %}<li class="{{ e.estado }}"><strong>{{ e.nome }}</strong><span>{{ NOMES[e.estado] }}</span></li>{% endfor %}</ol>
+<ol class="fibra">{% for e in andamento.etapas %}<li class="{{ e.estado }}"><strong>{{ e.nome }}</strong><span>{{ NOMES[e.estado] }}</span></li>{% endfor %}</ol>
 {% if gmud %}<p class="gmud">GMUD aberta: <strong>{{ gmud }}</strong></p>{% endif %}
 {% if p.estado == 'aprovar' %}<p class="chamada">O dry run terminou e a GMUD está aberta. Confira as mudanças abaixo e aprove ou recuse <a href="{{ TELA_AWX }}/#/workflow_approvals" target="_blank" rel="noopener">na lista de aprovações do AWX</a>.</p>{% endif %}
 {% endif %}
@@ -32,4 +33,6 @@
   </section>
   <aside><h2>O que foi pedido</h2><dl>{% for k, v in p.entradas.items() %}<dt>{{ k | legivel }}</dt><dd>{{ v | join(', ') if v is sequence and v is not string else ('sim' if v is true else 'não' if v is false else v) }}</dd>{% endfor %}</dl></aside>
 </div>
+</div>
+<script src="/static/pedido.js"></script>
 {% endblock %}

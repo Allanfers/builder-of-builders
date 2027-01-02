@@ -1,24 +1,37 @@
 {% extends "base.html" %}
 {% block corpo %}
 <h1>O que você precisa mudar na rede?</h1>
-<p class="apoio">Escolha uma capacidade, preencha o pedido e acompanhe até a aprovação. Porta acesa já executa; porta apagada só tem definição.</p>
-<label class="busca">Procurar <input type="search" id="busca" placeholder="certificado, url, subnet" autocomplete="off"></label>
-{% for (dominio, tecnologia), itens in grupos %}
-<section class="painel">
-  <div class="regua">
-    <h2>{{ tecnologia }}</h2><span>{{ dominio }}</span>
-    <div class="portas" aria-hidden="true">{% for c in itens %}<i class="{{ 'acesa' if c.pronta }}"></i>{% endfor %}</div>
-    <span>{{ itens | selectattr('pronta') | list | length }} de {{ itens | length }} prontas</span>
+<p class="apoio">Escolha uma capacidade e preencha o pedido. Todos seguem o mesmo caminho, e nada muda sem a aprovação de uma pessoa.</p>
+<ol class="fibra">
+  <li><strong>Dry run</strong><span>Mostra o que mudaria</span></li>
+  <li><strong>GMUD</strong><span>Abre antes de qualquer mudança</span></li>
+  <li><strong>Aprovação</strong><span>Uma pessoa decide no AWX</span></li>
+  <li><strong>Execução</strong><span>Aplica, confere e desfaz se falhar</span></li>
+</ol>
+{% set esperando = pendentes() %}
+{% if esperando %}<p class="espera"><strong>{{ esperando | length }} {{ 'pedido espera' if esperando | length == 1 else 'pedidos esperam' }} aprovação</strong>
+  {% for p in esperando[:3] %}<a href="/pedidos/{{ p.id }}">{{ (p.capacidade.split('/') | last) | legivel }}, pedido {{ p.id }}</a>{% endfor %}</p>{% endif %}
+<div class="ferramentas">
+  <input type="search" id="busca" aria-label="Procurar capacidade" placeholder="Procurar: certificado, url, subnet" autocomplete="off">
+  <div class="filtros" role="group" aria-label="Tecnologia">
+    <button type="button" data-filtro="" aria-pressed="true">Todas</button>
+    {% for (dominio, tecnologia), itens in grupos %}<button type="button" data-filtro="{{ dominio }}/{{ tecnologia }}" aria-pressed="false">{{ tecnologia }}</button>{% endfor %}
   </div>
+</div>
+<p class="legenda">Maturidade: <strong>definida</strong> tem contrato, <strong>publicada</strong> já pode ser pedida, e <strong>comprovada</strong> já foi executada até o fim por aqui.</p>
+{% for (dominio, tecnologia), itens in grupos %}
+<section class="tecnologia" data-tecnologia="{{ dominio }}/{{ tecnologia }}">
+  <header><h2>{{ tecnologia }}</h2><span>{{ dominio }}, {{ itens | selectattr('pronta') | list | length }} de {{ itens | length }} publicadas</span></header>
   <ul>
-    {% for c in itens %}
+    {% for c in itens %}{% set nivel = 1 + c.pronta + (c.pronta and c.chave in comprovadas) %}
     <li data-texto="{{ (c.titulo ~ ' ' ~ c.descricao ~ ' ' ~ tecnologia) | lower }}">
-      <a href="/capacidades/{{ c.chave }}"><strong>{{ c.titulo }}</strong><span>{{ c.descricao }}</span>{% if not c.pronta %}<em>Só definição</em>{% endif %}</a>
+      <a href="/capacidades/{{ c.chave }}"><strong>{{ c.titulo }}</strong><span>{{ c.descricao }}</span>
+        <em class="maturidade">{% for n in (1, 2, 3) %}<i class="{{ 'sim' if n <= nivel }}"></i>{% endfor %}<span>{{ ('Definida', 'Publicada', 'Comprovada')[nivel - 1] }}</span></em></a>
     </li>
     {% endfor %}
   </ul>
 </section>
 {% endfor %}
-<p id="vazio" hidden>Nenhuma capacidade com esse texto. Tente uma palavra mais curta.</p>
+<p id="vazio" hidden>Nenhuma capacidade com esse texto. Tente uma palavra mais curta ou outra tecnologia.</p>
 <script src="/static/busca.js"></script>
 {% endblock %}

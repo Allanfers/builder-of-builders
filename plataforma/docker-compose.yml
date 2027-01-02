@@ -25,6 +25,12 @@ services:
       MYSQL_SENHA: ${MYSQL_PORTAL_SENHA:?}
     volumes:
       - ../cortex/2-tecnologias:/dados/2-tecnologias:ro
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/saude', timeout=3)"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 1s
+      retries: 3
     ports: ["127.0.0.1:8080:8000"]
     networks: [default, cortex]
     mem_limit: 256m
