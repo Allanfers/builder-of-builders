@@ -79,7 +79,7 @@ def test_cada_pre_checagem_do_contrato_e_avaliada(mesa, cap):
 def test_so_muda_sub_recurso_declarado_no_contrato(mesa, cap):
     plano = mesa.planejar(cap, preparada(mesa, cap))
     declarados = {agw.COLECOES[s] for s in contrato(cap).get("sub_recursos", [])}
-    if cap in ("ajustar-politica-tls", "ajustar-escala"):
+    if cap in ("ajustar-politica-tls", "ajustar-escala", "ligar-ou-desligar-http2"):
         declarados = {"properties"}
     elif cap == "atualizar-tags":
         declarados = {"tags"}

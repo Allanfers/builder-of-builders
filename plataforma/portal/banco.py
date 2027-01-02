@@ -23,6 +23,10 @@ class Banco:
         tabela = f"tb_{contrato['dominio']}__{contrato['tecnologia']}".replace("-", "_")
         return [x["nome"] for x in self.rodar(f"select nome from {tabela} where removido_em is null order by nome")]
 
+    def publicadas(self):
+        linhas = self.rodar("select contrato, fluxo_awx, versao from tb_base__catalogo_publicacoes")
+        return [{**x, "contrato": json.loads(x["contrato"])} for x in linhas]
+
     def criar(self, capacidade, solicitante, informado_por, entradas):
         return self.rodar("insert into tb_portal__pedidos (capacidade, solicitante, informado_por, entradas) values (%s, %s, %s, %s)",
                           capacidade, solicitante, informado_por, json.dumps(entradas, ensure_ascii=False))

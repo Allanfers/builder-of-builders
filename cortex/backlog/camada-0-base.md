@@ -168,11 +168,11 @@ Lista comum de tipos: versão com ativação, efeito imediato, sincronização. 
 
 Verificar: Validador recusa tecnologia sem tipo declarado
 
-### B0-22 Quando não há collection Ansible oficial
+### B0-22 Como o Ansible fala com cada plataforma
 
 Em rascunho · Prioridade média · Padrão Ansible · Fase: Depois · Origem: Simulação
 
-Definir a ordem de escolha: collection oficial, API chamada por role, Terraform ou collection de terceiros.
+Só módulos do próprio Ansible e filter plugins do time. Sem collection e sem pacote da internet. Ver o ADR 0017.
 
 Verificar: Escolha registrada na definição da tecnologia, com motivo
 

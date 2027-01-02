@@ -4,14 +4,14 @@ Este repositório é o ponto de entrada de uma fábrica de automações de rede 
 
 Objetivo: com um pedido curto, a IA cria uma tecnologia ou uma capacidade nova dentro dos padrões, de forma rastreável e com aprovação humana.
 
-Fase atual: validação da tese. Existem os arquivos de definição em rascunho, o backlog, as skills `criar-tecnologia` e `criar-capacidade` e o validador. A skill `criar-role` é um rascunho. Agents e MCPs ainda não existem.
+Fase atual: validação da tese. Existem os arquivos de definição em rascunho, o backlog, as skills `criar-automacao`, `criar-tecnologia`, `criar-capacidade` e `publicar-capacidade` e o validador. A skill `criar-role` é um rascunho. Agents e MCPs ainda não existem.
 
 **Nesta branch há dados fictícios.** Toda linha com `INFERIDO INF-...` foi preenchida por suposição em um piloto. Não a use como verdade nem como exemplo de padrão da empresa. A lista está em `piloto/inferencias.yaml`, na raiz do repositório Git.
 
 ## Antes de começar
 
 1. Leia `docs/decisoes.md`: o que está decidido, o que é sugestão e o que está em aberto. O motivo de cada decisão está em `docs/adr/`; consulte o ADR nos casos cinzentos.
-2. Para criar tecnologia ou capacidade, use as skills `criar-tecnologia` e `criar-capacidade`, em `.claude/skills/` na raiz do repositório Git. Para criar domínio, siga `docs/guia-de-operacao.md`.
+2. Pedido de automação sem etapa definida, ou dúvida sobre o que já existe: use a skill `criar-automacao`. Ela localiza com `ferramentas/situacao.py` e chama as outras. Para criar só tecnologia ou capacidade, use as skills `criar-tecnologia` e `criar-capacidade`, em `.claude/skills/` na raiz do repositório Git. Para criar domínio, siga `docs/guia-de-operacao.md`.
 3. Veja o item correspondente em `backlog/`.
 4. Para mexer em uma camada, leia `0-base/estrutura.yaml` e o schema dela em `0-base/schemas/`.
 
@@ -39,6 +39,9 @@ Exemplo de referência: Azure, Application Gateway, `adicionar-url`.
 
 ## Como trabalhar
 
+- Toda automação nova segue `0-base/fluxos.yaml`: dry run, GMUD, aprovação de uma pessoa e execução. Não crie capacidade sem `execucao.fluxo`.
+- Código Ansible usa só o que já vem no Ansible e filter plugins do time. Nenhuma collection ou pacote da internet (A11).
+- Por enquanto nada toca ambiente real. O dry run só é desligado no simulador local (A19).
 - Nunca invente. Sem resposta ou sem fonte oficial, use `a_definir` e aponte a lacuna.
 - Cite a fonte de cada campo modelado, a partir da lista `fontes` do domínio.
 - Antes de entregar, rode `python cortex/ferramentas/validar.py`, da raiz do repositório Git. Se criou tecnologia, inclua-a em `ferramentas/fontes.yaml` e rode também `conferir_fontes.py`.

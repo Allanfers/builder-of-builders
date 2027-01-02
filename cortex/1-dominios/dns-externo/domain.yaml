@@ -29,7 +29,7 @@ fontes:
     versao: "9.20.32"   # INFERIDO INF-DNS-14
   - nome: community-general
     endereco: https://github.com/ansible-collections/community.general
-    usar_para: Saber o que a automação consegue alterar em registros do BIND, pelo módulo nsupdate
+    usar_para: Só leitura, para conhecer os campos de um registro. A automação usa o comando nsupdate
     versao: "14.1.0"   # INFERIDO INF-DNS-13
 
 depende_de: []

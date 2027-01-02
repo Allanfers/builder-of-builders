@@ -64,11 +64,11 @@ Como o ID do recurso Azure e seus dados preenchem os campos obrigatórios. Depen
 
 Verificar: Todo registro da Azure preenche os campos obrigatórios da base
 
-### D1-AZ-09 Azure: versão da collection
+### D1-AZ-09 Azure: versão da API
 
 Em rascunho · Prioridade média · Ferramental · Fase: Depois · Origem: Conversa
 
-Versão fixada da azure.azcollection e regra para atualizar.
+Versão da API REST usada em cada tecnologia e regra para atualizar.
 
 Verificar: Versão fixada no arquivo de dependências e conferida no pull request
 
@@ -84,7 +84,7 @@ Verificar: Cada regra tem um único responsável registrado
 
 Em rascunho · Prioridade alta · Fontes oficiais · Fase: Núcleo Azure · Origem: Conversa
 
-1) Microsoft Learn, pelo servidor MCP oficial. 2) Especificações da API REST da Azure, no GitHub, para a modelagem. 3) Documentação da azure.azcollection, para saber o que a automação consegue alterar. Aplica o B0-38.
+1) Microsoft Learn, pelo servidor MCP oficial. 2) Especificações da API REST da Azure, no GitHub, para a modelagem. Aplica o B0-38.
 
 Verificar: Copilot consulta as três fontes a partir da rede da empresa
 

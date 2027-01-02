@@ -9,6 +9,9 @@ import json
 import pathlib
 import sys
 import tempfile
+import threading
+import urllib.error
+import urllib.request
 
 import pymysql
 
@@ -17,6 +20,7 @@ ANSIBLE = AQUI.parent / "ansible-redes"
 sys.path[:0] = [str(AQUI), str(ANSIBLE / "tests/e2e"), str(ANSIBLE / "tests")]
 
 import cortex_banco as banco  # noqa: E402
+import registro as servico  # noqa: E402
 import rodar  # noqa: E402
 from casos import G, NOVO, URL  # noqa: E402
 from simulador import arm  # noqa: E402
@@ -149,6 +153,41 @@ def main():
                    "and id_recurso like '%%app-exemplo%%' and id_raiz = %s", rid.lower())
         assert acoes == "criado,removido", acoes
         passo("remover-url pelo Ansible: o endereço foi marcado como removido, e o histórico guarda a entrada e a saída")
+
+        # O mesmo caminho da plataforma: o role fala com o serviço, e o serviço grava no banco.
+        chave = "chave-so-deste-teste"
+        http = servico.servidor("cortex_ci", chave, ("127.0.0.1", 0))
+        threading.Thread(target=http.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{http.server_port}"
+        pelo_servico = {"registro_em": "servico", "registro_url": url, "registro_chave": chave}
+        http2 = {"gateway": G, "acao": "desligar"}
+        rc, _, saida = b.rodar("ligar-ou-desligar-http2", http2, **{**pelo_servico, "registro_chave": "errada"})
+        assert rc and "Chave inválida" in saida and b.nuvem.recursos[rid.lower()]["properties"]["enableHttp2"], saida
+        with con.cursor() as c:
+            c.execute(abrir, ("aberta-4", ESCOPO, rid.lower()))
+        con.commit()
+        rc, _, saida = b.rodar("ligar-ou-desligar-http2", http2, **pelo_servico)
+        assert rc and "Já existe uma execução em andamento" in saida and b.nuvem.recursos[rid.lower()]["properties"]["enableHttp2"], saida
+        assert banco.destravar(con, "aberta-4", "teste") and levar() == 1
+        rc, _, saida = b.rodar("ligar-ou-desligar-http2", http2, **pelo_servico)
+        assert rc == 0 and levar() == 1 and coletar() == [], saida
+        assert um(f"select http2 from {T} where id_recurso = %s", rid.lower()) == 0
+        for corpo, codigo in ((b"{}", 422), (b"[]", 422), (b"x", 422)):
+            try:
+                urllib.request.urlopen(urllib.request.Request(url + "/execucoes", corpo, {"Authorization": "Bearer " + chave}), timeout=10)
+                raise AssertionError("o serviço aceitou pedido malformado")
+            except urllib.error.HTTPError as exc:
+                assert exc.code == codigo
+        http.shutdown()
+        passo("Registro pelo serviço: sem chave ou com o gateway travado nada muda; aceito, o HTTP/2 desligado chega ao banco sem drift")
+
+        novas, faltam = banco.atualizar(con, "cortex_ci")
+        assert (novas, faltam) == ([], []), (novas, faltam)
+        with con.cursor() as c:
+            c.execute("drop table tb_base__catalogo_publicacoes")
+        novas, faltam = banco.atualizar(con, "cortex_ci")
+        assert (novas, faltam) == (["tb_base__catalogo_publicacoes"], [])
+        passo("Atualização do banco: cria só a tabela que falta e não toca nas outras")
 
         for sql in (f"update {T}__base_historico set acao = 'criado' limit 1", f"delete from {T}__base_historico limit 1",
                     f"delete from {T}__base_execucoes limit 1", f"update {T}__base_execucoes set solicitante = 'outro' limit 1"):

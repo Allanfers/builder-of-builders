@@ -12,11 +12,9 @@ from casos import CASOS  # noqa: E402
 
 
 @pytest.fixture(scope="module")
-def todos(tmp_path_factory):
-    dados = tmp_path_factory.mktemp("dados")
-    (dados / "2-tecnologias").symlink_to(RAIZ / "cortex/2-tecnologias")
-    (dados / "roles").symlink_to(RAIZ / "ansible-redes/roles")
-    return ct.carregar(dados)
+def todos():
+    definidos = ct.carregar(RAIZ / "cortex")
+    return ct.juntar(definidos, [{"contrato": c, "fluxo_awx": 1, "versao": "a" * 40} for c in definidos if c["nome"] in CASOS])
 
 
 def texto(v):
@@ -31,6 +29,14 @@ def formulario(entradas):
 
 def test_catalogo(todos):
     assert {c["nome"] for c in todos.values() if c["pronta"]} == set(CASOS)
+
+
+def test_vale_o_contrato_publicado(todos):
+    """Uma mudança nesta máquina não chega ao formulário antes da publicação."""
+    velho = {**todos["azure/app-gateway/remover-url"], "descricao": "versão publicada"}
+    junto = ct.juntar(ct.carregar(RAIZ / "cortex"), [{"contrato": velho, "fluxo_awx": 7, "versao": "b" * 40}])
+    assert junto["azure/app-gateway/remover-url"]["descricao"] == "versão publicada" and junto["azure/app-gateway/remover-url"]["fluxo_awx"] == 7
+    assert not junto["azure/app-gateway/adicionar-url"]["pronta"]
 
 
 @pytest.mark.parametrize("cap", CASOS)

@@ -34,6 +34,8 @@ Ler o estado atual, desligar o probe da configuração HTTP e remover só o prob
 
 ## Exemplo
 
+Em dry run, que é o padrão: mostra em JSON o que mudaria e não altera nada.
+
 ```bash
 ansible-playbook playbooks/azure_app_gateway.yml -e capacidade=criar-probe -e @entradas.yml
 ```

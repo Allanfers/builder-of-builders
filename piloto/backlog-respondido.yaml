@@ -19,7 +19,7 @@ itens:
 - id: B0-03
   titulo: Policy as code
   situacao: definido
-  resposta_simulada: Schemas e regras R01 a R24 no pull request. Formato de nome é cobrado na entrada do role; tags, só na criação e na atualização
+  resposta_simulada: Schemas e regras R01 a R25 no pull request. Formato de nome é cobrado na entrada do role; tags, só na criação e na atualização
   onde: cortex/ferramentas/validar.py
   resposta_real: null
 - id: B0-04
@@ -131,7 +131,7 @@ itens:
   onde: ciclo_de_mudanca no technology.yaml
   resposta_real: null
 - id: B0-22
-  titulo: Quando não há collection Ansible oficial
+  titulo: Como o Ansible fala com cada plataforma
   situacao: definido
   resposta_simulada: Mantida a ordem da regra A11. A escolha e o motivo ficam no technology.yaml
   onde: integracao no technology.yaml
@@ -311,7 +311,7 @@ itens:
   onde: banco/cortex_banco.py
   resposta_real: null
 - id: D1-AZ-09
-  titulo: 'Azure: versão da collection'
+  titulo: 'Azure: versão da API'
   situacao: definido
   resposta_simulada: 4.4.0 fixada. Atualizar por pull request, com os testes
   onde: ansible-redes/requirements.yml

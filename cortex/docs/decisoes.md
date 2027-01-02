@@ -33,6 +33,7 @@ Domínios previstos: Azure, AWS, CDN, DNS externo, DNS interno, load balancer, r
 - Definições 0.9: campos novos, regras R21 a R23 e override no BIND ([ADR 0014](adr/0014-definicoes-0-9-achados-do-piloto.md), proposta).
 - Plataforma local do piloto: AWX no Minikube, portal de capacidades e MySQL ([ADR 0015](adr/0015-plataforma-local-awx-e-portal.md), proposta).
 - Banco de estado em MySQL, com tabelas por tecnologia, trava por recurso e regra R24 ([ADR 0016](adr/0016-banco-de-estado-em-mysql.md), proposta).
+- Só Ansible e filter plugins, sem collections; dry run por padrão; um job template e um workflow por capacidade, com GMUD antes de executar ([ADR 0017](adr/0017-so-ansible-dry-run-e-gmud.md), proposta).
 - Contrato aprovado antes do código do role (MO-03).
 - Checagem nos dois repositórios: o Ansible confere se as variáveis do role batem com o contrato (MO-04).
 - Capacidade só fica habilitada com o role testado (MO-05).

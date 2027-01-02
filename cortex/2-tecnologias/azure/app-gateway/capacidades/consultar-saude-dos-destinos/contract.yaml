@@ -36,6 +36,7 @@ execucao:
     - Microsoft.Network/applicationGateways/read
     - Microsoft.Network/applicationGateways/backendhealth/action
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - A resposta traz todos os servidores dos grupos consultados.

@@ -35,6 +35,8 @@ Remover só o gateway que esta execução criou, depois de confirmar que ningué
 
 ## Exemplo
 
+Em dry run, que é o padrão: mostra em JSON o que mudaria e não altera nada.
+
 ```bash
 ansible-playbook playbooks/azure_app_gateway.yml -e capacidade=criar-gateway -e @entradas.yml
 ```

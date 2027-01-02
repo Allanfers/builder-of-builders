@@ -7,9 +7,9 @@ dono: squad-conectividade-cloud   # INFERIDO INF-AGW-01
 descricao: Balanceador de aplicação da Azure, com roteamento por host e caminho.
 identificacao: "Resource ID da Azure, em minúsculas. Nos sub-recursos, o Resource ID do item"
 integracao:
-  opcao: collection_oficial
-  ferramenta: azure.azcollection.azure_rm_resource
-  motivo: O PUT substitui o gateway inteiro. O módulo dedicado azure_rm_appgateway só devolve os campos que conhece; o genérico, da mesma collection, devolve tudo o que foi lido
+  opcao: api_por_role
+  ferramenta: API REST da Azure, com ansible.builtin.uri
+  motivo: O PUT substitui o gateway inteiro, então é preciso devolver todos os campos lidos. Pela regra A11, sem collection
 ciclo_de_mudanca: efeito_imediato
 
 modelo:
@@ -598,6 +598,11 @@ capacidades:
     intencao: "Parar ou retomar um gateway"
     tipo: operacao
     fonte: { nome: api-rest, referencia: "Operações Start e Stop" }
+  - nome: ligar-ou-desligar-http2
+    status: em_construcao
+    intencao: "Aceitar ou não HTTP/2 dos clientes"
+    tipo: alteracao
+    fonte: { nome: api-rest, referencia: "properties.enableHttp2, na operação Create Or Update" }
 
 fora_da_lista:
   - { item: "Operações Get, List e List All", motivo: "São do discovery" }
@@ -606,7 +611,6 @@ fora_da_lista:
   - { item: "Operações de consulta às políticas TLS", motivo: "Apoio à pré-checagem de ajustar-politica-tls" }
   - { item: "Zonas, IP fixo e tamanho", motivo: "Escolhas de criar-gateway" }
   - { item: "WebSocket", motivo: "Sempre ativo, sem configuração" }
-  - { item: "HTTP/2", motivo: "Escolha de criar-gateway; vira capacidade se houver pedido" }
   - { item: "Ingress Controller do AKS", motivo: "Envolve o cluster, que é de outro time" }   # INFERIDO INF-AGW-02
   - { item: "Conexões de private endpoint (Get, List, Update e Delete) e List Private Link Resources", motivo: "Nenhum gateway é publicado por Private Link; ver conexao_de_private_endpoint em sub_recursos_pendentes" }
   - { item: "Políticas de WAF e manifestos de regras de WAF", motivo: "Recurso próprio (waf-policy), de outro time; aqui só é associado" }

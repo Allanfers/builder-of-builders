@@ -40,6 +40,7 @@ execucao:
     - Microsoft.Network/applicationGateways/read
     - Microsoft.Network/applicationGateways/write
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - O gateway terminou a atualização sem erro.

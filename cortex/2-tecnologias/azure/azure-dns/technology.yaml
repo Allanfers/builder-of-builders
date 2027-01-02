@@ -7,9 +7,9 @@ dono: squad-conectividade-cloud   # INFERIDO INF-ADNS-01
 descricao: Zonas de DNS público hospedadas na Azure. Zona privada é outra tecnologia (dns-zona-privada).
 identificacao: "Resource ID da Azure, em minúsculas. No conjunto de registros, inclui o tipo e o nome"
 integracao:
-  opcao: collection_oficial
-  ferramenta: azure.azcollection, módulos azure_rm_dnszone e azure_rm_dnsrecordset
-  motivo: Há módulo dedicado para a zona e para os registros
+  opcao: api_por_role
+  ferramenta: API REST da Azure, com ansible.builtin.uri
+  motivo: A API tem operação própria para a zona e para os registros. Pela regra A11, sem collection
 ciclo_de_mudanca: efeito_imediato
 
 modelo:

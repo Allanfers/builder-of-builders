@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
@@ -23,7 +23,7 @@ TELA_AWX = os.environ.get("AWX_TELA", "http://127.0.0.1:8081")
 
 banco = Banco(os.environ.get("MYSQL_SENHA", ""))
 awx = Awx(os.environ.get("AWX_URL", "http://cortex:30080"), os.environ.get("AWX_SENHA", ""))
-CONTRATOS = ct.carregar(pathlib.Path(os.environ.get("DADOS", "/dados")))
+DEFINIDOS = ct.carregar(os.environ.get("DADOS", "/dados"))
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -35,10 +35,16 @@ telas.env.filters["legivel"] = ct.legivel
 telas.env.globals.update(TIPOS=ct.TIPOS, ESTADOS=ESTADOS, TELA_AWX=TELA_AWX)
 
 
+def contratos():
+    """Lê as publicações a cada página: o que acabou de ser publicado aparece sem reiniciar o portal."""
+    return ct.juntar(DEFINIDOS, banco.publicadas())
+
+
 def contrato(chave):
-    if chave not in CONTRATOS:
+    achado = contratos().get(chave)
+    if not achado:
         raise HTTPException(404, "Capacidade não encontrada")
-    return CONTRATOS[chave]
+    return achado
 
 
 def atualizar(pedido):
@@ -55,7 +61,7 @@ def atualizar(pedido):
 @app.get("/")
 def catalogo(request: Request):
     grupos = {}
-    for c in CONTRATOS.values():
+    for c in contratos().values():
         grupos.setdefault((c["dominio"], c["tecnologia"]), []).append(c)
     ordenados = sorted(grupos.items(), key=lambda g: (not any(c["pronta"] for c in g[1]), g[0]))
     return telas.TemplateResponse(request, "catalogo.html", {"grupos": ordenados})
@@ -83,7 +89,7 @@ async def pedir(request: Request, chave: str):
 
 def enviar(request, c, dados):
     if not c["pronta"]:
-        raise HTTPException(409, "Esta capacidade ainda não tem role")
+        raise HTTPException(409, "Esta capacidade ainda não foi publicada")
     try:
         entradas, variaveis = ct.variaveis(c, dados)
     except ct.Invalido as exc:
@@ -107,7 +113,7 @@ def pedidos(request: Request):
                 atualizar(p)
             except httpx.HTTPError:
                 fora = True
-    return telas.TemplateResponse(request, "pedidos.html", {"pedidos": lista, "contratos": CONTRATOS, "fora": fora})
+    return telas.TemplateResponse(request, "pedidos.html", {"pedidos": lista, "contratos": contratos(), "fora": fora})
 
 
 @app.get("/pedidos/{ident}")
@@ -115,18 +121,34 @@ def pedido(request: Request, ident: int):
     p = banco.um(ident)
     if not p:
         raise HTTPException(404, "Pedido não encontrado")
-    andamento, resultado, fora = None, None, False
+    andamento, resultado, dry_run, gmud, fora = None, None, None, "", False
     try:
         andamento = atualizar(p)
-        rodaram = [e for e in (andamento or {"etapas": []})["etapas"]
-                   if e["ident"] != "aprovar" and e["trabalho"] and e["estado"] in ("concluida", "falhou")]
-        if rodaram:
-            resultado = awx.resultado(rodaram[-1]["trabalho"])
+        rodaram = {e["ident"]: e["trabalho"] for e in (andamento or {"etapas": []})["etapas"]
+                   if e["ident"] != "aprovar" and e["trabalho"] and e["estado"] in ("concluida", "falhou")}
+        if "gmud" in rodaram:
+            gmud = awx.gmud(rodaram["gmud"])
+        if "simular" in rodaram:
+            resultado = awx.resultado(rodaram["simular"])
+            dry_run = resultado["json"]
+        if "executar" in rodaram:
+            resultado = awx.resultado(rodaram["executar"])
     except httpx.HTTPError:
         fora = True
     return telas.TemplateResponse(request, "pedido.html", {
-        "p": p, "c": CONTRATOS.get(p["capacidade"]), "andamento": andamento, "resultado": resultado, "fora": fora,
+        "p": p, "c": contratos().get(p["capacidade"]), "andamento": andamento, "resultado": resultado, "dry_run": dry_run, "gmud": gmud, "fora": fora,
         "aberto": p["estado"] not in FINAIS})
+
+
+@app.get("/pedidos/{ident}/dry-run.json")
+def dry_run_json(ident: int):
+    """O que o Ansible devolveu na simulação, sem nenhum tratamento."""
+    p = banco.um(ident)
+    andamento = p and p["fluxo_awx"] and awx.acompanhar(p["fluxo_awx"])
+    trabalho = next((e["trabalho"] for e in (andamento or {"etapas": []})["etapas"] if e["ident"] == "simular" and e["estado"] == "concluida"), None)
+    if not trabalho:
+        raise HTTPException(404, "Este pedido não tem dry run concluído")
+    return JSONResponse(awx.resultado(trabalho)["json"])
 
 
 @app.get("/saude")

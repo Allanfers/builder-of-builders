@@ -7,9 +7,9 @@ dono: squad-conectividade-cloud   # INFERIDO INF-VNET-01
 descricao: Rede virtual da Azure, com subnets e peerings.
 identificacao: "Resource ID da Azure, em minúsculas"
 integracao:
-  opcao: collection_oficial
-  ferramenta: azure.azcollection, módulos azure_rm_virtualnetwork, azure_rm_subnet e azure_rm_virtualnetworkpeering
-  motivo: Há módulo dedicado para a VNet e para cada sub-recurso, que são gravados separados
+  opcao: api_por_role
+  ferramenta: API REST da Azure, com ansible.builtin.uri
+  motivo: A API grava a VNet e cada sub-recurso separados. Pela regra A11, sem collection
 ciclo_de_mudanca: efeito_imediato
 
 modelo:

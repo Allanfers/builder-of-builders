@@ -126,6 +126,15 @@ class Cortex:
                 self.comuns({}, alvo, dados)
         conexoes = self.raiz / "0-base/conexoes.yaml"
         com_repositorio = {d for r in ler_yaml(conexoes)["repositorios"] for d in r["dominios"]} if conexoes.exists() else set()
+        fluxos = {f["nome"]: f for f in ler_yaml(self.raiz / "0-base/fluxos.yaml")["fluxos"]}
+        certo = [("capacidade", True), ("comum", "common_gmud"), ("aprovacao", None), ("capacidade", False)]
+        for nome, f in fluxos.items():
+            # Podem entrar outras etapas comuns no meio, mas nunca outra execução nem outra ordem.
+            etapas = [(e["tipo"], e.get("dry_run", e.get("playbook"))) for e in f["etapas"]]
+            etapas = [e for e in etapas if e[0] != "comum" or e[1] == "common_gmud"]
+            self.exige(etapas == certo, "R25", self.raiz / "0-base/fluxos.yaml", f"{nome} não segue simular, GMUD, aprovar e executar")
+        for p, c in self.contratos.values():
+            self.exige(c["execucao"].get("fluxo") in fluxos, "R25", p, f"fluxo {c['execucao'].get('fluxo')} não existe")
         for dom in sorted({k[0] for k in self.contratos}):
             self.exige(dom in com_repositorio, "R23", conexoes, f"{dom} tem contrato e não tem repositório declarado")
 

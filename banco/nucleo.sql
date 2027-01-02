@@ -29,6 +29,20 @@ create table tb_base__catalogo_capacidades (
   foreign key (dominio, tecnologia) references tb_base__catalogo_tecnologias (dominio, nome)
 );
 
+-- O que está no AWX e no portal. O contrato é o da versão publicada, e é dele que o portal monta o formulário.
+create table tb_base__catalogo_publicacoes (
+  dominio varchar(64) not null,
+  tecnologia varchar(64) not null,
+  capacidade varchar(64) not null,
+  versao char(40) not null comment 'Commit do Git',
+  contrato json not null,
+  modelo_awx int unsigned not null,
+  fluxo_awx int unsigned not null,
+  publicado_em datetime(6) not null comment 'Em UTC',
+  primary key (dominio, tecnologia, capacidade),
+  foreign key (dominio, tecnologia, capacidade) references tb_base__catalogo_capacidades (dominio, tecnologia, nome)
+);
+
 -- Pedidos feitos no portal. A execução de cada um fica na tabela base_execucoes da tecnologia.
 create table tb_portal__pedidos (
   id int unsigned auto_increment primary key,

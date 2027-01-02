@@ -84,6 +84,7 @@ execucao:
     - Microsoft.Network/publicIPAddresses/join/action
     - Microsoft.Network/applicationGateways/delete
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - O gateway terminou a criação sem erro.

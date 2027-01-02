@@ -22,7 +22,7 @@ Leia `preencher.md`, nesta mesma pasta.
 | Todos os campos obrigatórios preenchidos | **Entrega:** escreve no repositório Ansible e abre pull request |
 | Algum obrigatório ainda com `<<PREENCHER_` | **Ensaio:** avise quais faltam e escreva em `../ensaio-ansible/`, ao lado do repositório Git do córtex. Sem commit nem pull request |
 
-Nunca adivinhe o valor de um campo vazio. Em ensaio, use os caminhos `roles/`, `playbooks/` e `plugins/filter/` e a versão atual da documentação da collection, e diga qual foi.
+Nunca adivinhe o valor de um campo vazio. Em ensaio, use os caminhos `roles/`, `playbooks/` e `plugins/filter/`.
 
 ## 2. Ler antes de escrever
 
@@ -40,11 +40,11 @@ Confira o contrato:
 
 ## 3. Escolher como integrar
 
-Siga a ordem da regra A11, a começar pela collection oficial. No módulo escolhido, confirme:
+Siga a regra A11: só módulos de `ansible.builtin` e filter plugins do time. **Nenhuma collection, role ou pacote da internet**, nem para teste rápido. Para API, use `ansible.builtin.uri`. Confirme na operação escolhida:
 
 - Ele cobre tudo o que está em `execucao.altera`?
 - Ele acrescenta itens ou **substitui a lista inteira**? Se substitui, leia o estado atual, junte a mudança em um filter plugin e grave o conjunto completo. Um erro aqui apaga configuração de outros.
-- Ele suporta `check_mode`?
+- Como a API responde a uma operação demorada, e como saber que terminou?
 
 Se nada servir, pare e apresente as opções da A11 com prós e contras.
 
@@ -80,6 +80,10 @@ Se a tecnologia já tem um role `<dominio>_<tecnologia>_comum`, o role da capaci
 
 Regras de construção:
 
+- **Dry run por padrão (A19):** o role comum tem `<role>_dry_run: true`. Em dry run ele lê, calcula e mostra um JSON com `dry_run`, `capacidade`, `recurso`, `entradas`, `mudancas`, `motivo` e `avisos`, na tarefa "Mostrar a mudança", que o portal lê. Desligado, só o simulador local é aceito.
+- **GMUD (A20):** quem abre é o workflow, com o role `common_gmud`. Não abra GMUD no role da capacidade. Ele só recebe o número em `common_gmud_registro.gmud` e recusa mudar sem ele.
+- **Registro:** pelo serviço da plataforma, como em `azure_app_gateway_comum/tasks/registrar_servico.yml`.
+
 - **`block` e `rescue`** em volta de Aplicar e Conferir. O `rescue` desfaz, confere e termina com `ansible.builtin.fail`: uma execução desfeita nunca aparece como sucesso.
 - **Pedido já atendido:** se o estado atual já é exatamente o pedido, termine com sucesso e sem mudança. Se existe algo com o mesmo nome e conteúdo diferente, falhe.
 - **Se a coleta falhar, não aplique nada.**
@@ -107,7 +111,7 @@ Escreva também os cenários de `testes` do contrato (caminho feliz, idempotênc
 - [ ] Cada entrada do contrato tem uma variável, e não há variável obrigatória que o contrato não preveja, salvo as lacunas listadas.
 - [ ] Cada item de `pre_checagens`, `altera`, `conferencia_final` e `rollback` tem uma tarefa.
 - [ ] Nada em `proibido` ou `nao_altera` é tocado.
-- [ ] Regras A01 a A18, uma a uma.
+- [ ] Regras A01 a A20, uma a uma.
 - [ ] Nenhum segredo, IP, tenant ou ID de assinatura no código. `no_log` onde há segredo.
 - [ ] Se Aplicar falhar na metade, o rollback desfaz só essa metade.
 
@@ -116,5 +120,7 @@ Escreva também os cenários de `testes` do contrato (caminho feliz, idempotênc
 **Entrega:** no repositório Ansible, crie a branch `role-<nome do role>` a partir da branch principal, faça o commit e abra o pull request. Nunca faça merge. Na descrição: link do contrato, tabela de item do contrato para tarefa, módulo e versão, o que foi testado com o resultado, o que não foi, e as lacunas.
 
 **Ensaio:** diga a pasta onde está o código, os campos que faltam em `preencher.md` e as mesmas informações acima.
+
+Depois do merge, publique com a skill `publicar-capacidade`.
 
 Não mude o status da capacidade para `habilitada`. Isso é de uma pessoa, depois do role testado no ambiente (MO-05, ainda sugestão).

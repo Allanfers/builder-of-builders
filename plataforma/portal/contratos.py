@@ -29,15 +29,19 @@ class Invalido(Exception):
 
 
 def carregar(raiz):
+    """Os contratos desta máquina. Servem só para mostrar o que já foi definido e ainda não foi publicado."""
+    return [yaml.safe_load(p.read_text()) for p in sorted((pathlib.Path(raiz) / "2-tecnologias").glob("*/*/capacidades/*/contract.yaml"))]
+
+
+def juntar(definidos, publicadas):
+    """O catálogo. O que está publicado vale com o contrato publicado, que é a mesma versão que o AWX executa."""
     contratos = {}
-    for p in sorted((raiz / "2-tecnologias").glob("*/*/capacidades/*/contract.yaml")):
-        c = yaml.safe_load(p.read_text())
-        c["chave"] = f"{c['dominio']}/{c['tecnologia']}/{c['nome']}"
-        c["titulo"] = legivel(c["nome"])
-        c["pronta"] = (pathlib.Path(raiz) / "roles" / c["execucao"]["role"]).is_dir()
-        c["dado_de_fora"] = any(e["fonte"] == "fora_da_fronteira" for e in c["entradas"])
-        contratos[c["chave"]] = c
-    return contratos
+    for c, p in [(c, None) for c in definidos] + [(p["contrato"], p) for p in publicadas]:
+        chave = f"{c['dominio']}/{c['tecnologia']}/{c['nome']}"
+        contratos[chave] = {**c, "chave": chave, "titulo": legivel(c["nome"]), "pronta": p is not None,
+                            "fluxo_awx": p and p["fluxo_awx"], "versao": p and p["versao"],
+                            "dado_de_fora": any(e["fonte"] == "fora_da_fronteira" for e in c["entradas"])}
+    return dict(sorted(contratos.items()))
 
 
 def converter(entrada, bruto):

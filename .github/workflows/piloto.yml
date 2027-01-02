@@ -42,7 +42,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: ansible-galaxy collection install -r requirements.yml -p .collections
       - run: python ferramentas/gerar_role.py --cortex ../cortex --conferir
       - run: ansible-lint
         if: matrix.parte == '1/4'
@@ -73,6 +72,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r ansible-redes/requirements.txt
-      - run: ansible-galaxy collection install -r requirements.yml -p .collections
-        working-directory: ansible-redes
       - run: python banco/fim_a_fim.py

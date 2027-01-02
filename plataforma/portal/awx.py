@@ -1,7 +1,7 @@
 """Fala com o AWX pelo usuário portal, que pede execuções e não aprova."""
 import httpx
 
-ETAPAS = {"simular": "Simulação", "aprovar": "Aprovação", "executar": "Execução"}
+ETAPAS = {"simular": "Dry run", "gmud": "GMUD", "aprovar": "Aprovação", "executar": "Execução"}
 SITUACAO = {"successful": "concluida", "failed": "falhou", "error": "falhou", "canceled": "falhou",
             "new": "andando", "pending": "andando", "waiting": "andando", "running": "andando"}
 
@@ -16,21 +16,21 @@ class Awx:
         return r.json()
 
     def pedir(self, contrato, variaveis):
-        nome = f"{contrato['dominio']} / {contrato['tecnologia']} / {contrato['nome']}"
-        achados = self._ler("workflow_job_templates/", name=nome)["results"]
-        if not achados:
-            raise LookupError("Esta capacidade ainda não está no AWX. Rode plataforma.sh configurar.")
-        r = self.http.post(f"workflow_job_templates/{achados[0]['id']}/launch/", json={"extra_vars": variaveis})
+        r = self.http.post(f"workflow_job_templates/{contrato['fluxo_awx']}/launch/", json={"extra_vars": variaveis})
+        if r.status_code == 404:
+            raise LookupError("Esta capacidade não está mais no AWX. Publique de novo com plataforma.sh publicar.")
         r.raise_for_status()
         return r.json()["workflow_job"]
 
     def acompanhar(self, fluxo):
-        """Situação do fluxo e das três etapas."""
+        """Situação do fluxo e de cada etapa."""
         geral = self._ler(f"workflow_jobs/{fluxo}/")
         nos = {n["identifier"]: n for n in self._ler(f"workflow_jobs/{fluxo}/workflow_nodes/")["results"]}
         etapas = []
         for ident, titulo in ETAPAS.items():
-            no = nos.get(ident, {})
+            if ident not in nos:
+                continue   # pedido feito antes de a etapa existir
+            no = nos[ident]
             trabalho = no.get("summary_fields", {}).get("job") or {}
             estado = SITUACAO.get(trabalho.get("status"), "esperando")
             if ident == "aprovar" and estado == "andando":
@@ -44,16 +44,21 @@ class Awx:
 
     def resultado(self, trabalho):
         """O que a execução disse que muda e, se falhou, por quê."""
-        saida = {"mudancas": [], "motivo": "", "avisos": [], "falhas": []}
+        saida = {"mudancas": [], "motivo": "", "avisos": [], "falhas": [], "json": None}
         eventos = self._ler(f"jobs/{trabalho}/job_events/", event__in="runner_on_ok,runner_on_failed,runner_item_on_failed", page_size=200)["results"]
         for e in eventos:
             res = (e.get("event_data") or {}).get("res") or {}
             if e["event"] == "runner_on_ok":
                 if e["task"] == "Mostrar a mudança" and isinstance(res.get("msg"), dict):
-                    saida.update({k: res["msg"].get(k) or saida[k] for k in ("mudancas", "motivo", "avisos")})
+                    saida.update({k: res["msg"].get(k) or saida[k] for k in ("mudancas", "motivo", "avisos")}, json=res["msg"])
             elif isinstance(res.get("msg"), str) and res["msg"] not in (*saida["falhas"], "One or more items failed"):
                 saida["falhas"].append(res["msg"])
         return saida
+
+
+    def gmud(self, trabalho):
+        """Número que o common-gmud entregou ao workflow."""
+        return ((self._ler(f"jobs/{trabalho}/").get("artifacts") or {}).get("common_gmud_registro") or {}).get("gmud", "")
 
 
 def resumo(status, etapas):

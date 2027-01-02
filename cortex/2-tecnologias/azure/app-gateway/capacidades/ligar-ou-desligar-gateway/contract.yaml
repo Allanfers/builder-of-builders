@@ -45,6 +45,7 @@ execucao:
     - Microsoft.Network/applicationGateways/start/action
     - Microsoft.Network/applicationGateways/stop/action
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - O estado operacional é o pedido.

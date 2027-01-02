@@ -86,6 +86,22 @@ def conferir_banco(host):
     assert {"criado", "removido"} <= acoes, f"histórico do host: {acoes}"
 
 
+def todos_com_gmud():
+    """Em todo workflow publicado, a GMUD vem antes de executar, e o job sozinho só simula."""
+    fluxos = [f for f in admin.chamar("GET", "workflow_job_templates/?page_size=200")["results"] if " / " in f["name"]]
+    assert fluxos
+    for f in fluxos:
+        nos = {n["identifier"]: n for n in admin.chamar("GET", f"workflow_job_templates/{f['id']}/workflow_nodes/?page_size=50")["results"]}
+        ordem, no = [], next(n for n in nos.values() if n["identifier"] == "simular")
+        while no:
+            ordem.append(no["identifier"])
+            no = next((n for n in nos.values() if n["id"] in no["success_nodes"]), None)
+        assert ordem == ["simular", "gmud", "aprovar", "executar"], f"{f['name']}: {ordem}"
+        modelos = {nos[i]["summary_fields"]["unified_job_template"]["name"] for i in ("simular", "executar")}
+        assert modelos == {f["name"]} and nos["gmud"]["summary_fields"]["unified_job_template"]["name"] == "common-gmud", f["name"]
+        assert admin.achar("job_templates", name=f["name"])["job_type"] == "check", f["name"]
+
+
 def publicar_e_remover():
     host = f"teste-{secrets.token_hex(3)}.exemplo.com.br"
     p = pedir("adicionar-url", host=host, ip_backend="10.20.3.11", porta_backend="8080", certificado="cert-exemplo")
@@ -103,9 +119,13 @@ def publicar_e_remover():
 
 
 def recusar():
-    p = pedir("ajustar-escala", minimo="2", maximo="10")
-    esperar(p, "aprovar")
-    decidir("ajustar-escala", "deny")
+    p = pedir("ligar-ou-desligar-http2", acao="desligar")
+    html = esperar(p, "aprovar")
+    assert "GMUD-SIMULADA-" in html, "chegou à aprovação sem GMUD"
+    with urllib.request.urlopen(f"{PORTAL}/pedidos/{p}/dry-run.json", timeout=60) as r:
+        d = json.load(r)
+    assert d["dry_run"] is True and [m["campo"] for m in d["mudancas"]] == ["enableHttp2"], d
+    decidir("ligar-ou-desligar-http2", "deny")
     assert "Não rodou" in esperar(p, "recusado"), "executou mesmo recusado"
 
 
@@ -120,7 +140,7 @@ def barrar():
 if __name__ == "__main__":
     inicio, ruins = time.time(), 0
     with concurrent.futures.ThreadPoolExecutor() as ex:
-        for f, nome in {ex.submit(t): t.__name__ for t in (publicar_e_remover, recusar, barrar)}.items():
+        for f, nome in {ex.submit(t): t.__name__ for t in (todos_com_gmud, publicar_e_remover, recusar, barrar)}.items():
             try:
                 f.result()
                 print("ok    ", nome)

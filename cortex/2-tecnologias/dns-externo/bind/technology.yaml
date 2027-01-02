@@ -7,9 +7,9 @@ dono: squad-dns   # INFERIDO INF-BIND-01
 descricao: Zonas públicas nos servidores BIND 9 próprios. A mudança entra no servidor primário e os secundários copiam.
 identificacao: bind/<servidor primário>/<zona> em minúsculas. No conjunto de registros, mais /<nome>/<tipo>. Os secundários não geram registro
 integracao:
-  opcao: collection_de_terceiros   # INFERIDO INF-BIND-07
-  ferramenta: community.general, módulo nsupdate; arquivos de configuração com ansible.builtin.template
-  motivo: O ISC não publica collection. O nsupdate fala o protocolo padrão de atualização de DNS (RFC 2136), então API por role ou Terraform não acrescentariam nada aos registros
+  opcao: comando_por_role   # INFERIDO INF-BIND-07
+  ferramenta: Comando nsupdate do próprio BIND, com ansible.builtin.command; arquivos de configuração com ansible.builtin.template
+  motivo: O BIND não tem API REST para registros. O nsupdate vem com ele e fala o protocolo padrão de atualização de DNS (RFC 2136)
 ciclo_de_mudanca: sincronizacao
 plataforma:
   identidade: "Chave TSIG tsig-cortex, no cofre, limitada pelo update-policy de cada zona"   # INFERIDO INF-BIND-04
@@ -18,7 +18,7 @@ plataforma:
     zona: '^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$'   # INFERIDO INF-DNS-16
   tags_obrigatorias: []   # o BIND não tem tags
   discovery: "Cópia da zona (AXFR) a partir do primário, como ns1.exemplo.com.br, autenticada por chave TSIG"   # INFERIDO INF-BIND-05
-  ferramenta: community.general.nsupdate
+  ferramenta: Comando nsupdate do BIND
 
 modelo:
   tabela: tb_dns_externo__bind

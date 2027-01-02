@@ -4,6 +4,9 @@
   cortex_banco.py ddl               escreve banco/ddl/*.sql a partir das definições
   cortex_banco.py ddl --conferir    falha se o SQL gravado difere das definições
   cortex_banco.py criar             cria o banco do ambiente e carrega o catálogo. Recusa se ele já existe
+  cortex_banco.py atualizar         acrescenta ao banco as tabelas novas e recarrega o catálogo. Não altera tabela que existe
+  cortex_banco.py publicar          lê da entrada padrão o que foi publicado no AWX e grava no catálogo do portal
+  cortex_banco.py publicadas        mostra o que está no catálogo do portal
   cortex_banco.py usuarios          cria os usuários, cada um só com o que precisa
   cortex_banco.py destravar ID --motivo TEXTO   fecha uma execução que parou no meio, depois de uma pessoa conferir o recurso
 
@@ -225,6 +228,45 @@ def criar(con, nome, recriar=False):
             for comando in comandos(sql):
                 c.execute(comando)
         carregar_catalogo(c)
+    con.commit()
+
+
+def atualizar(con, nome):
+    """Acrescenta as tabelas que faltam, refaz as views e recarrega o catálogo. Nunca altera nem apaga tabela."""
+    arquivos = arquivos_ddl()
+    finais = arquivos.pop("views.sql")
+    with con.cursor() as c:
+        c.execute("select table_name from information_schema.tables where table_schema = %s and table_type = 'BASE TABLE'", (nome,))
+        tem, novas = {x[0] for x in c.fetchall()}, set()
+        for sql in [(AQUI / "nucleo.sql").read_text(), *arquivos.values()]:
+            for comando in comandos(sql):
+                # A tabela, ou a tabela do trigger.
+                alvo = re.match(r"create table (\w+)|create trigger \w+ \w+ \w+ on (\w+)", comando)
+                alvo = alvo[1] or alvo[2]
+                if alvo not in tem:
+                    c.execute(comando)
+                    novas.add(alvo)
+        for comando in comandos(finais):
+            c.execute(comando.replace("create view", "create or replace view", 1))
+        carregar_catalogo(c)
+        faltam = []
+        for t in tecnologias():
+            for i in itens(t):
+                c.execute("select column_name from information_schema.columns where table_schema = %s and table_name = %s", (nome, i["tabela"]))
+                colunas = {x[0] for x in c.fetchall()}
+                faltam += [f"{i['tabela']}.{x['nome']}" for x in i["campos_proprios"] if x["nome"] not in colunas]
+    con.commit()
+    return sorted(novas), faltam
+
+
+def publicar(con, publicadas):
+    """Grava o que configurar.py pôs no AWX. É esta tabela que o portal lê."""
+    with con.cursor() as c:
+        for p in publicadas:
+            c.execute("insert into tb_base__catalogo_publicacoes values (%s,%s,%s,%s,%s,%s,%s,utc_timestamp(6)) as n on duplicate key update "
+                      "versao=n.versao, contrato=n.contrato, modelo_awx=n.modelo_awx, fluxo_awx=n.fluxo_awx, publicado_em=n.publicado_em",
+                      (p["dominio"], p["tecnologia"], p["capacidade"], p["versao"], json.dumps(p["contrato"], ensure_ascii=False),
+                       p["modelo_awx"], p["fluxo_awx"]))
     con.commit()
 
 
@@ -497,7 +539,7 @@ def destravar(con, ident, motivo):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    a.add_argument("acao", choices=["ddl", "criar", "usuarios", "destravar"])
+    a.add_argument("acao", choices=["ddl", "criar", "atualizar", "publicar", "publicadas", "usuarios", "destravar"])
     a.add_argument("id", nargs="?")
     a.add_argument("--conferir", action="store_true")
     a.add_argument("--motivo")
@@ -520,6 +562,19 @@ def main():
         with con.cursor() as c:
             c.execute("select table_type, count(*) from information_schema.tables where table_schema = %s group by 1", (nome,))
             print(nome, {k: v for k, v in c.fetchall()})
+    elif args.acao == "atualizar":
+        novas, faltam = atualizar(conectar(nome), nome)
+        print(f"{len(novas)} tabelas novas", *novas, sep="\n  ")
+        if faltam:
+            sys.exit("Campo novo em tabela que já existe precisa de uma migração escrita por uma pessoa: " + ", ".join(faltam))
+    elif args.acao == "publicar":
+        publicadas = json.load(sys.stdin)
+        publicar(conectar(nome), publicadas)
+        print(f"{len(publicadas)} publicações no catálogo")
+    elif args.acao == "publicadas":
+        with conectar(nome).cursor() as c:
+            c.execute("select dominio, tecnologia, capacidade, contrato from tb_base__catalogo_publicacoes")
+            print(json.dumps({"/".join(x[:3]): json.loads(x[3]) for x in c.fetchall()}, ensure_ascii=False))
     elif args.acao == "usuarios":
         usuarios(conectar(), nome, {u: os.environ.get(v) or segredo(v) for u, v in (
             ("consulta", "MYSQL_CONSULTA_SENHA"), ("portal", "MYSQL_PORTAL_SENHA"),

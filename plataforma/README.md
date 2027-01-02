@@ -35,15 +35,25 @@ As senhas são geradas em `plataforma/.local/segredos.env`, fora do Git.
 
 ## Como um pedido anda
 
-1. O portal monta o formulário a partir do `contract.yaml` e confere os valores.
-2. O AWX simula com `--check` e para, esperando aprovação.
-3. Uma pessoa confere as mudanças e aprova no AWX. O usuário que o portal usa não pode aprovar.
-4. O role abre o registro no banco, com a cópia de antes, e trava o gateway. Depois executa, confere e desfaz se falhar.
-5. O coletor leva o resultado para as tabelas de estado e, em cada leitura, compara o gateway com o esperado.
+Cada capacidade tem um job template e um workflow no AWX, com o mesmo nome. As etapas vêm de `cortex/0-base/fluxos.yaml`.
+
+1. O portal monta o formulário a partir do contrato publicado, confere os valores e envia ao workflow.
+2. **Dry run:** o role lê o gateway e devolve um JSON com o que mudaria. Nada é alterado. O portal mostra o JSON.
+3. **GMUD:** o job `common-gmud` abre a GMUD, por enquanto simulada, e entrega o número ao workflow.
+4. **Aprovação:** uma pessoa confere e aprova no AWX. O usuário que o portal usa não pode aprovar.
+5. **Execução:** o role abre o registro no banco, com a cópia de antes, e trava o gateway. Depois executa no simulador, confere e desfaz se falhar.
+6. O coletor leva o resultado para as tabelas de estado e, em cada leitura, compara o gateway com o esperado.
 
 Se uma execução cair no meio, o gateway fica travado. Confira o gateway antes de usar `destravar`.
 
-Mudou contrato ou role: envie ao GitHub e rode `plataforma.sh configurar`. O AWX baixa os roles do repositório, no ramo de `CORTEX_RAMO` (padrão `plataforma-local`). O portal lê os contratos ao iniciar: reinicie com `docker restart cortex-portal`.
+## Publicar
+
+```bash
+plataforma/plataforma.sh publicar azure/app-gateway/ligar-ou-desligar-http2   # só esta, e o que mudou junto
+plataforma/plataforma.sh publicar                                             # a base do AWX e todas
+```
+
+O AWX e o portal usam o que está no GitHub, no ramo de `CORTEX_RAMO` (padrão `plataforma-local`), e não os arquivos locais. A capacidade aparece no portal assim que o comando termina. Mudou `plataforma/execucao` ou `plataforma/simulador`? Rode também `plataforma.sh imagens`.
 
 ## Limites
 

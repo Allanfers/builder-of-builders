@@ -25,7 +25,6 @@ services:
       MYSQL_SENHA: ${MYSQL_PORTAL_SENHA:?}
     volumes:
       - ../cortex/2-tecnologias:/dados/2-tecnologias:ro
-      - ../ansible-redes/roles:/dados/roles:ro
     ports: ["127.0.0.1:8080:8000"]
     networks: [default, cortex]
     mem_limit: 256m
@@ -51,6 +50,30 @@ services:
     networks: [default, cortex]
     mem_limit: 128m
 
+  # Recebe dos roles o registro de cada execução e grava no banco. Só o cluster o alcança.
+  registro:
+    <<: *comum
+    image: cortex-portal:local
+    container_name: cortex-registro
+    command: [python, -u, /banco/registro.py]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      CORTEX_DEFINICOES: /cortex
+      CORTEX_BANCO_HOST: mysql
+      CORTEX_BANCO_PORTA: "3306"
+      CORTEX_BANCO_USUARIO: execucao
+      CORTEX_BANCO_SENHA: ${MYSQL_EXECUCAO_SENHA:?}
+      REGISTRO_CHAVE: ${REGISTRO_CHAVE:?}
+    volumes:
+      - ../banco:/banco:ro
+      - ../cortex:/cortex:ro
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/saude', timeout=3)"]
+      interval: 5s
+      retries: 10
+    networks: [default, cortex]
+    mem_limit: 128m
+
   mysql:
     image: mysql:8.4.13-oraclelinux9   # INFERIDO INF-BAN-01
     container_name: cortex-mysql
@@ -59,7 +82,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_SENHA:?}
     volumes: ["mysql:/var/lib/mysql"]
     ports: ["127.0.0.1:3307:3306"]
-    networks: [default, cortex]   # os roles gravam daqui de dentro do cluster
+    networks: [default]
     healthcheck:
       # Por TCP: durante a criação do banco o MySQL só atende pelo socket.
       test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']

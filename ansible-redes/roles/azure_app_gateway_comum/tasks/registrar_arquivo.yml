@@ -1,5 +1,5 @@
 ---
-# Só para teste sem banco. Em uso real o registro vai para o banco de estado.
+# Só para teste sem banco. Em uso real o registro vai para o serviço, que grava no banco.
 # A cópia de antes nunca tem conteúdo de certificado: a API não devolve o campo data.
 - name: Criar a pasta de registro
   ansible.builtin.file:

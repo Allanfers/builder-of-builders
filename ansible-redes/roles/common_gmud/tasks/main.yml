@@ -1,0 +1,16 @@
+---
+# GMUD simulada: só gera um JSON, sem sistema de chamados. O set_stats entrega o JSON aos próximos passos do workflow.
+- name: Gerar a GMUD
+  ansible.builtin.set_fact:
+    common_gmud_registro:
+      gmud: "GMUD-SIMULADA-{{ awx_workflow_job_id | default(now(utc=true).strftime('%Y%m%d%H%M%S')) }}"
+      simulada: true
+
+- name: Mostrar a GMUD
+  ansible.builtin.debug:
+    var: common_gmud_registro
+
+- name: Entregar a GMUD ao workflow
+  ansible.builtin.set_stats:
+    data:
+      common_gmud_registro: "{{ common_gmud_registro }}"

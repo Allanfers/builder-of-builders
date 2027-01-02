@@ -57,6 +57,7 @@ execucao:
   permissoes:
     - edge-dns:read-write   # INFERIDO INF-EDNS-06
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - A API diz que a mudança chegou a todos os servidores.

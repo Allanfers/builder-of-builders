@@ -10,7 +10,8 @@
 {% if p.erro %}<p class="aviso">{{ p.erro }}</p>{% endif %}
 {% if andamento %}
 <ol class="cabo">{% for e in andamento.etapas %}<li class="{{ e.estado }}"><strong>{{ e.nome }}</strong><span>{{ NOMES[e.estado] }}</span></li>{% endfor %}</ol>
-{% if p.estado == 'aprovar' %}<p class="chamada">A simulação terminou. Confira as mudanças abaixo e aprove ou recuse <a href="{{ TELA_AWX }}/#/workflow_approvals" target="_blank" rel="noopener">na lista de aprovações do AWX</a>.</p>{% endif %}
+{% if gmud %}<p class="gmud">GMUD aberta: <strong>{{ gmud }}</strong></p>{% endif %}
+{% if p.estado == 'aprovar' %}<p class="chamada">O dry run terminou e a GMUD está aberta. Confira as mudanças abaixo e aprove ou recuse <a href="{{ TELA_AWX }}/#/workflow_approvals" target="_blank" rel="noopener">na lista de aprovações do AWX</a>.</p>{% endif %}
 {% endif %}
 <div class="duas">
   <section>
@@ -25,7 +26,9 @@
       {% elif not resultado.motivo %}<p>Nenhuma mudança a fazer.</p>{% endif %}
       {% endif %}
       {% if resultado.avisos %}<h2>Avisos</h2><ul>{% for a in resultado.avisos %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
-    {% elif aberto %}<p>As mudanças aparecem aqui quando a simulação terminar.</p>{% endif %}
+    {% elif aberto %}<p>As mudanças aparecem aqui quando o dry run terminar.</p>{% endif %}
+    {% if dry_run %}<h2>Saída do dry run</h2><p>O JSON que o Ansible devolveu, sem alterar nada. <a href="/pedidos/{{ p.id }}/dry-run.json" target="_blank" rel="noopener">Abrir só o JSON</a></p>
+    <pre class="json">{{ dry_run | tojson(indent=2) }}</pre>{% endif %}
   </section>
   <aside><h2>O que foi pedido</h2><dl>{% for k, v in p.entradas.items() %}<dt>{{ k | legivel }}</dt><dd>{{ v | join(', ') if v is sequence and v is not string else ('sim' if v is true else 'não' if v is false else v) }}</dd>{% endfor %}</dl></aside>
 </div>

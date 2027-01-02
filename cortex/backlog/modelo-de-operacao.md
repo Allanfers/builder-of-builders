@@ -102,4 +102,6 @@ Em rascunho · Prioridade média · Origem: Conversa
 
 Uma pessoa pede a capacidade em um portal que lê o contrato, outra aprova no AWX, e o role executa. Hoje existe só em uma máquina, contra o simulador. Cada execução, aplicada ou recusada, fica no banco de estado. Ver os ADRs 0015 e 0016.
 
+Desde o ADR 0017, cada capacidade tem job template e workflow próprios, com GMUD simulada antes da aprovação, e a skill `publicar-capacidade` os cria a partir do GitHub.
+
 Verificar: O pedido só muda o ambiente depois da aprovação, e quem pede pelo portal não consegue aprovar

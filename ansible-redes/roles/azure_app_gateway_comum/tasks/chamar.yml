@@ -1,0 +1,36 @@
+---
+# Uma chamada só para a Azure e para o simulador: muda o endereço e a credencial. Sem collection (regra A11).
+# O PUT substitui o recurso inteiro, por isso o corpo sempre leva todos os campos lidos.
+- name: Recusar simulador fora desta máquina
+  ansible.builtin.assert:
+    that: azure_app_gateway_comum_endereco_simulador is regex('^http://127\.0\.0\.1:[0-9]+$')
+    fail_msg: O transporte simulado só aceita endereço em 127.0.0.1.
+    quiet: true
+  when: azure_app_gateway_comum_transporte == 'simulado'
+
+- name: Pedir o token da Azure
+  ansible.builtin.include_tasks: token.yml
+  when:
+    - azure_app_gateway_comum_transporte == 'azure'
+    - azure_app_gateway_comum_token is not defined
+
+- name: Chamar a API
+  ansible.builtin.uri:
+    url: "{{ azure_app_gateway_comum_base }}{{ azure_app_gateway_comum_id }}{{ azure_app_gateway_comum_final }}"
+    method: "{{ azure_app_gateway_comum_metodo }}"
+    headers: "{{ {'Authorization': 'Bearer ' ~ azure_app_gateway_comum_token} if azure_app_gateway_comum_transporte == 'azure' else {} }}"
+    body: "{{ azure_app_gateway_comum_corpo | default(omit) }}"
+    body_format: json
+    status_code: "{{ azure_app_gateway_comum_aceitos }}"
+  vars:
+    azure_app_gateway_comum_final: "{{ azure_app_gateway_comum_sufixo | default('') }}?api-version={{ azure_app_gateway_comum_versao_api }}"
+    azure_app_gateway_comum_base: >-
+      {{ azure_app_gateway_comum_endereco_simulador if azure_app_gateway_comum_transporte == 'simulado' else 'https://management.azure.com' }}
+  register: azure_app_gateway_comum_chamada
+  changed_when: azure_app_gateway_comum_metodo != 'GET' and not (azure_app_gateway_comum_so_leitura | default(false))
+  check_mode: false   # no dry run só leituras chegam aqui; ver main.yml
+  no_log: "{{ azure_app_gateway_comum_transporte == 'azure' }}"   # o cabeçalho leva o token
+
+- name: Guardar a resposta
+  ansible.builtin.set_fact:
+    azure_app_gateway_comum_resposta: "{{ azure_app_gateway_comum_chamada.json | default({}, true) }}"

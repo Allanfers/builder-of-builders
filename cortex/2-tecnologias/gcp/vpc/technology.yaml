@@ -7,9 +7,9 @@ dono: squad-conectividade-cloud   # INFERIDO INF-GCP-01
 descricao: Rede virtual da Google Cloud. A rede é global e cada subnet é de uma região.
 identificacao: Caminho do recurso sem o endereço da API, como projects/<projeto>/global/networks/<nome>. No peering, o caminho da VPC mais /peerings/<nome>
 integracao:
-  opcao: collection_oficial
-  ferramenta: google.cloud, módulos gcp_compute_network, gcp_compute_subnetwork, gcp_compute_firewall e gcp_compute_route
-  motivo: Há módulo dedicado para quase tudo. Peering não tem módulo na versão 1.16.0 e vai exigir a API por role
+  opcao: api_por_role
+  ferramenta: API REST do Compute Engine, com ansible.builtin.uri
+  motivo: A API cobre todos os sub-recursos, inclusive o peering. Pela regra A11, sem collection
 ciclo_de_mudanca: efeito_imediato
 
 modelo:

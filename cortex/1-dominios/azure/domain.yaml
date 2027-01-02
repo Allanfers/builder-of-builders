@@ -53,10 +53,6 @@ fontes:
     endereco: https://github.com/Azure/azure-rest-api-specs
     usar_para: Modelar os dados
     versao: "Microsoft.Network 2026-07-01; Microsoft.Network/dnsZones 2018-05-01"
-  - nome: azcollection
-    endereco: https://docs.ansible.com/ansible/latest/collections/azure/azcollection/
-    usar_para: Saber o que a automação consegue alterar
-    versao: "4.4.0"   # INFERIDO INF-DOM-05
 
 depende_de: [dns-externo, dns-interno]
 plataforma:
@@ -75,4 +71,4 @@ plataforma:
   tags_obrigatorias: [ambiente, sistema, centro_de_custo, dono, criado_por]   # INFERIDO INF-DOM-16
   regioes_permitidas: [brazilsouth, eastus2]   # INFERIDO INF-CON-04
   discovery: resource_graph
-  ferramenta: azure.azcollection
+  ferramenta: API REST da Azure

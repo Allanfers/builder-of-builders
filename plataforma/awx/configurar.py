@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Deixa o AWX pronto para o piloto, a partir dos contratos. Pode rodar de novo: só ajusta o que falta.
+"""Publica as capacidades no AWX, a partir do que está no GitHub. Pode rodar de novo: só ajusta o que falta.
 
-Cria projeto, inventário, imagem de execução, dois job templates (simular e executar) e, para cada
-capacidade que já tem role, um fluxo: simular, aprovar e executar. Também cria o usuário do portal,
-que pede execuções e não consegue aprovar.
+  configurar.py                                       a base e todas as capacidades com role
+  configurar.py --so azure/app-gateway/remover-url    só esta, e as já publicadas cujo contrato mudou
+
+Cada capacidade ganha um job template e um workflow. As etapas do workflow vêm de cortex/0-base/fluxos.yaml, e é de lá
+que sai a GMUD. Lê tudo da mesma versão que o AWX baixou, e nunca dos arquivos desta máquina: o que não foi aceito no ramo
+publicado não entra. Com --saida, grava o que publicou, para o catálogo que o portal lê.
 """
 import argparse
 import base64
+import concurrent.futures
 import datetime
 import json
 import pathlib
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -81,37 +86,98 @@ class Awx:
         raise SystemExit(f"{o_que}: não terminou em 3 minutos")
 
 
-def capacidades():
-    """Contratos cujo role existe no repositório Ansible."""
-    for p in sorted((RAIZ / "cortex/2-tecnologias").glob("*/*/capacidades/*/contract.yaml")):
-        c = yaml.safe_load(p.read_text())
-        if (RAIZ / "ansible-redes/roles" / c["execucao"]["role"]).is_dir():
-            yield c
+class Versao:
+    """Os arquivos de um commit."""
+    def __init__(self, commit, ramo):
+        self.commit = commit
+        self.git("fetch", "-q", "origin", ramo)
+        self.nomes = self.git("ls-tree", "-r", "--name-only", commit).splitlines()
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=RAIZ, check=True, capture_output=True, text=True).stdout
+
+    def yaml(self, nome):
+        return yaml.safe_load(self.git("show", f"{self.commit}:{nome}"))
+
+    def capacidades(self):
+        """Contratos cujo role também está nesta versão."""
+        roles = {n.split("/")[2] for n in self.nomes if n.startswith("ansible-redes/roles/") and n.endswith("/tasks/main.yml")}
+        achadas = {}
+        for n in self.nomes:
+            if n.startswith("cortex/2-tecnologias/") and n.endswith("/contract.yaml"):
+                c = self.yaml(n)
+                if c["execucao"]["role"] in roles:
+                    achadas[chave(c)] = c
+        return achadas
+
+    def fluxos(self):
+        return {f["nome"]: f["etapas"] for f in self.yaml("cortex/0-base/fluxos.yaml")["fluxos"]}
 
 
-def fluxo(awx, c, simular, executar, org):
-    nome = f"{c['dominio']} / {c['tecnologia']} / {c['nome']}"
-    f = awx.garantir("workflow_job_templates", {"name": nome}, organization=org, description=c["descricao"][:500],
+def chave(c):
+    return f"{c['dominio']}/{c['tecnologia']}/{c['nome']}"
+
+
+def workflow(awx, c, etapas, modelo, comuns, org):
+    """Monta as etapas em sequência. Se o fluxo mudou, refaz as ligações."""
+    f = awx.garantir("workflow_job_templates", {"name": chave(c).replace("/", " / ")}, organization=org, description=c["descricao"][:500],
                      ask_variables_on_launch=True, allow_simultaneous=False, extra_vars=json.dumps({"capacidade": c["nome"]}))
-    nos = {n["identifier"]: n["id"] for n in
-           awx.chamar("GET", f"workflow_job_templates/{f['id']}/workflow_nodes/?page_size=50")["results"]}
-
-    def no(ident, modelo=None):
-        if ident not in nos:
-            corpo = {"identifier": ident}
-            if modelo:
-                corpo["unified_job_template"] = modelo
-            nos[ident] = awx.chamar("POST", f"workflow_job_templates/{f['id']}/workflow_nodes/", corpo)["id"]
-            if not modelo:
-                awx.chamar("POST", f"workflow_job_template_nodes/{nos[ident]}/create_approval_template/",
-                           {"name": f"Aprovar {c['nome']}", "timeout": 86400,
-                            "description": "Veja na simulação o que vai mudar antes de aprovar."})
-        return nos[ident]
-
-    passos = [no("simular", simular), no("aprovar"), no("executar", executar)]   # o schema só aceita aprovação humana
-    for a, b in zip(passos, passos[1:]):
-        awx.ligar(f"workflow_job_template_nodes/{a}/success_nodes/", b)
+    base = f"workflow_job_templates/{f['id']}/workflow_nodes/"
+    nos = {n["identifier"]: n for n in awx.chamar("GET", base + "?page_size=50")["results"]}
+    for velho in set(nos) - {e["nome"] for e in etapas}:
+        awx.chamar("DELETE", f"workflow_job_template_nodes/{nos.pop(velho)['id']}/")
+    comum = f"{c['dominio']}_{c['tecnologia']}_comum_".replace("-", "_")
+    for e in etapas:
+        if e["tipo"] == "capacidade":
+            # Duas travas na simulação: a variável e o --check, que quem pede não consegue trocar.
+            corpo = {"unified_job_template": modelo, "job_type": "check" if e["dry_run"] else "run", "extra_data": {comum + "dry_run": e["dry_run"]}}
+        elif e["tipo"] == "comum":
+            corpo = {"unified_job_template": comuns[e["playbook"]]}
+        else:
+            corpo = {}
+        if e["nome"] not in nos:
+            nos[e["nome"]] = awx.chamar("POST", base, {"identifier": e["nome"], **corpo})
+            if e["tipo"] == "aprovacao":
+                awx.chamar("POST", f"workflow_job_template_nodes/{nos[e['nome']]['id']}/create_approval_template/",
+                           {"name": f"Aprovar {c['nome']}", "timeout": 86400, "description": "Veja no dry run o que vai mudar antes de aprovar."})
+        elif corpo:
+            awx.chamar("PATCH", f"workflow_job_template_nodes/{nos[e['nome']]['id']}/", corpo)
+    ordem = [nos[e["nome"]] for e in etapas]
+    for no, seguinte in zip(ordem, [*ordem[1:], None]):
+        certo = {seguinte["id"]} if seguinte else set()
+        ligar = f"workflow_job_template_nodes/{no['id']}/success_nodes/"
+        for sobra in set(no.get("success_nodes", [])) - certo:
+            awx.chamar("POST", ligar, {"id": sobra, "disassociate": True})
+        for falta in certo - set(no.get("success_nodes", [])):
+            awx.ligar(ligar, falta)
     return f
+
+
+def papel(awx, usuario, objeto, nome):
+    awx.ligar(f"users/{usuario}/roles/", objeto["summary_fields"]["object_roles"][nome]["id"])
+
+
+def publicar(awx, c, etapas, comuns, fixos):
+    """O job template e o workflow de uma capacidade."""
+    tec = f"{c['dominio']}_{c['tecnologia']}".replace("-", "_")
+    variaveis = {"capacidade": c["nome"], tec + "_comum_transporte": "simulado", tec + "_comum_endereco_simulador": "http://127.0.0.1:18080",
+                 tec + "_comum_espera_segundos": 1}
+    m = modelo_de_job(awx, chave(c).replace("/", " / "), f"ansible-redes/playbooks/{tec}.yml", c["descricao"][:500], variaveis, fixos)
+    f = workflow(awx, c, etapas[c["execucao"]["fluxo"]], m["id"], comuns, fixos["org"])
+    papel(awx, fixos["portal"], f, "execute_role")
+    return m["id"], f["id"]
+
+
+def modelo_de_job(awx, nome, playbook, descricao, variaveis, fixos, credencial=True):
+    # Sozinho, o job só simula. Quem executa é o workflow, que troca o tipo na última etapa.
+    m = awx.garantir("job_templates", {"name": nome}, job_type="check", organization=fixos["org"], project=fixos["projeto"],
+                     inventory=fixos["inventario"], playbook=playbook, description=descricao, execution_environment=fixos["imagem"],
+                     ask_variables_on_launch=True, ask_job_type_on_launch=True, allow_simultaneous=True, extra_vars=json.dumps(variaveis))
+    awx.ligar(f"job_templates/{m['id']}/instance_groups/", fixos["grupo"])
+    if credencial and fixos["registro"] not in [x["id"] for x in m["summary_fields"]["credentials"]]:
+        awx.ligar(f"job_templates/{m['id']}/credentials/", fixos["registro"])
+    papel(awx, fixos["portal"], m, "read_role")
+    return m
 
 
 def esperar_awx(awx):
@@ -129,17 +195,8 @@ def esperar_awx(awx):
     raise SystemExit("O AWX não ficou pronto em 20 minutos. Veja: plataforma/plataforma.sh estado")
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--url", default="http://127.0.0.1:8081")
-    p.add_argument("--ramo", default="plataforma-local")
-    p.add_argument("--so-esperar", action="store_true", help="só espera o AWX aceitar execuções")
-    a = p.parse_args()
-    segredos = dict(linha.split("=", 1) for linha in SEGREDOS.read_text().split())
-    awx = Awx(a.url, "admin", segredos["AWX_ADMIN_SENHA"])
-    if a.so_esperar:
-        return esperar_awx(awx)
-
+def base(awx, ramo, segredos):
+    """O que todas as capacidades usam."""
     awx.chamar("PATCH", "settings/jobs/", {"AWX_TASK_ENV": {
         "ANSIBLE_ROLES_PATH": PROJETO + "/roles", "ANSIBLE_FILTER_PLUGINS": PROJETO + "/plugins/filter"}})
     awx.chamar("PATCH", "settings/system/", {"INSIGHTS_TRACKING_STATE": False})
@@ -147,52 +204,76 @@ def main():
     imagem = awx.garantir("execution_environments", {"name": "Córtex"}, image="cortex-execucao:local", pull="never", organization=org)["id"]
     grupo = awx.garantir("instance_groups", {"name": "cortex"}, is_container_group=True, max_concurrent_jobs=1,
                          pod_spec_override=yaml.safe_dump(POD, sort_keys=False))["id"]
-
     projeto = awx.garantir("projects", {"name": "Córtex"}, organization=org, scm_type="git", scm_url=REPOSITORIO,
-                           scm_branch=a.ramo, scm_update_on_launch=False)["id"]
-    awx.esperar("project_updates", awx.chamar("POST", f"projects/{projeto}/update/")["project_update"], "Baixar o projeto")
-    print("projeto atualizado do ramo", a.ramo)
-
+                           scm_branch=ramo, scm_update_on_launch=False)["id"]
     inventario = awx.garantir("inventories", {"name": "Piloto"}, organization=org)["id"]
     awx.ligar(f"inventories/{inventario}/instance_groups/", grupo)
-    fonte = awx.garantir("inventory_sources", {"name": "Repositório", "inventory": inventario}, source="scm", source_project=projeto,
-                         source_path="ansible-redes/inventario/piloto.yml", overwrite=True, overwrite_vars=True,
-                         execution_environment=imagem)["id"]
-    awx.esperar("inventory_updates", awx.chamar("POST", f"inventory_sources/{fonte}/update/")["inventory_update"], "Ler o inventário")
-    print("inventário lido")
-
-    comum = "azure_app_gateway_comum_"
-    variaveis = json.dumps({comum + "transporte": "simulado", comum + "endereco_simulador": "http://127.0.0.1:18080",
-                            comum + "espera_segundos": 1})
-    # A senha do banco fica cifrada no AWX e chega ao role só como variável de ambiente.
-    campos = [{"id": n, "label": n, "type": "string", "secret": n == "senha"} for n in ("host", "porta", "nome", "usuario", "senha")]
-    tipo = awx.garantir("credential_types", {"name": "Banco do córtex"}, kind="cloud", inputs={"fields": campos},
-                        injectors={"env": {f"CORTEX_BANCO_{n.upper()}": "{{ %s }}" % n for n in ("host", "porta", "nome", "usuario", "senha")}})["id"]
-    banco = awx.garantir("credentials", {"name": "Banco de estado"}, organization=org, credential_type=tipo, inputs={
-        "host": "cortex-mysql", "porta": "3306", "nome": "cortex_tst", "usuario": "execucao", "senha": segredos["MYSQL_EXECUCAO_SENHA"]})["id"]
-    modelos = {}
-    for nome, tipo in (("Simular", "check"), ("Executar", "run")):
-        m = awx.garantir("job_templates", {"name": f"{nome} app-gateway"}, job_type=tipo, organization=org, project=projeto,
-                         inventory=inventario, playbook="ansible-redes/playbooks/azure_app_gateway.yml", execution_environment=imagem,
-                         ask_variables_on_launch=True, extra_vars=variaveis)
-        awx.ligar(f"job_templates/{m['id']}/instance_groups/", grupo)
-        if banco not in [x["id"] for x in m["summary_fields"]["credentials"]]:
-            awx.ligar(f"job_templates/{m['id']}/credentials/", banco)
-        modelos[nome] = m
-
+    # A chave do serviço de registro fica cifrada no AWX e chega ao role só como variável de ambiente.
+    campos = [{"id": n, "label": n, "type": "string", "secret": n == "chave"} for n in ("url", "chave")]
+    tipo = awx.garantir("credential_types", {"name": "Registro do córtex"}, kind="cloud", inputs={"fields": campos},
+                        injectors={"env": {f"CORTEX_REGISTRO_{n.upper()}": "{{ %s }}" % n for n in ("url", "chave")}})["id"]
+    registro = awx.garantir("credentials", {"name": "Registro de execuções"}, organization=org, credential_type=tipo, inputs={
+        "url": "http://cortex-registro:8000", "chave": segredos["REGISTRO_CHAVE"]})["id"]
     portal = awx.garantir("users", {"username": "portal"}, password=segredos["AWX_PORTAL_SENHA"], is_superuser=False)["id"]
+    return {"org": org, "imagem": imagem, "grupo": grupo, "projeto": projeto, "inventario": inventario, "registro": registro, "portal": portal}
 
-    def papel(objeto, nome):
-        awx.ligar(f"users/{portal}/roles/", objeto["summary_fields"]["object_roles"][nome]["id"])
 
-    for m in modelos.values():
-        papel(m, "read_role")
-    total = 0
-    for c in capacidades():
-        f = fluxo(awx, c, modelos["Simular"]["id"], modelos["Executar"]["id"], org)
-        papel(f, "execute_role")
-        total += 1
-    print(total, "fluxos prontos")
+def atualizar_projeto(awx, projeto):
+    awx.esperar("project_updates", awx.chamar("POST", f"projects/{projeto}/update/")["project_update"], "Baixar o projeto")
+    return awx.chamar("GET", f"projects/{projeto}/")["scm_revision"]
+
+
+def atualizar_inventario(awx, fixos):
+    fonte = awx.garantir("inventory_sources", {"name": "Repositório", "inventory": fixos["inventario"]}, source="scm", source_project=fixos["projeto"],
+                         source_path="ansible-redes/inventario/piloto.yml", overwrite=True, overwrite_vars=True,
+                         execution_environment=fixos["imagem"])["id"]
+    awx.esperar("inventory_updates", awx.chamar("POST", f"inventory_sources/{fonte}/update/")["inventory_update"], "Ler o inventário")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--url", default="http://127.0.0.1:8081")
+    p.add_argument("--ramo", default="plataforma-local")
+    p.add_argument("--so", help="publica só esta capacidade, no formato dominio/tecnologia/capacidade")
+    p.add_argument("--publicadas", type=pathlib.Path, help="o que já está no catálogo, para republicar o que mudou")
+    p.add_argument("--saida", type=pathlib.Path, help="onde gravar o que foi publicado")
+    p.add_argument("--so-esperar", action="store_true", help="só espera o AWX aceitar execuções")
+    a = p.parse_args()
+    segredos = dict(linha.split("=", 1) for linha in SEGREDOS.read_text().split())
+    awx = Awx(a.url, "admin", segredos["AWX_ADMIN_SENHA"])
+    if a.so_esperar:
+        return esperar_awx(awx)
+
+    fixos = base(awx, a.ramo, segredos)
+    versao = Versao(atualizar_projeto(awx, fixos["projeto"]), a.ramo)
+    print(f"AWX na versão {versao.commit[:8]} do ramo {a.ramo}", flush=True)
+    todas, fluxos = versao.capacidades(), versao.fluxos()
+    escolhidas = list(todas)
+    if a.so:
+        if a.so not in todas:
+            raise SystemExit(f"{a.so} não tem contrato e role no ramo {a.ramo} do GitHub. O pull request já foi aceito?")
+        # O AWX passa a usar a versão nova para todas. Quem mudou junto precisa ir ao portal também.
+        antes = json.loads(a.publicadas.read_text()) if a.publicadas else {}
+        escolhidas = [a.so, *(k for k, c in antes.items() if k != a.so and k in todas and todas[k] != c)]
+    else:
+        atualizar_inventario(awx, fixos)
+
+    comuns = {}
+    for etapas in fluxos.values():
+        for e in etapas:
+            if e["tipo"] == "comum" and e["playbook"] not in comuns:
+                comuns[e["playbook"]] = modelo_de_job(awx, e["playbook"].replace("_", "-"), f"ansible-redes/playbooks/{e['playbook']}.yml",
+                                                      "Compartilhado por todos os workflows", {}, fixos, credencial=False)["id"]
+    feitas = []
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        for k, (modelo, fluxo) in zip(escolhidas, ex.map(lambda k: publicar(awx, todas[k], fluxos, comuns, fixos), escolhidas)):
+            c = todas[k]
+            feitas.append({"dominio": c["dominio"], "tecnologia": c["tecnologia"], "capacidade": c["nome"], "versao": versao.commit,
+                           "contrato": c, "modelo_awx": modelo, "fluxo_awx": fluxo})
+            print("no AWX:", k, flush=True)
+    if a.saida:
+        a.saida.write_text(json.dumps(feitas, ensure_ascii=False))
+    print(len(feitas), "capacidades com job template e workflow")
 
 
 if __name__ == "__main__":

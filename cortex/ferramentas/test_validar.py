@@ -68,11 +68,16 @@ CASOS = {
 }
 
 
+SEM_GMUD = ("0-base/fluxos.yaml", lambda f: f["fluxos"][0]["etapas"].pop(1))
+GMUD_TARDE = ("0-base/fluxos.yaml", lambda f: f["fluxos"][0]["etapas"].append(f["fluxos"][0]["etapas"].pop(1)))
 BIND = "2-tecnologias/dns-externo/bind/overrides.yaml"
 AKA = "1-dominios/fornecedores/akamai.yaml"
 
 
 @pytest.mark.parametrize("regra,rel,f", [
+    ("R25", *SEM_GMUD),
+    ("R25", *GMUD_TARDE),
+    ("R25", CON, lambda c: c["execucao"].update(fluxo="outro")),
     ("R21", BIND, lambda o: o["overrides"][0].update(adr="9999")),
     ("R22", AKA, lambda a: a["usado_por"].remove("cdn/akamai-cdn")),
     ("R23", "0-base/conexoes.yaml", lambda c: c["repositorios"][0]["dominios"].remove("gcp")),
@@ -124,3 +129,12 @@ class Falsa(fontes.Especificacao):
                                             ("name[]", ("name[] não é lista", False)), ("sumido.x", ("sumido", False)), ("I.a", (None, False))])
 def test_caminho_na_especificacao(campo, esperado):
     assert fontes.conferir_campo(Falsa("/tmp"), {"endereco": "x", "raiz": "R"}, campo) == esperado
+
+
+def test_situacao_bate_com_os_arquivos():
+    import situacao
+    agw = next(t for t in situacao.levantar({"azure/app-gateway/remover-url": "abc"}) if t["tecnologia"] == "app-gateway")
+    caps = {c["nome"]: c for c in agw["capacidades"]}
+    assert caps["remover-url"]["contrato"] and caps["remover-url"]["role"] and caps["remover-url"]["publicada"] == "abc"
+    assert caps["adicionar-url"]["publicada"] == ""
+    assert situacao.levantar(None)[0]["status"]

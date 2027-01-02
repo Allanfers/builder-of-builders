@@ -11,7 +11,7 @@ Os 25 roles do Application Gateway só rodavam por linha de comando. Faltava um 
 ## Decisão
 
 1. Os roles executam no AWX 24.6.1, instalado pelo AWX Operator em um Minikube com driver Docker.
-2. Cada capacidade com role vira um fluxo no AWX: simular, aprovar e executar.
+2. Cada capacidade com role vira um fluxo no AWX: simular, aprovar e executar. O ADR 0017 acrescenta a GMUD e um job template por capacidade.
 3. Um portal web lê os `contract.yaml`, monta o formulário e envia o pedido ao AWX. Ele não aprova.
 4. O portal guarda os pedidos em MySQL. O estado e as execuções ficam no mesmo banco (ADR 0016).
 5. Tudo atende só em `127.0.0.1` e fala só com o simulador.

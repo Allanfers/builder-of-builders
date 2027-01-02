@@ -5,7 +5,7 @@
   rodar.py --parte 1/2          metade delas, para dividir em dois processos
   rodar.py remover-url          só as citadas
 
-Cenários: simulação (--check), caminho feliz, idempotência, entrada inválida e rollback.
+Cenários: dry run, trava de ambiente e GMUD, caminho feliz, idempotência, entrada inválida e rollback.
 """
 import argparse
 import concurrent.futures
@@ -54,14 +54,15 @@ class Bancada:
             fotos[r], fotos[r + "#"] = foto, c["properties"]["operationalState"]
         return fotos
 
-    def rodar(self, cap, entradas, *extra):
+    def rodar(self, cap, entradas, *extra, **troca):
         papel = "azure_app_gateway_" + cap.replace("-", "_") + "_"
         variaveis = {"capacidade": cap, COMUM + "transporte": "simulado", COMUM + "endereco_simulador": self.endereco,
                      COMUM + "registro_em": "arquivo", COMUM + "pasta_registro": str(self.registro), COMUM + "solicitante": "pessoa.ficticia",
                      COMUM + "informado_por": "time.ficticio", COMUM + "espera_segundos": 0,
+                     COMUM + "dry_run": False, COMUM + "gmud": "GMUD-DE-TESTE", **{COMUM + k: v for k, v in troca.items()},
                      **{papel + k: v for k, v in entradas.items() if v is not None}}
         with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
-            json.dump(variaveis, f)
+            json.dump({k: v for k, v in variaveis.items() if v is not None}, f)
             f.flush()
             r = subprocess.run([str(pathlib.Path(sys.executable).with_name("ansible-playbook")), "playbooks/azure_app_gateway.yml", "-e", "@" + f.name, *extra],
                                cwd=RAIZ, capture_output=True, text=True, timeout=300, check=False,
@@ -79,10 +80,18 @@ def cenario(cap, nome, registro):
             assert rc == 0, "preparação falhou\n" + saida
         antes, gravou = b.estado(), b.nuvem.gravacoes
         if nome == "simulação":
-            rc, mudou, saida = b.rodar(cap, valido, "--check")
-            assert rc == 0, saida
-            assert (mudou > 0) != leitura, f"changed={mudou} em --check\n" + saida
-            assert b.nuvem.gravacoes == gravou and b.estado() == antes, "o --check gravou"
+            # O padrão do role, sem dizer nada, tem de ser dry run. O --check vale mesmo com o dry run desligado.
+            for nome, como in (("padrão", {"dry_run": None}), ("--check", {})):
+                rc, mudou, saida = b.rodar(cap, valido, *(["--check"] if nome == "--check" else []), **como)
+                assert rc == 0, saida
+                assert (mudou > 0) != leitura, f"changed={mudou} em {nome}\n" + saida
+                assert "dry_run: true" in saida, saida
+                assert b.nuvem.gravacoes == gravou and b.estado() == antes, f"{nome} gravou"
+        elif nome == "trava de ambiente e GMUD":
+            for troca, motivo in (({"transporte": "azure"}, "Nenhum ambiente real é alterado"), ({"gmud": ""}, "Falta a GMUD")):
+                rc, _, saida = b.rodar(cap, valido, **troca)
+                assert rc != 0 and motivo in saida, saida
+            assert b.nuvem.gravacoes == gravou and b.estado() == antes, "gravou sem GMUD ou fora do simulador"
         elif nome == "caminho feliz e idempotência":
             rc, mudou, saida = b.rodar(cap, valido)
             assert rc == 0, saida
@@ -111,7 +120,7 @@ def cenario(cap, nome, registro):
     return "ok"
 
 
-CENARIOS = ["simulação", "caminho feliz e idempotência", "entrada inválida", "rollback"]
+CENARIOS = ["simulação", "trava de ambiente e GMUD", "caminho feliz e idempotência", "entrada inválida", "rollback"]
 
 
 def main():

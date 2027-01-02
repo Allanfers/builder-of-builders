@@ -93,6 +93,8 @@ Vale também para todas: `{comum}_solicitante`, com quem pediu{f", e `{comum}_in
 
 ## Exemplo
 
+Em dry run, que é o padrão: mostra em JSON o que mudaria e não altera nada.
+
 ```bash
 ansible-playbook playbooks/azure_app_gateway.yml -e capacidade={c['nome']} -e @entradas.yml
 ```
@@ -122,7 +124,7 @@ def main():
                 alvo.parent.mkdir(parents=True, exist_ok=True)
                 alvo.write_text(texto)
     prefixo = args.tecnologia.replace("/", "_").replace("-", "_") + "_"
-    for pasta in raiz.glob(prefixo + "*"):
+    for pasta in sorted(raiz.glob(prefixo + "*")):
         if pasta.name not in esperados | {prefixo + "comum"}:
             erros.append(f"{pasta.name} não tem contrato")
     print("\n".join(erros) or f"{len(esperados)} roles {'conferidos' if args.conferir else 'gerados'}")

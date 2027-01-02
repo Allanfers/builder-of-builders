@@ -51,7 +51,7 @@ properties:
   execucao:
     type: object
     additionalProperties: false
-    required: [role, altera, nao_altera, permissoes, aprovacao]
+    required: [role, altera, nao_altera, permissoes, aprovacao, fluxo]
     properties:
       role: { type: string, minLength: 1 }
       altera: { $ref: "#/$defs/lista_texto" }
@@ -64,6 +64,10 @@ properties:
       aprovacao:
         const: humana
         description: Nesta versão, toda mudança é aprovada por uma pessoa.
+      fluxo:
+        type: string
+        pattern: "^[a-z][a-z0-9_]*$"
+        description: Nome de um fluxo de 0-base/fluxos.yaml. É ele que põe a GMUD antes da execução.
   conferencia_final: { $ref: "#/$defs/lista_texto" }
   rollback:
     type: object

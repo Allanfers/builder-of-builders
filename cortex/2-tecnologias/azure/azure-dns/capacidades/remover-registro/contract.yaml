@@ -49,6 +49,7 @@ execucao:
     - Microsoft.Network/dnszones/*/write
     - Microsoft.Network/dnszones/*/delete
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - Os servidores de nome da zona não respondem mais por esse nome e tipo.

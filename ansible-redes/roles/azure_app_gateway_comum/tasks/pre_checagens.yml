@@ -17,7 +17,7 @@
     azure_app_gateway_comum_resultado: recusado
   when:
     - azure_app_gateway_comum_plano.checagens | rejectattr('ok') | list | length > 0
-    - not ansible_check_mode or azure_app_gateway_comum_registro_em == 'banco'
+    - not azure_app_gateway_comum_simular or azure_app_gateway_comum_registro_em == 'servico'
 
 - name: Exigir cada pré-checagem do contrato
   ansible.builtin.assert:

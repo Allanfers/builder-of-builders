@@ -28,6 +28,8 @@ Ler o estado atual e retirar do grupo só o endereço incluído.
 
 ## Exemplo
 
+Em dry run, que é o padrão: mostra em JSON o que mudaria e não altera nada.
+
 ```bash
 ansible-playbook playbooks/azure_app_gateway.yml -e capacidade=adicionar-servidor -e @entradas.yml
 ```

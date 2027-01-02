@@ -61,6 +61,7 @@ execucao:
     - compute.subnetworks.create
     - compute.subnetworks.delete
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - A subnet existe na região, com o bloco pedido.

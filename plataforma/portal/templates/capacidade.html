@@ -25,11 +25,11 @@
     <datalist id="gateways">{% for n in conhecidos %}<option value="{{ n }}">{% endfor %}</datalist>
     {{ campo('_solicitante', 'Quem está pedindo', 'Fica registrado na execução', true) }}
     {% if c.dado_de_fora %}{{ campo('_informado_por', 'Quem informou o dado de outro time', 'Pessoa ou time que passou o valor', true) }}{% endif %}
-    <button>Pedir simulação</button>
-    <p class="nota">Primeiro roda uma simulação, que não muda nada. A mudança só acontece depois que alguém aprovar no AWX.</p>
+    <button>Pedir dry run</button>
+    <p class="nota">Primeiro roda o dry run, que não muda nada e mostra o resultado em JSON. Depois a GMUD é aberta, e a mudança só acontece quando alguém aprovar no AWX.</p>
   </form>
   {% else %}
-  <div class="so-definicao"><h2>Ainda não dá para pedir</h2><p>Esta capacidade tem contrato, mas ainda não tem o role Ansible que a executa.</p></div>
+  <div class="so-definicao"><h2>Ainda não dá para pedir</h2><p>Esta capacidade tem contrato, mas ainda não foi publicada no AWX.</p></div>
   {% endif %}
   <aside>
     {% for titulo, itens in [('O que muda', c.execucao.altera), ('O que não muda', c.execucao.nao_altera), ('Conferido antes', c.pre_checagens), ('Conferido depois', c.conferencia_final)] %}

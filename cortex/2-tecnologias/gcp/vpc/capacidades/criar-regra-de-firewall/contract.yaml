@@ -79,6 +79,7 @@ execucao:
     - compute.firewalls.create
     - compute.firewalls.delete
   aprovacao: humana
+  fluxo: padrao
 
 conferencia_final:
   - A regra existe com o conteúdo pedido e está ligada.

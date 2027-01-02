@@ -1,0 +1,14 @@
+# Como uma capacidade anda na plataforma de execução. Cada contrato cita um fluxo, e a publicação monta o workflow a partir daqui.
+# Mudou a política de mudança: mude aqui e publique de novo. Nenhum contrato e nenhum role de capacidade muda.
+versao_definicoes: "0.9"
+status: rascunho
+
+# tipo: capacidade usa o job template da própria capacidade. comum usa um job template compartilhado. aprovacao espera uma pessoa.
+fluxos:
+  - nome: padrao
+    descricao: Simula, abre a GMUD, espera uma pessoa aprovar e executa.
+    etapas:
+      - { nome: simular, tipo: capacidade, dry_run: true }
+      - { nome: gmud, tipo: comum, playbook: common_gmud }
+      - { nome: aprovar, tipo: aprovacao }
+      - { nome: executar, tipo: capacidade, dry_run: false }

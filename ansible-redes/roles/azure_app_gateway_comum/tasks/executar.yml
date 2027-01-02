@@ -5,7 +5,7 @@
   vars:
     azure_app_gateway_comum_resultado: em_andamento
 
-# O módulo não envia If-Match, então a comparação é feita aqui. Sobra uma janela curta entre ler e gravar.
+# A gravação não é condicional, então a comparação é feita aqui. Sobra uma janela curta entre ler e gravar.
 - name: Ler de novo antes de aplicar
   block:
     - name: Ler o gateway outra vez

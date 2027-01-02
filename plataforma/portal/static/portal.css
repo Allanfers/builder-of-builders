@@ -79,3 +79,4 @@ th, td { padding: 10px 14px 10px 0; text-align: left; border-bottom: 1px solid v
   .ambiente { margin-left: 0; }
   .portas { margin-left: 0; }
 }
+pre.json { max-height: 480px; overflow: auto; padding: 16px; border: 1px solid currentColor; }
